@@ -38,9 +38,9 @@ Instead of a soft passive medium resting at zero ambient energy, **`v8.0`** mode
 
 Open **`v8.0.html`** (`120 FPS` WebGL2, with a live North/South oscilloscope, bounce counter, `Split: Tension` view, `Slow-Mo`, click/drag poking, and a one-click **`β = 0` Passive vs. Active** toggle):
 
-1. **`1. Ping-Pong Bounce`:** A single upward (North) push triggers sustained, full-strength **North (gold) ↔ South (cyan)** hit-backs (`68+` undecayed bounces verified, `Peak |u| ≈ 1.7–2.0`, compact core, concentric diffusing pilot ripples, `BG q = 0.000`).
-2. **`2. Gentle Poke (below θ)`:** Same push below the dent threshold — the primer stays dark (`q = 0.00`, `Min E = 1.00`) and the disturbance fades smoothly to `CALM`, demonstrating true threshold ignition.
-3. **`3. Gliding Bouncer`:** A tilted push launches a compact bouncing core that **glides freely across the canvas** while flapping North ↔ South (not nailed to a fixed coordinate). Toggle **`Split: Tension`** (`V`) to watch the bright teal fresh tension (`E = 1`) ahead of its leading edge and the dark spent reload shadow (`E ≈ 0.3`) trailing behind.
+1. **`1. Gliding Bouncer` (default):** A tilted push launches a compact bouncing core that **glides freely across the canvas** while flapping North ↔ South (not nailed to a fixed coordinate). Toggle **`Split: Tension`** (`V`) to watch the bright teal fresh tension (`E = 1`) ahead of its leading edge and the dark spent reload shadow (`E ≈ 0.3`) trailing behind.
+2. **`2. Ping-Pong Bounce`:** A single upward (North) push triggers sustained, full-strength **North (gold) ↔ South (cyan)** hit-backs (`68+` undecayed bounces verified, `Peak |u| ≈ 1.7–2.0`, compact core, concentric diffusing pilot ripples, `BG q = 0.000`).
+3. **`3. Gentle Poke (below θ)`:** Same push below the dent threshold — the primer stays dark (`q = 0.00`, `Min E = 1.00`) and the disturbance fades smoothly to `CALM`, demonstrating true threshold ignition.
 4. **`4. Twin Pair`:** Two opposing bouncers interacting across space through their diffusing pilot waves.
 
 ### `v8.0` Scope Audit &amp; Next Horizon

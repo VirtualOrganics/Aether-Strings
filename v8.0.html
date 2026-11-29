@@ -274,14 +274,14 @@
   </div>
 
   <div class="presets">
-    <button class="btn active" data-preset="pingpong">
-      <span>1. Ping-Pong Bounce</span><span class="tag">active</span>
+    <button class="btn active" data-preset="glide">
+      <span>1. Gliding Bouncer</span><span class="tag">default</span>
+    </button>
+    <button class="btn" data-preset="pingpong">
+      <span>2. Ping-Pong Bounce</span><span class="tag">standing</span>
     </button>
     <button class="btn" data-preset="subthresh">
-      <span>2. Gentle Poke</span><span class="tag">below θ</span>
-    </button>
-    <button class="btn" data-preset="glide">
-      <span>3. Gliding Bouncer</span><span class="tag">free motion</span>
+      <span>3. Gentle Poke</span><span class="tag">below θ</span>
     </button>
     <button class="btn" data-preset="twin">
       <span>4. Twin Pair</span><span class="tag">pilot link</span>
@@ -386,7 +386,7 @@
     w0: 1.20
   };
 
-  let activePreset = 'pingpong';
+  let activePreset = 'glide';
   let paused = false;
   let slowMo = false;
   let splitView = false;
@@ -805,7 +805,7 @@
     document.getElementById('v-reload').textContent = params.reload.toFixed(2);
     document.getElementById('s-w0').value = params.w0;
     document.getElementById('v-w0').textContent = params.w0.toFixed(2);
-    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? 'β=1.8' : 'β=0';
+    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? (activePreset === 'glide' ? 'β=1.9' : 'β=1.8') : 'β=0';
   }
 
   function loadPreset(name, keepSliders = false) {
@@ -840,8 +840,8 @@
           // Gentle upward push below dent threshold theta=0.80
           uv[idx + 3] = 0.72 * Math.exp(-r2 / (2.0 * 2.2 * 2.2));
         } else if (name === 'glide') {
-          // Tilted phase-boosted push left-of-center -> compact gliding bouncer!
-          const gx = (x - (cx - 48)) * DX;
+          // Tilted phase-boosted push left-of-center -> compact gliding bouncer across the canvas!
+          const gx = (x - (cx - 60)) * DX;
           const gr2 = gx * gx + ry * ry;
           const env = Math.exp(-gr2 / (2.0 * 2.3 * 2.3));
           uv[idx + 1] = 1.65 * env * Math.cos(0.45 * gx);
@@ -1102,10 +1102,11 @@
   document.getElementById('s-beta').addEventListener('input', (e) => {
     params.beta = parseFloat(e.target.value);
     document.getElementById('v-beta').textContent = params.beta.toFixed(2);
-    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? 'β=1.8' : 'β=0';
+    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? (activePreset === 'glide' ? 'β=1.9' : 'β=1.8') : 'β=0';
   });
   document.getElementById('btn-passive').addEventListener('click', () => {
-    params.beta = params.beta < 0.01 ? 1.80 : 0.0;
+    const activeBeta = activePreset === 'glide' ? 1.90 : 1.80;
+    params.beta = params.beta < 0.01 ? activeBeta : 0.0;
     applySlidersUI();
     loadPreset(activePreset, true);
   });
@@ -1168,9 +1169,9 @@
     else if (e.key === 's' || e.key === 'S') toggleSlow();
     else if (e.key === 'v' || e.key === 'V') toggleSplit();
     else if (e.key === 'c' || e.key === 'C') clearField();
-    else if (e.key === '1') loadPreset('pingpong', false);
-    else if (e.key === '2') loadPreset('subthresh', false);
-    else if (e.key === '3') loadPreset('glide', false);
+    else if (e.key === '1') loadPreset('glide', false);
+    else if (e.key === '2') loadPreset('pingpong', false);
+    else if (e.key === '3') loadPreset('subthresh', false);
     else if (e.key === '4') loadPreset('twin', false);
   });
 
@@ -1182,7 +1183,7 @@
 
   // --- Main Loop ---
   let frame = 0, fpsFrames = 0, fpsTime = performance.now();
-  loadPreset('pingpong', false);
+  loadPreset('glide', false);
 
   function tick(now) {
     if (!paused) {
