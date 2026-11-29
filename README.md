@@ -1,12 +1,57 @@
-# Aether-Strings — Flapping Vibrations (`v7.8` Exploratory WebGL2 Sandbox)
+# Aether-Strings — Flapping Vibrations (`v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
-**Live in-browser prototype (WebGL2):** https://virtualorganics.github.io/Aether-Strings/
+**Live in-browser prototypes (WebGL2 — switch seamlessly inside either app):**
+- **`v8.0` (New Pure-Continuum Track — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
+- **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
-An interactive WebGL2 phenomenological sandbox exploring active discrete **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+This repository explores two complementary WebGL2 sandboxes in the same lineage:
+1. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and asks how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
+2. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
 
 ---
 
-## Conceptual Mechanism Being Explored (`t₀ → t₅` Stepping-Stone Model)
+## `v8.0` — Why We Switched to an Active Tense Continuum
+
+### The Story Behind the Pivot (`v7.8 → v8.0`)
+
+`v7.8` stripped away all pairwise inter-arch springs, dampers, and alignment glue and showed that collective synchronization can be mediated through an elastic PDE substrate — **but** it still relied on discrete 9-marker Lagrangian arches, a kinematic Van der Pol sustain servo, and an explicit rule to instantiate dormant bases (`t₁`).
+
+When we tried to drop discrete arches completely and build a pure single-medium continuum from standard fluid/solid physics — testing passive elastic grids, Lattice Boltzmann (D2Q9) fluids, Gross–Pitaevskii superfluids, discrete hard-disk gases, and even Kelvin–Holm turbulent elastic continua — every passive model hit the same fundamental wall:
+
+1. **Passive media always lose the return stroke:** In any passive elastic medium ($\oint P\,dV = 0$), compressing and unloading trace the exact same stress curve. Because a localized 2D push radiates a substantial fraction of its energy outward as a diffusing pilot/bow wave on the first impact, the core comes back too weak — producing at most **one partial North → South rebound, then dying before the South side can bounce back**.
+2. **Pure scalar pressure cannot reverse a localized push:** In a pure pressure fluid ($\partial_t \mathbf{v} = -\nabla P$), vorticity is untouched because $\nabla \times (-\nabla P) \equiv 0$, so a localized forward push cannot rebound cleanly without transverse/shear restoring stress.
+3. **Simply scaling earthly stiffness up doesn't fix it:** Multiplying density $\rho_0$ and elastic stiffness $K$ inside a passive earthly wave law only speeds up the clock — the same outward ring still drains the core.
+
+### The `v8.0` Mechanism — Stored Tension, Primer Hit-Back &amp; Pilot Wave
+
+Instead of a soft passive medium resting at zero ambient energy, **`v8.0`** models an **exotic, pre-loaded tense continuum** that already carries stored internal tension $E(x,y,t)$ everywhere (resting loaded at $E_0 = 1$). The intuition is closer to **a tennis player returning a ball** — or **a bullet primer firing when dented past threshold** — than a passive cushion:
+
+- **1. Single-pass 2D elastic wave field (`256 × 256`, `RGBA32F` WebGL2 MRT):**
+  $$\partial_t \mathbf{u} = \mathbf{v}, \qquad \partial_t \mathbf{v} = c_T^2 \nabla^2 \mathbf{u} + (c_L^2 - c_T^2)\nabla(\nabla\cdot \mathbf{u}) - \big(\omega_0^2 - b|\mathbf{u}|^2 + d|\mathbf{u}|^4\big)\mathbf{u} + \big(\beta q - \gamma - \sigma|\mathbf{v}|^2\big)\mathbf{v}$$
+- **2. Dent-triggered primer ($q$) fueled by local stored tension ($E$):**
+  $$\partial_t q = \frac{\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E - q}{\tau_q}, \qquad \partial_t E = -\alpha\,\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E + \frac{1 - E}{\tau_E} + D_E \nabla^2 E$$
+  - **Below dent threshold ($\theta$):** the primer stays off ($q = 0$). Small ripples behave passively and radiate outward smoothly as **diffusing pilot waves**, keeping the surrounding background calm (`BG q = 0.000`).
+  - **Above dent threshold ($\theta$):** a firm localized dent fires $q$ using local stored tension $E$ and **actively hits back** ($+\beta q \mathbf{v}$), injecting real momentum into the reversal so the wave crosses center, dents the South side above $\theta$, and gets hit back North repeatedly.
+  - **Diffusive reload shadow ($D_E \nabla^2 E$):** wherever the medium just fired, $E$ dips briefly before recharging back to $1$ at rate $1/\tau_E$. This local tension moat keeps the bouncing core compact (`~1–5%` of the grid) instead of exploding into a runaway forest fire — and naturally sustains forward **gliding** whenever fresh loaded medium ($E = 1$) sits ahead of a spent wake ($E \approx 0.3$).
+
+### Verified `v8.0` Experiments (4 Presets + 4 Knobs)
+
+Open **`v8.0.html`** (`120 FPS` WebGL2, with a live North/South oscilloscope, bounce counter, `Split: Tension` view, `Slow-Mo`, click/drag poking, and a one-click **`β = 0` Passive vs. Active** toggle):
+
+1. **`1. Ping-Pong Bounce`:** A single upward (North) push triggers sustained, full-strength **North (gold) ↔ South (cyan)** hit-backs (`68+` undecayed bounces verified, `Peak |u| ≈ 1.7–2.0`, compact core, concentric diffusing pilot ripples, `BG q = 0.000`).
+2. **`2. Gentle Poke (below θ)`:** Same push below the dent threshold — the primer stays dark (`q = 0.00`, `Min E = 1.00`) and the disturbance fades smoothly to `CALM`, demonstrating true threshold ignition.
+3. **`3. Gliding Bouncer`:** A tilted push launches a compact bouncing core that **glides freely across the canvas** while flapping North ↔ South (not nailed to a fixed coordinate). Toggle **`Split: Tension`** (`V`) to watch the bright teal fresh tension (`E = 1`) ahead of its leading edge and the dark spent reload shadow (`E ≈ 0.3`) trailing behind.
+4. **`4. Twin Pair`:** Two opposing bouncers interacting across space through their diffusing pilot waves.
+
+### `v8.0` Scope Audit &amp; Next Horizon
+
+- **What `v8.0` solves:** Pure single-pass continuum PDE with **zero discrete Lagrangian markers**, genuine repeated North ↔ South push-back sustained by the medium's own stored tension, real threshold discrimination, diffusing pilot waves, and free gliding.
+- **What `v8.0` does *not* yet do:** Because the entire field is still a single uniform phase, the bouncing core naturally rounds into a smooth oval rather than holding a razor-sharp crescent arch, and it does not yet organically stamp a discrete multi-arch string or close into a knot.
+- **Next hypothesis (`v8.1+` — reversible elastic membrane phase change):** Testing a compression-triggered local phase transition ($\phi: 0 \to 1$) that temporarily condenses high-compression fronts into a taut, low-loss elastic membrane layer to resist lateral diffusion and stamp discrete follow-up arch-waves cleanly.
+
+---
+
+## `v7.8` — Conceptual Mechanism (`t₀ → t₅` Stepping-Stone Model)
 
 Building on `v7.1`'s clock-free Arch-Wave, **`v7.8`** implements a hybrid testbed for the conceptual **`t₀ → t₅` stepping-stone cascade** — testing whether neighbor synchronization, lateral alignment, and closed-ring stability can be mediated **strictly through the elastic grid PDE** with **zero pairwise inter-arch springs, dampers, shear locks, or alignment torques**.
 
@@ -70,7 +115,7 @@ Starting with **`v7.1`**, the baseline unit shifted from earlier `cos(πu)` cloc
 
 ---
 
-## Development History (`v5.1` to `v7.8`)
+## Development History (`v5.1` to `v8.0`)
 
 All milestone and intermediate experimental builds are archived so behavior and assumptions can be inspected directly in the browser:
 
@@ -81,6 +126,7 @@ All milestone and intermediate experimental builds are archived so behavior and 
 5. **`v7.4`–`v7.5` (`v7.4.html`, `v7.5.html`):** Added the stationary dormant purple `New Basis` (`v = 0, qs = 0`), strictly inelastic (`e = 0`) contact, and wake-shadow guard (`100%` sync up to 7 arches on `480 × 300`).
 6. **`v7.6`–`v7.7` (`v7.6.html`, `v7.7.html`):** Upgraded to `600 × 375` (`c₀ = 16.91`, `Ma = 0.12`) and fixed `1/240 s` timestepping; `v7.7` tested prescribed 2D curving caterpillars with pairwise wafer glue to inspect inner-curve pressure trapping.
 7. **`v7.8` (`index.html` / `v7.8.html`):** Removed all pairwise wafer glue and prescribed curve angles from `v7.6`/`v7.7`, replacing open-loop force splatting with two-way semi-implicit Immersed Boundary velocity coupling, an absorbing sponge rim, and calibrated soft-knee visualization.
+8. **`v8.0` (`v8.0.html`):** Pivoted to a pure single-pass continuum PDE (`256 × 256` `RGBA32F`, zero discrete arches) after falsifying passive fluids and elastic sheets; introduced pre-loaded local stored tension ($E$), dent-triggered primer hit-back ($q$), diffusive reload moat, diffusing pilot waves, live oscilloscope, `β = 0` passive comparison, and seamless in-app switching with `v7.8`.
 
 ---
 
@@ -100,7 +146,8 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
-| **v7.8 (Current)** | **Zero-Glue Two-Way IB Sandbox** (`600×375`, `Ma=0.12`, `e=0` `t₀→t₅`, sponge rim, soft-knee visuals) | [Open v7.8](https://virtualorganics.github.io/Aether-Strings/) ([direct](https://virtualorganics.github.io/Aether-Strings/v7.8.html)) | [`index.html`](index.html) / [`v7.8.html`](v7.8.html) |
+| **v8.0 (New Track)** | **Active Tense Medium** — pure continuum (`256×256` `RGBA32F`, stored tension `E`, primer hit-back `q`, pilot wave, gliding bouncer, `β=0` compare) | [Open v8.0](https://virtualorganics.github.io/Aether-Strings/v8.0.html) | [`v8.0.html`](v8.0.html) |
+| **v7.8 (IB Track)** | **Zero-Glue Two-Way IB Sandbox** (`600×375`, `Ma=0.12`, `e=0` `t₀→t₅`, sponge rim, soft-knee visuals) | [Open v7.8](https://virtualorganics.github.io/Aether-Strings/) ([direct](https://virtualorganics.github.io/Aether-Strings/v7.8.html)) | [`index.html`](index.html) / [`v7.8.html`](v7.8.html) |
 | **v7.7** | Prescribed 2D curving caterpillar lab + midpoint shear lock + fixed `1/240s` step (inner-pressure trap test) | [Open v7.7](https://virtualorganics.github.io/Aether-Strings/v7.7.html) | [`v7.7.html`](v7.7.html) |
 | **v7.6** | First `600×375` stiff low-Mach grid + bow-indentation `qs` rebound (with pairwise wafer glue) | [Open v7.6](https://virtualorganics.github.io/Aether-Strings/v7.6.html) | [`v7.6.html`](v7.6.html) |
 | **v7.5** | Strictly inelastic (`e=0`) `t₃→t₄` push + wake-shadow guard + anti-cavitation EOS (`480×300`) | [Open v7.5](https://virtualorganics.github.io/Aether-Strings/v7.5.html) | [`v7.5.html`](v7.5.html) |
@@ -129,5 +176,5 @@ Then open `http://localhost:8793/`.
 
 Released under the [MIT License](LICENSE).
 
-> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations (`v7.8` Exploratory WebGL2 Sandbox)*, 2026.  
+> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations &amp; Active Tense Continuum (`v8.0` / `v7.8` WebGL2 Sandboxes)*, 2026.  
 > https://github.com/VirtualOrganics/Aether-Strings

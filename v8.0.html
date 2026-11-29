@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aether-Strings v8.0 — Active Tense Medium (Primer Hit-Back &amp; Pilot Wave)</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: rgba(11, 16, 28, 0.86);
+    --border: rgba(130, 170, 255, 0.16);
+    --text: #e4ecfa;
+    --muted: #8a9bb8;
+    --north: #ffae38;
+    --south: #29ccff;
+    --accent: #6aa9ff;
+    --ok: #4ce098;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gl {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; cursor: crosshair;
+  }
+  /* Minimal top-left title pill */
+  #header {
+    position: fixed; top: 14px; left: 16px; z-index: 10;
+    pointer-events: none;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  #header h1 {
+    font-size: 14px; font-weight: 600; letter-spacing: 0.03em;
+    color: var(--text); text-shadow: 0 1px 8px rgba(0,0,0,0.8);
+  }
+  #header .sub {
+    font-size: 11px; color: var(--muted);
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+  .ver-switch {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 4px; pointer-events: auto;
+  }
+  .ver-pill {
+    font-size: 10.5px; font-weight: 600; text-decoration: none;
+    padding: 3px 8px; border-radius: 5px;
+    background: rgba(11, 16, 28, 0.82);
+    border: 1px solid rgba(61, 214, 198, 0.35);
+    color: #5ce6d6; transition: all 0.12s ease;
+    backdrop-filter: blur(8px);
+  }
+  .ver-pill:hover {
+    background: rgba(61, 214, 198, 0.16);
+    border-color: rgba(61, 214, 198, 0.7); color: #fff;
+  }
+  .ver-pill.muted {
+    border-color: rgba(255,255,255,0.12); color: var(--muted);
+  }
+  .ver-pill.muted:hover { color: #fff; border-color: var(--accent); }
+
+  /* Directional N/S markers */
+  .dir-mark {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+    opacity: 0.55; pointer-events: none; z-index: 5;
+    text-shadow: 0 1px 6px #000;
+  }
+  #mark-n { top: 12px; color: var(--north); }
+  #mark-s { bottom: 12px; color: var(--south); }
+
+  /* Split view top labels (clear of top header switcher, bottom scope & drag hint) */
+  .split-lbl {
+    position: fixed; top: 84px; z-index: 6;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 5px;
+    background: rgba(7,10,18,0.78); border: 1px solid var(--border);
+    pointer-events: none; display: none;
+  }
+  #lbl-left { left: 16px; color: var(--text); }
+  #lbl-right { left: calc(50% + 16px); color: #5ce6b8; }
+
+  /* Bottom-left mini oscilloscope + bounce telemetry */
+  #scope-box {
+    position: fixed; left: 16px; bottom: 16px; z-index: 10;
+    width: 268px; padding: 10px 12px 9px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; backdrop-filter: blur(10px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  .scope-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .bounce-badge {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+    color: #fff;
+  }
+  .bounce-badge span { color: var(--ok); font-variant-numeric: tabular-nums; }
+  .phase-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 2px 6px; border-radius: 4px;
+    background: rgba(255,255,255,0.06); color: var(--muted);
+  }
+  .phase-tag.north { color: var(--north); background: rgba(255,174,56,0.14); }
+  .phase-tag.south { color: var(--south); background: rgba(41,204,255,0.14); }
+  #scope {
+    width: 100%; height: 64px; display: block;
+    border-radius: 6px; background: rgba(4, 7, 14, 0.85);
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .metrics {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 8px;
+    margin-top: 7px; font-size: 10.5px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .metrics b { color: var(--text); font-weight: 600; }
+
+  /* Slim right control drawer */
+  #panel {
+    position: fixed; top: 14px; right: 14px; z-index: 12;
+    width: 248px; padding: 12px 13px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 11px; backdrop-filter: blur(12px);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; gap: 11px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  #panel.collapsed {
+    transform: translateX(calc(100% + 20px));
+    opacity: 0; pointer-events: none;
+  }
+  #toggle-panel {
+    position: fixed; top: 14px; right: 14px; z-index: 13;
+    padding: 6px 10px; border-radius: 7px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); font-size: 11px; font-weight: 600;
+    cursor: pointer; backdrop-filter: blur(10px);
+    display: none;
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-lbl {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .hide-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: 11px; cursor: pointer; padding: 2px 5px; border-radius: 4px;
+  }
+  .hide-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+
+  .presets {
+    display: grid; grid-template-columns: 1fr; gap: 5px;
+  }
+  button.btn {
+    width: 100%; text-align: left;
+    padding: 7px 9px; border-radius: 7px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text); font-size: 11.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.12s ease;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  button.btn:hover { background: rgba(106,169,255,0.12); border-color: rgba(106,169,255,0.35); }
+  button.btn.active {
+    background: rgba(106,169,255,0.2); border-color: rgba(106,169,255,0.65);
+    color: #fff; font-weight: 600;
+  }
+  button.btn .tag {
+    font-size: 9.5px; color: var(--muted); font-weight: 500;
+  }
+  button.btn.active .tag { color: #b8d6ff; }
+
+  .slider-group { display: flex; flex-direction: column; gap: 9px; }
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px;
+  }
+  .slider-hdr .name { color: var(--text); font-weight: 500; }
+  .slider-hdr .val {
+    color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: rgba(255,255,255,0.12); outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #8cc0ff; border: 2px solid #0c1424;
+    box-shadow: 0 0 8px rgba(106,169,255,0.6);
+  }
+  .inline-link {
+    font-size: 10px; color: var(--muted); background: none;
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 4px;
+    padding: 1px 5px; cursor: pointer; margin-left: 4px;
+  }
+  .inline-link:hover { color: #fff; border-color: var(--accent); }
+
+  .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .row-btns.three { grid-template-columns: 1fr 1fr 1fr; }
+  .row-btns button.btn { text-align: center; justify-content: center; padding: 6px 6px; font-size: 11px; }
+
+  .legend {
+    font-size: 10.5px; line-height: 1.45; color: var(--muted);
+    padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    margin-right: 4px; vertical-align: middle;
+  }
+  #drag-hint {
+    position: fixed; bottom: 16px; right: 16px; z-index: 8;
+    font-size: 11px; color: var(--muted);
+    background: rgba(11,16,28,0.65); padding: 5px 9px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.07); pointer-events: none;
+  }
+  #error-banner {
+    position: fixed; inset: 0; z-index: 99; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(7,10,18,0.95); color: #ff8e8e; padding: 24px; text-align: center;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="error-banner"></div>
+
+<div id="header">
+  <h1>Aether-Strings v8.0 — Active Tense Medium</h1>
+  <div class="sub">Pure-continuum primer hit-back + diffusing pilot wave (2D WebGL2)</div>
+  <div class="ver-switch">
+    <a class="ver-pill" href="index.html">&larr; Switch to v7.8 (Arch-Wave IB)</a>
+    <a class="ver-pill muted" href="https://github.com/VirtualOrganics/Aether-Strings#readme" target="_blank" rel="noopener">README</a>
+  </div>
+</div>
+
+<div id="mark-n" class="dir-mark">▲ NORTH (+u_y)</div>
+<div id="mark-s" class="dir-mark">▼ SOUTH (−u_y)</div>
+<div id="lbl-left" class="split-lbl">Wave + Pilot + Primer</div>
+<div id="lbl-right" class="split-lbl">Stored Tension E &amp; Primer q</div>
+
+<div id="scope-box">
+  <div class="scope-top">
+    <div class="bounce-badge">Bounces: <span id="m-bounces">0</span></div>
+    <div id="m-phase" class="phase-tag">READY</div>
+  </div>
+  <canvas id="scope" width="244" height="64"></canvas>
+  <div class="metrics">
+    <div>Peak |u| <b id="m-peak">0.00</b></div>
+    <div>Primer q <b id="m-q">0.00</b></div>
+    <div>Min E <b id="m-e">1.00</b></div>
+    <div>Pilot <b id="m-pilot">0.000</b></div>
+    <div>BG q <b id="m-qfar">0.000</b></div>
+    <div>FPS <b id="m-fps">--</b></div>
+  </div>
+</div>
+
+<button id="toggle-panel">Controls</button>
+
+<div id="panel">
+  <div class="panel-head">
+    <span class="section-lbl">Experiments</span>
+    <button class="hide-btn" id="btn-hide" title="Hide panel">Hide ✕</button>
+  </div>
+
+  <div class="presets">
+    <button class="btn active" data-preset="pingpong">
+      <span>1. Ping-Pong Bounce</span><span class="tag">active</span>
+    </button>
+    <button class="btn" data-preset="subthresh">
+      <span>2. Gentle Poke</span><span class="tag">below θ</span>
+    </button>
+    <button class="btn" data-preset="glide">
+      <span>3. Gliding Bouncer</span><span class="tag">free motion</span>
+    </button>
+    <button class="btn" data-preset="twin">
+      <span>4. Twin Pair</span><span class="tag">pilot link</span>
+    </button>
+  </div>
+
+  <span class="section-lbl">Medium Law (4 knobs)</span>
+  <div class="slider-group">
+    <div class="slider-row">
+      <div class="slider-hdr">
+        <span class="name">Hit-Back Strength (β) <button class="inline-link" id="btn-passive" title="Compare passive dead medium (β=0) vs active tense medium">β=0</button></span>
+        <span class="val" id="v-beta">1.80</span>
+      </div>
+      <input type="range" id="s-beta" min="0" max="2.30" step="0.02" value="1.80" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-hdr">
+        <span class="name">Dent Threshold (θ)</span>
+        <span class="val" id="v-theta">0.80</span>
+      </div>
+      <input type="range" id="s-theta" min="0.45" max="1.25" step="0.02" value="0.80" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-hdr">
+        <span class="name">Reload Speed (1/τ_E)</span>
+        <span class="val" id="v-reload">0.33</span>
+      </div>
+      <input type="range" id="s-reload" min="0.12" max="0.90" step="0.01" value="0.33" />
+    </div>
+    <div class="slider-row">
+      <div class="slider-hdr">
+        <span class="name">Medium Stiffness (ω₀)</span>
+        <span class="val" id="v-w0">1.20</span>
+      </div>
+      <input type="range" id="s-w0" min="0.90" max="1.55" step="0.01" value="1.20" />
+    </div>
+  </div>
+
+  <div class="row-btns three">
+    <button class="btn" id="btn-play">Pause</button>
+    <button class="btn" id="btn-slow">Slow-Mo</button>
+    <button class="btn" id="btn-reset">Reset</button>
+  </div>
+  <div class="row-btns">
+    <button class="btn" id="btn-split">Split: Tension</button>
+    <button class="btn" id="btn-clear">Clear</button>
+  </div>
+
+  <div class="legend">
+    <div><span class="dot" style="background:#ffae38"></span><b>Gold</b> = North push (+u_y)</div>
+    <div><span class="dot" style="background:#29ccff"></span><b>Cyan</b> = South hit-back (−u_y)</div>
+    <div><span class="dot" style="background:#ffffff"></span><b>White rim</b> = Primer firing (q)</div>
+    <div><span class="dot" style="background:#6d8ec4"></span><b>Outer rings</b> = Diffusing pilot wave</div>
+  </div>
+</div>
+
+<div id="drag-hint">Click/drag to poke · short tap = gentle ripple · firm drag = fires primer</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Grid: 256x256, world spacing dx=0.5 (128x128 world units)
+  const N = 256;
+  const DX = 0.5;
+  const DT = 0.02;
+  const TE_N = 64; // 64x64 telemetry readback grid
+
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  const errEl = document.getElementById('error-banner');
+  function fail(msg) {
+    errEl.style.display = 'flex';
+    errEl.textContent = msg;
+    throw new Error(msg);
+  }
+  if (!gl) fail('WebGL2 is required to run this simulation.');
+  if (!gl.getExtension('EXT_color_buffer_float')) {
+    fail('WebGL2 EXT_color_buffer_float is not supported on this browser.');
+  }
+  const hasFloatLinear = !!gl.getExtension('OES_texture_float_linear');
+
+  // Fixed physics constants (simple, transparent, CFL-verified)
+  const CONST = {
+    cT: 0.80,
+    cL: 1.10,
+    b: 1.10,
+    d: 0.30,
+    steep: 12.0,
+    tauQ: 0.25,
+    alpha: 1.00,
+    DE: 1.60,
+    gamma: 0.22,
+    sat: 0.18
+  };
+
+  // Interactive parameters (4 knobs)
+  const params = {
+    beta: 1.80,
+    theta: 0.80,
+    reload: 0.33, // 1 / tau_E
+    w0: 1.20
+  };
+
+  let activePreset = 'pingpong';
+  let paused = false;
+  let slowMo = false;
+  let splitView = false;
+  let simTime = 0;
+
+  // --- Shaders ---
+  const quadVS = `#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUv = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }
+  `;
+
+  // Single-pass 9-point active tense medium step (MRT: outUV = (ux,uy,vx,vy), outQE = (q,E,-divU,dent))
+  const simFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    uniform float uDt, uDx;
+    uniform float uCT2, uCL2, uLam;
+    uniform float uW0, uB, uD;
+    uniform float uBeta, uTheta, uSteep;
+    uniform float uTauQ, uAlpha, uReload, uDE;
+    uniform float uGamma, uSat;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outUV;
+    layout(location = 1) out vec4 outQE;
+
+    void main() {
+      ivec2 sz = textureSize(uUV, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+
+      // Diagonal neighbors for mixed derivatives d_xy
+      ivec2 pp = ivec2(xp.x, yp.y);
+      ivec2 mp = ivec2(xm.x, yp.y);
+      ivec2 pm = ivec2(xp.x, ym.y);
+      ivec2 mm = ivec2(xm.x, ym.y);
+
+      vec4 cUV = texelFetch(uUV, ic, 0);
+      vec2 u = cUV.xy;
+      vec2 v = cUV.zw;
+
+      vec2 uL = texelFetch(uUV, xm, 0).xy;
+      vec2 uR = texelFetch(uUV, xp, 0).xy;
+      vec2 uDn = texelFetch(uUV, ym, 0).xy;
+      vec2 uUp = texelFetch(uUV, yp, 0).xy;
+      vec2 uPP = texelFetch(uUV, pp, 0).xy;
+      vec2 uMP = texelFetch(uUV, mp, 0).xy;
+      vec2 uPM = texelFetch(uUV, pm, 0).xy;
+      vec2 uMM = texelFetch(uUV, mm, 0).xy;
+
+      float invDx2 = 1.0 / (uDx * uDx);
+      float inv4Dx2 = 0.25 * invDx2;
+      float inv2Dx = 0.5 / uDx;
+
+      // Exact 9-point elastic wave operator: cT^2 lap(u) + (cL^2 - cT^2) grad(div u)
+      float uxx = (uR.x - 2.0 * u.x + uL.x) * invDx2;
+      float uyy_x = (uUp.x - 2.0 * u.x + uDn.x) * invDx2;
+      float uxx_y = (uR.y - 2.0 * u.y + uL.y) * invDx2;
+      float uyy = (uUp.y - 2.0 * u.y + uDn.y) * invDx2;
+      float uxy_y = (uPP.y - uMP.y - uPM.y + uMM.y) * inv4Dx2;
+      float uxy_x = (uPP.x - uMP.x - uPM.x + uMM.x) * inv4Dx2;
+
+      vec2 waveF = vec2(
+        uCL2 * uxx + uCT2 * uyy_x + uLam * uxy_y,
+        uCT2 * uxx_y + uCL2 * uyy + uLam * uxy_x
+      );
+
+      // Local stored tension E + primer latch q
+      vec4 cQE = texelFetch(uQE, ic, 0);
+      float q = cQE.x;
+      float E = cQE.y;
+      float EL = texelFetch(uQE, xm, 0).y;
+      float ER = texelFetch(uQE, xp, 0).y;
+      float ED = texelFetch(uQE, ym, 0).y;
+      float EU = texelFetch(uQE, yp, 0).y;
+      float lapE = (EL + ER + ED + EU - 4.0 * E) * invDx2;
+
+      // Smooth absorbing sponge at outer 18 cells so pilot waves leave cleanly
+      float dEdge = float(min(min(ic.x, ic.y), min(sz.x - 1 - ic.x, sz.y - 1 - ic.y)));
+      float sponge = dEdge < 18.0 ? 0.9 * pow((18.0 - dEdge) / 18.0, 2.0) : 0.0;
+
+      // Dent magnitude triggers the primer cap when > theta
+      float u2 = dot(u, u);
+      float v2 = dot(v, v);
+      float dent = sqrt(u2 + 0.36 * v2 / (uW0 * uW0));
+      float z = clamp(uSteep * (dent - uTheta), -40.0, 40.0);
+      float trig = 1.0 / (1.0 + exp(-z));
+
+      float qNext = clamp(q + uDt * (trig * E - q) / uTauQ, 0.0, 2.0);
+      float ENext = clamp(E + uDt * (-uAlpha * trig * E + (1.0 - E) * uReload + uDE * lapE), 0.0, 1.0);
+
+      // Intrinsic exotic restoring tension (softens slightly to trap core, hard jamming wall +d*u^4)
+      float kEff = uW0 * uW0 - uB * u2 + uD * u2 * u2;
+      // Active tennis-racket hit-back (+beta*q) vs passive pilot damping (-gamma) + speed cap (-sat*v^2)
+      float gEff = uBeta * qNext - uGamma - sponge - uSat * v2;
+
+      vec2 vNext = v + uDt * (waveF - kEff * u + gEff * v);
+      vec2 uNext = u + uDt * vNext;
+
+      // Clamp outer 1-cell border to zero
+      if (ic.x == 0 || ic.y == 0 || ic.x == sz.x - 1 || ic.y == sz.y - 1) {
+        uNext = vec2(0.0);
+        vNext = vec2(0.0);
+        qNext = 0.0;
+        ENext = 1.0;
+      }
+
+      float divU = (uR.x - uL.x + uUp.y - uDn.y) * inv2Dx;
+      outUV = vec4(uNext, vNext);
+      outQE = vec4(qNext, ENext, -divU, dent);
+    }
+  `;
+
+  // Interactive click/drag poke injection
+  const pokeFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    uniform vec2 uPos;    // normalized [0,1]
+    uniform vec2 uDir;    // velocity kick (vx, vy)
+    uniform float uRadius; // normalized radius
+    in vec2 vUv;
+    layout(location = 0) out vec4 outUV;
+    layout(location = 1) out vec4 outQE;
+    void main() {
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      vec4 uv = texelFetch(uUV, ic, 0);
+      vec4 qe = texelFetch(uQE, ic, 0);
+      vec2 d = vUv - uPos;
+      float w = exp(-dot(d, d) / (2.0 * uRadius * uRadius));
+      uv.zw += uDir * w;
+      outUV = uv;
+      outQE = qe;
+    }
+  `;
+
+  // Downsample shader for ultra-fast 64x64 telemetry readback
+  const telemFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    in vec2 vUv;
+    out vec4 outVal; // (uy, |u|, q, E)
+    void main() {
+      ivec2 sz = textureSize(uUV, 0);
+      ivec2 base = ivec2(gl_FragCoord.xy) * 4;
+      float maxMag = 0.0, bestUy = 0.0, maxQ = 0.0, minE = 1.0;
+      for (int dy = 0; dy < 4; dy++) {
+        for (int dx = 0; dx < 4; dx++) {
+          ivec2 p = min(base + ivec2(dx, dy), sz - 1);
+          vec4 uv = texelFetch(uUV, p, 0);
+          vec4 qe = texelFetch(uQE, p, 0);
+          float m = length(uv.xy);
+          if (m > maxMag) { maxMag = m; bestUy = uv.y; }
+          maxQ = max(maxQ, qe.x);
+          minE = min(minE, qe.y);
+        }
+      }
+      outVal = vec4(bestUy, maxMag, maxQ, minE);
+    }
+  `;
+
+  // Clean scientific visualization: Fullscreen Wave+Pilot+Primer OR Split (Wave | Tension E & Primer q)
+  const renderFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    uniform vec2 uRes;
+    uniform int uSplit;
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    // Smooth manual bilinear lookup so rendering is silky even without OES_texture_float_linear
+    vec4 sampleSmooth(sampler2D tex, vec2 uv) {
+      vec2 sz = vec2(textureSize(tex, 0));
+      vec2 p = uv * sz - 0.5;
+      vec2 f = fract(p);
+      ivec2 i0 = clamp(ivec2(floor(p)), ivec2(0), ivec2(sz) - 1);
+      ivec2 i1 = min(i0 + 1, ivec2(sz) - 1);
+      vec4 a = texelFetch(tex, i0, 0);
+      vec4 b = texelFetch(tex, ivec2(i1.x, i0.y), 0);
+      vec4 c = texelFetch(tex, ivec2(i0.x, i1.y), 0);
+      vec4 d = texelFetch(tex, i1, 0);
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    vec3 renderWave(vec2 uv) {
+      vec4 st = sampleSmooth(uUV, uv);
+      vec4 qe = sampleSmooth(uQE, uv);
+      vec2 u = st.xy;
+      float q = qe.x;
+      float E = qe.y;
+      float mag = length(u);
+
+      // Deep midnight tense-medium background (dims subtly in the local reload moat where E < 1)
+      vec3 bg = mix(vec3(0.014, 0.020, 0.036), vec3(0.032, 0.052, 0.095), E);
+
+      // Diffusing pilot wave layer: smooth logarithmic lift reveals outer ripples (0.001..0.15) cleanly
+      float pilotGlow = asinh(mag * 95.0) / 4.8;
+      float uySign = clamp(u.y / max(mag, 0.002), -1.0, 1.0);
+      float uxFrac = abs(u.x) / max(mag, 0.002);
+
+      vec3 colNorth = vec3(1.00, 0.64, 0.14); // warm amber-gold = NORTH (+uy)
+      vec3 colSouth = vec3(0.10, 0.78, 1.00); // electric cyan   = SOUTH (-uy)
+      vec3 colSide  = vec3(0.76, 0.36, 0.96); // subtle violet tint for horizontal components
+      vec3 dirCol = mix(colSouth, colNorth, 0.5 + 0.5 * uySign);
+      dirCol = mix(dirCol, colSide, 0.35 * uxFrac * uxFrac);
+
+      // Soft pilot wave halo + crisp signed ripple wavefronts
+      float rippleBand = 0.5 + 0.5 * sin(asinh(mag * 120.0) * 5.0);
+      vec3 pilotTint = mix(vec3(0.28, 0.48, 0.80), dirCol, 0.65);
+      vec3 col = bg + pilotTint * pilotGlow * 0.58 * (0.72 + 0.28 * rippleBand);
+
+      // High-amplitude bouncing core (smoothly saturates to luminous gold or cyan)
+      float coreIntensity = smoothstep(0.08, 1.85, mag);
+      col = mix(col, dirCol * 1.15, clamp(coreIntensity * 1.15, 0.0, 1.0));
+      // Hot inner center when near peak dent
+      col += vec3(1.0, 0.97, 0.90) * pow(smoothstep(0.85, 2.1, mag), 1.8) * 0.55;
+
+      // Primer firing spark (q > 0.06): crisp incandescent rim showing the medium hitting back!
+      float qSpark = smoothstep(0.06, 0.48, q);
+      col += vec3(1.0, 0.94, 0.80) * qSpark * 0.45;
+
+      // Subtle center cross-hair & grid rings for spatial reference
+      vec2 c = uv - 0.5;
+      float r = length(c);
+      float ring = smoothstep(0.0022, 0.0, abs(r - 0.18)) + smoothstep(0.0022, 0.0, abs(r - 0.36));
+      float axis = smoothstep(0.0014, 0.0, abs(c.x)) * smoothstep(0.03, 0.0, abs(c.y))
+                 + smoothstep(0.0014, 0.0, abs(c.y)) * smoothstep(0.03, 0.0, abs(c.x));
+      col += vec3(0.35, 0.50, 0.78) * (ring * 0.10 + axis * 0.22);
+      return col;
+    }
+
+    vec3 renderTension(vec2 uv) {
+      vec4 qe = sampleSmooth(uQE, uv);
+      vec4 st = sampleSmooth(uUV, uv);
+      float q = qe.x;
+      float E = qe.y;
+      float comp = qe.z; // -div(u)
+
+      // Loaded tense medium (E=1) = rich emerald-teal; depleted moat (E->0) = deep charcoal-indigo
+      vec3 col = mix(vec3(0.02, 0.025, 0.05), vec3(0.05, 0.34, 0.36), pow(E, 1.2));
+      // Subtle wave compression shadow/highlight
+      col += vec3(0.18, 0.55, 0.85) * clamp(comp * 0.28, 0.0, 0.5);
+      col += vec3(0.06, 0.14, 0.25) * clamp(-comp * 0.22, 0.0, 0.35);
+      // Primer ignition blast q: blazing amber -> white
+      float qGlow = smoothstep(0.02, 0.45, q);
+      vec3 qCol = mix(vec3(1.0, 0.45, 0.08), vec3(1.0, 0.96, 0.85), smoothstep(0.22, 0.55, q));
+      col = mix(col, qCol, clamp(qGlow * 1.15, 0.0, 1.0));
+      // Faint wave contour overlay so you see core alignment
+      float mag = length(st.xy);
+      col += vec3(0.55, 0.85, 1.0) * smoothstep(0.004, 0.0, abs(mag - 0.80)) * 0.35;
+      return col;
+    }
+
+    void main() {
+      vec2 frag = gl_FragCoord.xy;
+      if (uSplit == 0) {
+        // Aspect-preserving square centered in viewport
+        float s = min(uRes.x, uRes.y);
+        vec2 uv = (frag - 0.5 * (uRes - vec2(s))) / s;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+          fragColor = vec4(0.022, 0.032, 0.055, 1.0);
+          return;
+        }
+        vec3 c = renderWave(uv);
+        // Subtle 1px frame border
+        float b = step(0.997, max(abs(uv.x - 0.5), abs(uv.y - 0.5)) * 2.0);
+        c = mix(c, vec3(0.18, 0.26, 0.42), b * 0.5);
+        fragColor = vec4(pow(max(c, 0.0), vec3(0.95)), 1.0);
+      } else {
+        float halfW = uRes.x * 0.5;
+        bool isRight = frag.x >= halfW;
+        vec2 localFrag = vec2(isRight ? frag.x - halfW : frag.x, frag.y);
+        vec2 paneRes = vec2(halfW, uRes.y);
+        float s = min(paneRes.x, paneRes.y);
+        vec2 uv = (localFrag - 0.5 * (paneRes - vec2(s))) / s;
+        if (abs(frag.x - halfW) < 1.0) {
+          fragColor = vec4(0.22, 0.30, 0.48, 1.0);
+          return;
+        }
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+          fragColor = vec4(0.022, 0.032, 0.055, 1.0);
+          return;
+        }
+        vec3 c = isRight ? renderTension(uv) : renderWave(uv);
+        fragColor = vec4(pow(max(c, 0.0), vec3(0.95)), 1.0);
+      }
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      fail('Shader compile error: ' + gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  function makeProg(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      fail('Program link error: ' + gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  const simProg = makeProg(quadVS, simFS);
+  const pokeProg = makeProg(quadVS, pokeFS);
+  const telemProg = makeProg(quadVS, telemFS);
+  const renderProg = makeProg(quadVS, renderFS);
+  const vao = gl.createVertexArray();
+
+  function createTex(w, h, data = null) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, data);
+    const filt = gl.NEAREST;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+
+  function makeStatePair() {
+    const uv = createTex(N, N);
+    const qe = createTex(N, N);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, uv, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, qe, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      fail('RGBA32F MRT framebuffer incomplete.');
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { uv, qe, fbo };
+  }
+
+  let cur = makeStatePair();
+  let nxt = makeStatePair();
+
+  // Telemetry 64x64 FBO
+  const telemTex = createTex(TE_N, TE_N);
+  const telemFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, telemTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const telemBuf = new Float32Array(TE_N * TE_N * 4);
+
+  // Uniform location helpers
+  function getLocs(prog, names) {
+    const out = {};
+    for (const n of names) out[n] = gl.getUniformLocation(prog, n);
+    return out;
+  }
+  const simLoc = getLocs(simProg, [
+    'uUV','uQE','uDt','uDx','uCT2','uCL2','uLam','uW0','uB','uD',
+    'uBeta','uTheta','uSteep','uTauQ','uAlpha','uReload','uDE','uGamma','uSat'
+  ]);
+  const pokeLoc = getLocs(pokeProg, ['uUV','uQE','uPos','uDir','uRadius']);
+  const telemLoc = getLocs(telemProg, ['uUV','uQE']);
+  const renderLoc = getLocs(renderProg, ['uUV','uQE','uRes','uSplit']);
+
+  // --- Scope & Bounce Tracking ---
+  const scopeCanvas = document.getElementById('scope');
+  const sctx = scopeCanvas.getContext('2d');
+  const HIST_LEN = 220;
+  const trace = new Float32Array(HIST_LEN);
+  let traceIdx = 0;
+  let traceCount = 0;
+  let bounceCount = 0;
+  let prevSign = 0;
+  let lastStats = { peak: 0, maxQ: 0, minE: 1, pilot: 0, qFar: 0, coreUy: 0, nan: 0 };
+
+  function resetTelemetry() {
+    trace.fill(0);
+    traceIdx = 0;
+    traceCount = 0;
+    bounceCount = 0;
+    prevSign = 0;
+    simTime = 0;
+    document.getElementById('m-bounces').textContent = '0';
+    drawScope();
+  }
+
+  function uploadState(uvArr, qeArr) {
+    for (const pair of [cur, nxt]) {
+      gl.bindTexture(gl.TEXTURE_2D, pair.uv);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, uvArr);
+      gl.bindTexture(gl.TEXTURE_2D, pair.qe);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, qeArr);
+    }
+    resetTelemetry();
+  }
+
+  function applySlidersUI() {
+    document.getElementById('s-beta').value = params.beta;
+    document.getElementById('v-beta').textContent = params.beta.toFixed(2);
+    document.getElementById('s-theta').value = params.theta;
+    document.getElementById('v-theta').textContent = params.theta.toFixed(2);
+    document.getElementById('s-reload').value = params.reload;
+    document.getElementById('v-reload').textContent = params.reload.toFixed(2);
+    document.getElementById('s-w0').value = params.w0;
+    document.getElementById('v-w0').textContent = params.w0.toFixed(2);
+    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? 'β=1.8' : 'β=0';
+  }
+
+  function loadPreset(name, keepSliders = false) {
+    activePreset = name;
+    document.querySelectorAll('.presets .btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+
+    if (!keepSliders) {
+      params.theta = 0.80;
+      params.reload = 0.33;
+      params.w0 = 1.20;
+      params.beta = (name === 'glide') ? 1.90 : 1.80;
+      applySlidersUI();
+    }
+
+    const uv = new Float32Array(N * N * 4);
+    const qe = new Float32Array(N * N * 4);
+    const cx = N * 0.5, cy = N * 0.5;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const idx = (y * N + x) * 4;
+        qe[idx + 1] = 1.0; // fully loaded tense medium E = 1 everywhere
+        const rx = (x - cx) * DX;
+        const ry = (y - cy) * DX;
+        const r2 = rx * rx + ry * ry;
+
+        if (name === 'pingpong') {
+          // Single firm upward (NORTH) push at center
+          uv[idx + 3] = 2.15 * Math.exp(-r2 / (2.0 * 2.2 * 2.2));
+        } else if (name === 'subthresh') {
+          // Gentle upward push below dent threshold theta=0.80
+          uv[idx + 3] = 0.72 * Math.exp(-r2 / (2.0 * 2.2 * 2.2));
+        } else if (name === 'glide') {
+          // Tilted phase-boosted push left-of-center -> compact gliding bouncer!
+          const gx = (x - (cx - 48)) * DX;
+          const gr2 = gx * gx + ry * ry;
+          const env = Math.exp(-gr2 / (2.0 * 2.3 * 2.3));
+          uv[idx + 1] = 1.65 * env * Math.cos(0.45 * gx);
+          uv[idx + 3] = 1.65 * params.w0 * env * Math.sin(0.45 * gx);
+        } else if (name === 'twin') {
+          // Two opposing pushes separated horizontally -> interact via pilot waves
+          const r1 = ((x - (cx - 22)) * DX) ** 2 + ry * ry;
+          const r2b = ((x - (cx + 22)) * DX) ** 2 + ry * ry;
+          uv[idx + 3] = 2.15 * Math.exp(-r1 / (2.0 * 2.2 * 2.2))
+                      - 2.15 * Math.exp(-r2b / (2.0 * 2.2 * 2.2));
+        }
+      }
+    }
+    uploadState(uv, qe);
+  }
+
+  function clearField() {
+    const uv = new Float32Array(N * N * 4);
+    const qe = new Float32Array(N * N * 4);
+    for (let i = 0; i < N * N; i++) qe[i * 4 + 1] = 1.0;
+    uploadState(uv, qe);
+  }
+
+  function stepOnce() {
+    gl.useProgram(simProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo);
+    gl.viewport(0, 0, N, N);
+
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(simLoc.uUV, 0);
+    gl.uniform1i(simLoc.uQE, 1);
+
+    const cT2 = CONST.cT * CONST.cT;
+    const cL2 = CONST.cL * CONST.cL;
+    gl.uniform1f(simLoc.uDt, DT);
+    gl.uniform1f(simLoc.uDx, DX);
+    gl.uniform1f(simLoc.uCT2, cT2);
+    gl.uniform1f(simLoc.uCL2, cL2);
+    gl.uniform1f(simLoc.uLam, cL2 - cT2);
+    gl.uniform1f(simLoc.uW0, params.w0);
+    gl.uniform1f(simLoc.uB, CONST.b);
+    gl.uniform1f(simLoc.uD, CONST.d);
+    gl.uniform1f(simLoc.uBeta, params.beta);
+    gl.uniform1f(simLoc.uTheta, params.theta);
+    gl.uniform1f(simLoc.uSteep, CONST.steep);
+    gl.uniform1f(simLoc.uTauQ, CONST.tauQ);
+    gl.uniform1f(simLoc.uAlpha, CONST.alpha);
+    gl.uniform1f(simLoc.uReload, params.reload);
+    gl.uniform1f(simLoc.uDE, CONST.DE);
+    gl.uniform1f(simLoc.uGamma, CONST.gamma);
+    gl.uniform1f(simLoc.uSat, CONST.sat);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const tmp = cur; cur = nxt; nxt = tmp;
+    simTime += DT;
+  }
+
+  function injectPoke(uNorm, vNorm, vx, vy, radius = 0.018) {
+    gl.useProgram(pokeProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo);
+    gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(pokeLoc.uUV, 0);
+    gl.uniform1i(pokeLoc.uQE, 1);
+    gl.uniform2f(pokeLoc.uPos, uNorm, vNorm);
+    gl.uniform2f(pokeLoc.uDir, vx, vy);
+    gl.uniform1f(pokeLoc.uRadius, radius);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const tmp = cur; cur = nxt; nxt = tmp;
+  }
+
+  function readTelemetry() {
+    gl.useProgram(telemProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+    gl.viewport(0, 0, TE_N, TE_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(telemLoc.uUV, 0);
+    gl.uniform1i(telemLoc.uQE, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemBuf);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let peak = 0, coreUy = 0, maxQ = 0, minE = 1.0, pilot = 0, qFar = 0, nan = 0;
+    let peakX = TE_N * 0.5, peakY = TE_N * 0.5;
+    for (let y = 4; y < TE_N - 4; y++) {
+      for (let x = 4; x < TE_N - 4; x++) {
+        const i = (y * TE_N + x) * 4;
+        const uy = telemBuf[i], m = telemBuf[i + 1], q = telemBuf[i + 2], E = telemBuf[i + 3];
+        if (!Number.isFinite(m) || !Number.isFinite(E)) { nan++; continue; }
+        if (m > peak) { peak = m; coreUy = uy; peakX = x; peakY = y; }
+        if (q > maxQ) maxQ = q;
+        if (E < minE) minE = E;
+      }
+    }
+    // Measure pilot wave in outer halo (7..14 telemetry cells = 28..56 sim cells) and far-field primer (15..24)
+    for (let y = 5; y < TE_N - 5; y++) {
+      for (let x = 5; x < TE_N - 5; x++) {
+        const r = Math.hypot(x - peakX, y - peakY);
+        const i = (y * TE_N + x) * 4;
+        if (r > 7 && r < 14) {
+          if (telemBuf[i + 1] > pilot) pilot = telemBuf[i + 1];
+        }
+        if (r > 15 && r < 24) {
+          if (telemBuf[i + 2] > qFar) qFar = telemBuf[i + 2];
+        }
+      }
+    }
+
+    // Track north <-> south bounce reversals (with clean hysteresis threshold 0.22)
+    if (Math.abs(coreUy) > 0.22) {
+      const sg = coreUy > 0 ? 1 : -1;
+      if (prevSign !== 0 && sg !== prevSign) bounceCount++;
+      prevSign = sg;
+    }
+
+    trace[traceIdx] = coreUy;
+    traceIdx = (traceIdx + 1) % HIST_LEN;
+    if (traceCount < HIST_LEN) traceCount++;
+
+    lastStats = { peak, maxQ, minE, pilot, qFar, coreUy, nan };
+
+    document.getElementById('m-bounces').textContent = String(bounceCount);
+    document.getElementById('m-peak').textContent = peak.toFixed(2);
+    document.getElementById('m-q').textContent = maxQ.toFixed(2);
+    document.getElementById('m-e').textContent = minE.toFixed(2);
+    document.getElementById('m-pilot').textContent = pilot.toFixed(3);
+    document.getElementById('m-qfar').textContent = qFar.toFixed(3);
+
+    const ph = document.getElementById('m-phase');
+    if (peak < 0.08) {
+      ph.textContent = 'CALM'; ph.className = 'phase-tag';
+    } else if (coreUy > 0.15) {
+      ph.textContent = '▲ NORTH'; ph.className = 'phase-tag north';
+    } else if (coreUy < -0.15) {
+      ph.textContent = '▼ SOUTH'; ph.className = 'phase-tag south';
+    } else {
+      ph.textContent = 'CROSSING'; ph.className = 'phase-tag';
+    }
+    drawScope();
+  }
+
+  function drawScope() {
+    const w = scopeCanvas.width, h = scopeCanvas.height;
+    const mid = h * 0.5;
+    sctx.clearRect(0, 0, w, h);
+
+    // Zero line + threshold guide bands (±theta)
+    const scaleY = (h * 0.44) / 2.2;
+    const thY = params.theta * scaleY;
+    sctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    sctx.lineWidth = 1;
+    sctx.beginPath();
+    sctx.moveTo(0, mid); sctx.lineTo(w, mid);
+    sctx.stroke();
+
+    sctx.setLineDash([3, 3]);
+    sctx.strokeStyle = 'rgba(255,174,56,0.22)';
+    sctx.beginPath(); sctx.moveTo(0, mid - thY); sctx.lineTo(w, mid - thY); sctx.stroke();
+    sctx.strokeStyle = 'rgba(41,204,255,0.22)';
+    sctx.beginPath(); sctx.moveTo(0, mid + thY); sctx.lineTo(w, mid + thY); sctx.stroke();
+    sctx.setLineDash([]);
+
+    if (traceCount < 2) return;
+    const stepX = w / (HIST_LEN - 1);
+    const start = (traceIdx - traceCount + HIST_LEN) % HIST_LEN;
+
+    for (let k = 1; k < traceCount; k++) {
+      const a = trace[(start + k - 1) % HIST_LEN];
+      const b = trace[(start + k) % HIST_LEN];
+      const x0 = (k - 1) * stepX, x1 = k * stepX;
+      const y0 = mid - Math.max(-2.3, Math.min(2.3, a)) * scaleY;
+      const y1 = mid - Math.max(-2.3, Math.min(2.3, b)) * scaleY;
+      sctx.strokeStyle = (a + b) >= 0 ? '#ffae38' : '#29ccff';
+      sctx.lineWidth = 1.8;
+      sctx.beginPath();
+      sctx.moveTo(x0, y0);
+      sctx.lineTo(x1, y1);
+      sctx.stroke();
+    }
+  }
+
+  function render() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.floor(window.innerWidth * dpr);
+    const ch = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    gl.useProgram(renderProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, cw, ch);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(renderLoc.uUV, 0);
+    gl.uniform1i(renderLoc.uQE, 1);
+    gl.uniform2f(renderLoc.uRes, cw, ch);
+    gl.uniform1i(renderLoc.uSplit, splitView ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // --- Mouse / Touch Drag Poke ---
+  function screenToSimUV(clientX, clientY) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const fx = clientX * dpr;
+    const fy = (window.innerHeight - clientY) * dpr;
+    const cw = canvas.width, ch = canvas.height;
+    if (!splitView) {
+      const s = Math.min(cw, ch);
+      const u = (fx - 0.5 * (cw - s)) / s;
+      const v = (fy - 0.5 * (ch - s)) / s;
+      return (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? [u, v] : null;
+    } else {
+      const halfW = cw * 0.5;
+      const lx = fx >= halfW ? fx - halfW : fx;
+      const s = Math.min(halfW, ch);
+      const u = (lx - 0.5 * (halfW - s)) / s;
+      const v = (fy - 0.5 * (ch - s)) / s;
+      return (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? [u, v] : null;
+    }
+  }
+
+  let dragStart = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    const uv = screenToSimUV(e.clientX, e.clientY);
+    if (!uv) return;
+    dragStart = { x: e.clientX, y: e.clientY, uv };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = -(e.clientY - dragStart.y); // +y is NORTH
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10) {
+      // Short click = gentle sub-threshold ripple upward (lets user test primer threshold directly!)
+      injectPoke(dragStart.uv[0], dragStart.uv[1], 0.0, 0.72, 0.018);
+    } else {
+      // Firm drag = directional kick scaled by drag length (capped safely at 2.6)
+      const mag = Math.min(2.6, 1.35 + dist * 0.018);
+      injectPoke(dragStart.uv[0], dragStart.uv[1], (dx / dist) * mag, (dy / dist) * mag, 0.019);
+    }
+    dragStart = null;
+  });
+
+  // --- Controls Wiring ---
+  document.querySelectorAll('.presets .btn').forEach(btn => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset, false));
+  });
+
+  document.getElementById('s-beta').addEventListener('input', (e) => {
+    params.beta = parseFloat(e.target.value);
+    document.getElementById('v-beta').textContent = params.beta.toFixed(2);
+    document.getElementById('btn-passive').textContent = params.beta < 0.01 ? 'β=1.8' : 'β=0';
+  });
+  document.getElementById('btn-passive').addEventListener('click', () => {
+    params.beta = params.beta < 0.01 ? 1.80 : 0.0;
+    applySlidersUI();
+    loadPreset(activePreset, true);
+  });
+  document.getElementById('s-theta').addEventListener('input', (e) => {
+    params.theta = parseFloat(e.target.value);
+    document.getElementById('v-theta').textContent = params.theta.toFixed(2);
+  });
+  document.getElementById('s-reload').addEventListener('input', (e) => {
+    params.reload = parseFloat(e.target.value);
+    document.getElementById('v-reload').textContent = params.reload.toFixed(2);
+  });
+  document.getElementById('s-w0').addEventListener('input', (e) => {
+    params.w0 = parseFloat(e.target.value);
+    document.getElementById('v-w0').textContent = params.w0.toFixed(2);
+  });
+
+  const btnPlay = document.getElementById('btn-play');
+  const btnSlow = document.getElementById('btn-slow');
+  const btnSplit = document.getElementById('btn-split');
+
+  function togglePlay() {
+    paused = !paused;
+    btnPlay.textContent = paused ? 'Play' : 'Pause';
+    btnPlay.classList.toggle('active', paused);
+  }
+  function toggleSlow() {
+    slowMo = !slowMo;
+    btnSlow.classList.toggle('active', slowMo);
+  }
+  function toggleSplit() {
+    splitView = !splitView;
+    btnSplit.classList.toggle('active', splitView);
+    document.getElementById('lbl-left').style.display = splitView ? 'block' : 'none';
+    document.getElementById('lbl-right').style.display = splitView ? 'block' : 'none';
+    document.getElementById('mark-n').style.display = splitView ? 'none' : 'block';
+    document.getElementById('mark-s').style.display = splitView ? 'none' : 'block';
+  }
+
+  btnPlay.addEventListener('click', togglePlay);
+  btnSlow.addEventListener('click', toggleSlow);
+  document.getElementById('btn-reset').addEventListener('click', () => loadPreset(activePreset, true));
+  btnSplit.addEventListener('click', toggleSplit);
+  document.getElementById('btn-clear').addEventListener('click', clearField);
+
+  const panel = document.getElementById('panel');
+  const toggleBtn = document.getElementById('toggle-panel');
+  document.getElementById('btn-hide').addEventListener('click', () => {
+    panel.classList.add('collapsed');
+    toggleBtn.style.display = 'block';
+  });
+  toggleBtn.addEventListener('click', () => {
+    panel.classList.remove('collapsed');
+    toggleBtn.style.display = 'none';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') loadPreset(activePreset, true);
+    else if (e.key === 's' || e.key === 'S') toggleSlow();
+    else if (e.key === 'v' || e.key === 'V') toggleSplit();
+    else if (e.key === 'c' || e.key === 'C') clearField();
+    else if (e.key === '1') loadPreset('pingpong', false);
+    else if (e.key === '2') loadPreset('subthresh', false);
+    else if (e.key === '3') loadPreset('glide', false);
+    else if (e.key === '4') loadPreset('twin', false);
+  });
+
+  // Expose minimal debug hook
+  window.__TENSE__ = {
+    getStats: () => ({ ...lastStats, bounces: bounceCount, simTime, params: { ...params } }),
+    loadPreset
+  };
+
+  // --- Main Loop ---
+  let frame = 0, fpsFrames = 0, fpsTime = performance.now();
+  loadPreset('pingpong', false);
+
+  function tick(now) {
+    if (!paused) {
+      const substeps = slowMo ? 1 : 4;
+      for (let i = 0; i < substeps; i++) stepOnce();
+      if (frame % 3 === 0) readTelemetry();
+    }
+    render();
+    frame++;
+    fpsFrames++;
+    if (now - fpsTime > 500) {
+      const fps = Math.round((fpsFrames * 1000) / (now - fpsTime));
+      document.getElementById('m-fps').textContent = String(fps);
+      fpsFrames = 0;
+      fpsTime = now;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
