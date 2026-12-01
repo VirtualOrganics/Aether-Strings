@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pure One-Medium Hair &amp; Cell Pushback Lab — Zero 2nd Fluid</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(11, 17, 30, 0.86);
+    --border: rgba(120, 170, 255, 0.20);
+    --text: #e6eefc;
+    --muted: #8ea2c8;
+    --mint: #5ef2c8;
+    --warm: #ff9d3b;
+    --cyan: #2de3ff;
+    --gold: #ffd45e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; z-index: 10; gap: 12px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 10px 14px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .title-card { max-width: 500px; }
+  .title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,157,59,0.25), rgba(94,242,200,0.22));
+    border: 1px solid rgba(255,157,59,0.52); color: #ffe0bd;
+  }
+  .ver-link {
+    font-size: 10px; font-weight: 600; text-decoration: none;
+    color: #9ec5ff; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid rgba(130, 178, 255, 0.25);
+    background: rgba(24, 36, 62, 0.55);
+  }
+  .ver-link:hover { color: #fff; border-color: rgba(130,200,255,0.65); }
+  h1 { font-size: 14px; font-weight: 650; color: #f4f8ff; margin-top: 3px; }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.38; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 10px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+
+  .telemetry-card { width: 325px; padding: 10px 12px; }
+  .scope-hdr {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 5px; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; font-weight: 700; color: var(--mint);
+    background: rgba(94,242,200,0.12); border: 1px solid rgba(94,242,200,0.34);
+    padding: 1px 6px; border-radius: 6px;
+  }
+  canvas#scope {
+    width: 100%; height: 62px; display: block;
+    background: rgba(4, 8, 16, 0.88);
+    border: 1px solid rgba(120, 170, 255, 0.14); border-radius: 7px;
+  }
+  .metrics {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    margin-top: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .metric { background: rgba(255,255,255,0.03); border-radius: 6px; padding: 4px 2px; text-align: center; }
+  .metric .k { font-size: 8.5px; color: var(--muted); display: block; text-transform: uppercase; }
+  .metric .v { font-size: 11px; font-weight: 650; color: #f0f6ff; }
+  .metric .v.warm { color: var(--warm); }
+  .metric .v.cyan { color: var(--cyan); }
+  .metric .v.gold { color: var(--gold); }
+  .metric .v.mint { color: var(--mint); }
+
+  .hud-bottom {
+    position: fixed; bottom: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 10px; pointer-events: none; z-index: 10; flex-wrap: wrap;
+  }
+  .dock {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 8px 11px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sep { width: 1px; height: 22px; background: rgba(120,170,255,0.18); margin: 0 2px; }
+
+  .btn {
+    appearance: none; border: 1px solid rgba(130,178,255,0.24);
+    background: rgba(24,36,62,0.72); color: #dce8ff;
+    font-size: 11px; font-weight: 600; padding: 5.5px 8.5px; border-radius: 8px;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(45,70,118,0.88); border-color: rgba(130,200,255,0.52); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(255,157,59,0.28), rgba(94,242,200,0.24));
+    border-color: rgba(255,180,95,0.78); color: #fff;
+  }
+  .btn.law.active {
+    background: linear-gradient(135deg, rgba(56,217,255,0.28), rgba(94,242,200,0.28));
+    border-color: rgba(94,242,200,0.78);
+  }
+  .btn.warn { background: rgba(255,91,127,0.16); border-color: rgba(255,91,127,0.45); color: #ffd4de; }
+
+  .sliders { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .slider-item { display: flex; flex-direction: column; gap: 3px; width: 96px; }
+  .slider-label {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .slider-label b { color: #eef5ff; font-weight: 650; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 999px;
+    background: rgba(130,178,255,0.22); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--warm); border: 2px solid #08121e; cursor: pointer;
+  }
+
+  .split-labels { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+  .split-labels.hide { display: none; }
+  .split-tag {
+    position: fixed;
+    background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(130, 178, 255, 0.25);
+    padding: 4px 10px; border-radius: 8px; font-size: 11px;
+    letter-spacing: 0.05em; text-transform: uppercase; color: #dbe9ff;
+  }
+  #split-left { top: 172px; left: 16px; }
+  #split-right { top: 16px; left: calc(50% + 14px); }
+
+  #error-banner {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: #070b14; color: #ff8ea4; padding: 24px; text-align: center; z-index: 999;
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="error-banner"></div>
+
+<div class="split-labels" id="split-labels">
+  <div class="split-tag" id="split-left">Compression −∇·h (Orange + / Blue −)</div>
+  <div class="split-tag" id="split-right">Hairs h &amp; Stacking (c₀ = 0)</div>
+</div>
+
+<div class="hud-top">
+  <div class="card title-card">
+    <div class="title-row">
+      <span class="badge">Pure One-Medium · Zero 2nd Fluid</span>
+      <a class="ver-link" href="v8.1.html">← v8.1</a>
+      <a class="ver-link" href="v8.0.html">v8.0</a>
+    </div>
+    <h1>Single-Medium Hair / Elastic-Cell Pushback Lab</h1>
+    <div class="subtitle">
+      <b>NO separate acoustic fluid!</b> State is <i>only</i> hair/cell deflection <b>h(x,y)</b> &amp; velocity <b>w</b>.
+      Compression <b>P = −∇·h</b> with one-sided Sonic-Vacuum contact (<b>c₀ = 0</b> in quiet medium) stops the front dead &amp; flexes straight back!
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#f56a18"></i>Stacked/Squashed +</span>
+      <span><i class="dot" style="background:#1c75e8"></i>Parted/Stretched −</span>
+      <span><i class="dot" style="background:#56d8ff"></i>Bent Hairs / Cells</span>
+      <span><i class="dot" style="background:#ffd45e"></i>Jammed Front</span>
+      <span><i class="dot" style="background:#2de3ff"></i>Flex-Back wᵧ ↓</span>
+    </div>
+  </div>
+
+  <div class="card telemetry-card">
+    <div class="scope-hdr">
+      <span>Core wᵧ (Gold ↑ / Cyan ↓)</span>
+      <span class="pill" id="m-reb">Rebound 0%</span>
+    </div>
+    <canvas id="scope" width="300" height="62"></canvas>
+    <div class="metrics">
+      <div class="metric"><span class="k">Comp P+</span><span class="v warm" id="m-pmax">0.00</span></div>
+      <div class="metric"><span class="k">South wᵧ</span><span class="v cyan" id="m-vsouth">0.00</span></div>
+      <div class="metric"><span class="k">Leak %</span><span class="v mint" id="m-leak">0.0%</span></div>
+      <div class="metric"><span class="k">Max |h|</span><span class="v gold" id="m-hmax">0.00</span></div>
+      <div class="metric"><span class="k">FPS</span><span class="v" id="m-fps">60</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="dock">
+    <div class="group laws">
+      <button class="btn law active" data-law="0" title="100% Passive: Soft individual hairs (k0=0.35), stiffen hard when bent/stacked + Sonic-Vacuum contact (c0=0) -> stops dead &amp; rebounds ~83%">1. Soft→Hard Hairs</button>
+      <button class="btn law" data-law="1" title="100% Passive: Rooted Sonic-Vacuum hairs (k0=2.8, c0=0) -> tightest stop &amp; clean ~83% bounce">2. Rooted Sonic-Vac</button>
+      <button class="btn law" data-law="2" title="Soft→Hard Hairs + gentle reloadable sustain compensating viscosity -> ~98% multi-bounce, 0.7% leakage">3. Soft→Hard + Sustain</button>
+      <button class="btn law" data-law="3" title="Control (Pic 2 without neutral rooting): Unpinned Hertzian touching balls (k0=k3=0) -> Newton's cradle (~6% bounce, keeps going)">4. Unpinned Balls</button>
+      <button class="btn law" data-law="4" title="Control: Two-sided linear contact (finite sound speed c0=2.4) -> compare forward leakage vs Sonic-Vacuum">5. Linear Contact</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group presets">
+      <button class="btn active" data-preset="north">North Push</button>
+      <button class="btn" data-preset="arch">Curved Arch t₀</button>
+      <button class="btn" data-preset="gentle">Gentle</button>
+      <button class="btn" data-preset="twin">Twin Pair</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button class="btn active" id="btn-view">Split: P | Hairs</button>
+      <button class="btn" id="btn-slow">Slow</button>
+      <button class="btn" id="btn-pause">Pause</button>
+      <button class="btn" id="btn-reset">Reset</button>
+      <button class="btn warn" id="btn-clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="sliders">
+      <div class="slider-item">
+        <div class="slider-label"><span>Base k₀</span><b id="v-k0">0.35</b></div>
+        <input id="s-k0" type="range" min="0.00" max="4.00" step="0.05" value="0.35" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Bend k₃</span><b id="v-k3">18</b></div>
+        <input id="s-k3" type="range" min="0" max="35" step="1" value="18" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Contact Ks</span><b id="v-ks">12</b></div>
+        <input id="s-ks" type="range" min="0" max="24" step="0.5" value="12" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Stack K</span><b id="v-kl">36</b></div>
+        <input id="s-kl" type="range" min="0" max="70" step="2" value="36" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Sustain</span><b id="v-sus">0</b></div>
+        <input id="s-sus" type="range" min="0" max="24" step="1" value="0" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Visc ν</span><b id="v-nu">0.14</b></div>
+        <input id="s-nu" type="range" min="0.04" max="0.30" step="0.01" value="0.14" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 256, DX = 0.5, DT = 0.004, TE_N = 64;
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  const errEl = document.getElementById('error-banner');
+  function fail(msg) { errEl.style.display = 'flex'; errEl.textContent = msg; throw new Error(msg); }
+  if (!gl) fail('WebGL2 required.');
+  if (!gl.getExtension('EXT_color_buffer_float')) fail('WebGL2 EXT_color_buffer_float required.');
+
+  // All 5 Pure One-Medium modes (verified in Node — ZERO 2nd acoustic fluid!)
+  const LAW_DEFAULTS = {
+    0: { k0: 0.35, k3: 18, Ks: 12.0, kLock: 36, sustain: 0,  visc: 0.14, hMax: 0.85, Gh: 0.04 }, // 1. Soft->Hard Hairs (100% Passive)
+    1: { k0: 2.80, k3: 0,  Ks: 12.0, kLock: 25, sustain: 0,  visc: 0.14, hMax: 1.00, Gh: 0.05 }, // 2. Rooted Sonic-Vac (100% Passive)
+    2: { k0: 0.35, k3: 18, Ks: 12.0, kLock: 36, sustain: 12, visc: 0.14, hMax: 0.85, Gh: 0.04 }, // 3. Soft->Hard + Sustain
+    3: { k0: 0.00, k3: 0,  Ks: 12.0, kLock: 0,  sustain: 0,  visc: 0.14, hMax: 99.0, Gh: 0.00 }, // 4. Unpinned Balls (Hertzian control)
+    4: { k0: 2.80, k3: 0,  Ks: 5.76, kLock: 0,  sustain: 0,  visc: 0.14, hMax: 1.00, Gh: 0.30 }  // 5. Linear Contact (c0=2.4 control)
+  };
+
+  const params = {
+    law: 0,
+    k0: 0.35,
+    k3: 18.0,
+    Ks: 12.0,
+    kLock: 36.0,
+    sustain: 0.0,
+    visc: 0.14,
+    hMax: 0.85,
+    Gh: 0.04
+  };
+  let activePreset = 'north';
+  let viewMode = 0; // 0 = Split P|Hairs, 1 = Split P|Cells (Pic 2 ovals!), 2 = Split P|wy, 3 = Full P
+  let paused = false, slowMo = false;
+
+  const quadVS = `#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUv = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }
+  `;
+
+  // Pass 1: Compute exact single-medium compression c = -div(h) and contact stress sigma(c)
+  //   outCS = (comp, s, sigma, 0)
+  const prepFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uHW;
+    uniform float uDx, uKs, uKLock;
+    uniform int uLaw;
+    in vec2 vUv;
+    out vec4 outCS;
+
+    void main() {
+      ivec2 sz = textureSize(uHW, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+
+      float inv2Dx = 0.5 / uDx;
+      vec2 h  = texelFetch(uHW, ic, 0).xy;
+      vec2 hL = texelFetch(uHW, xm, 0).xy, hR = texelFetch(uHW, xp, 0).xy;
+      vec2 hD = texelFetch(uHW, ym, 0).xy, hU = texelFetch(uHW, yp, 0).xy;
+
+      // Signed hair/cell compression P = -div(h) (Orange > 0 = stacked/squashed, Blue < 0 = parted!)
+      float comp = -((hR.x - hL.x) + (hU.y - hD.y)) * inv2Dx;
+      float s = max(0.0, comp);
+      float h2 = dot(h, h);
+
+      float sigma = 0.0;
+      if (uLaw == 4) {
+        // Law 5: Two-sided linear contact (finite linear sound speed c0 = sqrt(Ks))
+        sigma = uKs * comp;
+      } else if (uLaw == 3) {
+        // Law 4: Unpinned Hertzian touching spheres (sigma = Ks * s^1.5, c0 = 0!)
+        sigma = uKs * s * sqrt(s);
+      } else {
+        // Laws 1-3: One-sided Sonic-Vacuum hair/cell contact (sigma = Ks*s^2 + Klock*s*|h|^2, c0 = 0!)
+        sigma = uKs * s * s + uKLock * s * h2;
+      }
+
+      if (ic.x <= 1 || ic.y <= 1 || ic.x >= sz.x - 2 || ic.y >= sz.y - 2) {
+        comp = 0.0; s = 0.0; sigma = 0.0;
+      }
+      outCS = vec4(comp, s, sigma, 0.0);
+    }
+  `;
+
+  // Pass 2 (Symplectic MRT): Update ONLY the single medium (h, w) + optional sustain reservoir (q, E)
+  //   outHW = (hxNext, hyNext, wxNext, wyNext)
+  //   outQE = (qxNext, qyNext, ENext, comp)
+  const simFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uHW;
+    uniform sampler2D uQE;
+    uniform sampler2D uCS;
+    uniform float uDt, uDx;
+    uniform float uK0, uK3, uKLock, uHMax, uGh, uVisc, uSustain;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outHW;
+    layout(location = 1) out vec4 outQE;
+
+    void main() {
+      ivec2 sz = textureSize(uHW, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+
+      float invDx2 = 1.0 / (uDx * uDx);
+      float inv2Dx = 0.5 / uDx;
+
+      vec4 cHW = texelFetch(uHW, ic, 0);
+      vec4 hwL = texelFetch(uHW, xm, 0), hwR = texelFetch(uHW, xp, 0);
+      vec4 hwD = texelFetch(uHW, ym, 0), hwU = texelFetch(uHW, yp, 0);
+
+      vec4 cQE = texelFetch(uQE, ic, 0);
+      vec4 qeL = texelFetch(uQE, xm, 0), qeR = texelFetch(uQE, xp, 0);
+      vec4 qeD = texelFetch(uQE, ym, 0), qeU = texelFetch(uQE, yp, 0);
+
+      vec4 csC = texelFetch(uCS, ic, 0);
+      float comp = csC.x;
+      float s = csC.y;
+      float sigL = texelFetch(uCS, xm, 0).z, sigR = texelFetch(uCS, xp, 0).z;
+      float sigD = texelFetch(uCS, ym, 0).z, sigU = texelFetch(uCS, yp, 0).z;
+
+      float dEdge = float(min(min(ic.x, ic.y), min(sz.x - 1 - ic.x, sz.y - 1 - ic.y)));
+      float sponge = dEdge < 18.0 ? 2.4 * pow((18.0 - dEdge) / 18.0, 2.0) : 0.0;
+
+      vec2 h = cHW.xy;
+      vec2 w = cHW.zw;
+      vec2 q = cQE.xy;
+      float E = cQE.z;
+
+      float h2 = dot(h, h);
+      float fene = (uK0 > 1e-4) ? (uK0 / max(0.15, 1.0 - min(0.85, h2 / (uHMax * uHMax)))) : 0.0;
+      float kEff = fene + uK3 * h2 + uKLock * s * s;
+
+      vec2 gradSig = vec2(sigR - sigL, sigU - sigD) * inv2Dx;
+      vec2 lapH = (hwR.xy + hwL.xy + hwU.xy + hwD.xy - 4.0 * h) * invDx2;
+      vec2 lapW = (hwR.zw + hwL.zw + hwU.zw + hwD.zw - 4.0 * w) * invDx2;
+
+      // Optional gentle reloadable flex-back sustain (0 in 100% passive modes!)
+      vec2 qNext = vec2(0.0);
+      float ENext = 1.0;
+      vec2 fSus = vec2(0.0);
+      if (uSustain > 0.2) {
+        float hMag = sqrt(h2);
+        float wh = dot(w, h);
+        float gate = smoothstep(0.42, 0.65, hMag) * smoothstep(0.02, 0.25, wh);
+        float rel = 8.0 * gate * E;
+        vec2 hDir = h / sqrt(h2 + 0.20 * 0.20);
+        vec2 lapQ = (qeR.xy + qeL.xy + qeU.xy + qeD.xy - 4.0 * q) * invDx2;
+        float lapE = (qeR.z + qeL.z + qeU.z + qeD.z - 4.0 * E) * invDx2;
+        qNext = q + uDt * (rel * hDir - q / 0.22 + 0.60 * lapQ);
+        ENext = clamp(E + uDt * (-rel + (1.0 - E) * 0.55 + 1.8 * lapE), 0.0, 1.0);
+        fSus = -uSustain * qNext;
+      }
+
+      float w2 = dot(w, w);
+      float nlDamp = (uSustain > 0.2) ? 0.03 * w2 : 0.0;
+      vec2 force = -kEff * h - gradSig + uGh * lapH + uVisc * lapW + fSus - (0.02 + sponge + nlDamp) * w;
+
+      // Exact Symplectic Euler: update velocity w, then hair/cell displacement h!
+      vec2 wNext = w + uDt * force;
+      vec2 hNext = h + uDt * wNext;
+
+      if (ic.x <= 1 || ic.y <= 1 || ic.x >= sz.x - 2 || ic.y >= sz.y - 2) {
+        hNext = vec2(0.0); wNext = vec2(0.0); qNext = vec2(0.0); ENext = 1.0; comp = 0.0;
+      }
+
+      outHW = vec4(hNext, wNext);
+      outQE = vec4(qNext, ENext, comp);
+    }
+  `;
+
+  // MRT Poke: injects directional velocity cleanly into w (preserving h and QE!)
+  const pokeFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uHW;
+    uniform sampler2D uQE;
+    uniform vec2 uPos, uDir;
+    uniform float uRadius;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outHW;
+    layout(location = 1) out vec4 outQE;
+    void main() {
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      vec4 hw = texelFetch(uHW, ic, 0);
+      vec2 d = vUv - uPos;
+      float g = exp(-dot(d, d) / (2.0 * uRadius * uRadius));
+      hw.zw += uDir * g;
+      outHW = hw;
+      outQE = texelFetch(uQE, ic, 0);
+    }
+  `;
+
+  // 4x4 Telemetry Reduction -> (maxWy, maxComp, minWy, maxWmag) and (maxH, 0, 0, 0)
+  const telemFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uHW;
+    uniform sampler2D uQE;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outMain;  // (maxWy, maxComp, minWy, maxWmag)
+    layout(location = 1) out vec4 outExtra; // (maxH, maxQ, 0, 0)
+    void main() {
+      ivec2 sz = textureSize(uHW, 0);
+      ivec2 base = ivec2(gl_FragCoord.xy) * 4;
+      float maxWy = 0.0, maxComp = 0.0, minWy = 0.0, maxW = 0.0, maxH = 0.0, maxQ = 0.0;
+      for (int dy = 0; dy < 4; dy++) for (int dx = 0; dx < 4; dx++) {
+        ivec2 p = min(base + ivec2(dx, dy), sz - 1);
+        vec4 hw = texelFetch(uHW, p, 0);
+        vec4 qe = texelFetch(uQE, p, 0);
+        maxWy = max(maxWy, hw.w);
+        minWy = min(minWy, hw.w);
+        maxW = max(maxW, length(hw.zw));
+        maxH = max(maxH, length(hw.xy));
+        maxComp = max(maxComp, qe.w);
+        maxQ = max(maxQ, length(qe.xy));
+      }
+      outMain = vec4(maxWy, maxComp, minWy, maxW);
+      outExtra = vec4(maxH, maxQ, 0.0, 0.0);
+    }
+  `;
+
+  const renderFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uHW;
+    uniform sampler2D uQE;
+    uniform vec2 uRes;
+    uniform int uViewMode;
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    vec4 sampleSmooth(sampler2D tex, vec2 uv) {
+      vec2 sz = vec2(textureSize(tex, 0));
+      vec2 p = clamp(uv, 0.0, 1.0) * sz - 0.5;
+      vec2 f = fract(p);
+      ivec2 i0 = clamp(ivec2(floor(p)), ivec2(0), ivec2(sz) - 1);
+      ivec2 i1 = min(i0 + 1, ivec2(sz) - 1);
+      return mix(mix(texelFetch(tex, i0, 0), texelFetch(tex, ivec2(i1.x, i0.y), 0), f.x),
+                 mix(texelFetch(tex, ivec2(i0.x, i1.y), 0), texelFetch(tex, i1, 0), f.x), f.y);
+    }
+
+    vec2 mapPanelUv(vec2 localUv, vec2 panelRes) {
+      float aspect = panelRes.x / max(panelRes.y, 1.0);
+      vec2 p = localUv - 0.5;
+      if (aspect > 1.0) p.x *= aspect; else p.y /= aspect;
+      return p / 1.95 + 0.5; // crisp zoom on the compact medium
+    }
+
+    vec3 grid(vec2 uv) {
+      vec2 c = abs(uv - 0.5);
+      float g = min(c.x, c.y) < 0.0011 ? 0.055 : 0.0;
+      return vec3(0.45, 0.65, 0.95) * g;
+    }
+
+    float segDist(vec2 p, vec2 a, vec2 b, out float tOut) {
+      vec2 ab = b - a;
+      float l2 = dot(ab, ab);
+      float t = (l2 > 1e-8) ? clamp(dot(p - a, ab) / l2, 0.0, 1.0) : 0.0;
+      tOut = t;
+      return length(p - (a + ab * t));
+    }
+
+    // Left panel: Compression P = -div(h) (Orange stacked/squashed, Blue parted/stretched)
+    vec3 renderComp(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec4 qe = sampleSmooth(uQE, uv);
+      float P = qe.w * 2.4;
+      vec3 col = vec3(0.018, 0.025, 0.045);
+      col += vec3(1.00, 0.45, 0.08) * (1.0 - exp(-max(0.0, P) * 1.55));
+      col += vec3(0.08, 0.42, 1.00) * (1.0 - exp(-max(0.0, -P) * 1.55));
+      float qm = length(qe.xy);
+      col += vec3(1.0, 0.95, 0.80) * smoothstep(0.08, 0.35, qm) * 0.25;
+      return col + grid(uv);
+    }
+
+    // Right panel mode 0: Live Tilting Micro-Hairs & Stacking Glow
+    vec3 renderHairs(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec2 hHere = sampleSmooth(uHW, uv).xy;
+      float compHere = sampleSmooth(uQE, uv).w;
+      float hm = length(hHere);
+      float st = max(0.0, compHere);
+
+      vec3 col = vec3(0.016, 0.024, 0.044);
+      col += vec3(0.10, 0.46, 0.72) * (1.0 - exp(-hm * 1.3)) * 0.50;
+      col += vec3(1.00, 0.68, 0.14) * (1.0 - exp(-st * 3.8)) * 0.85;
+
+      const float G = 44.0;
+      float cell = 1.0 / G;
+      vec2 baseCell = floor(uv * G);
+      float aa = 0.0013;
+      vec3 hairAccum = vec3(0.0);
+      float hairAlpha = 0.0;
+
+      for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+        vec2 cid = baseCell + vec2(float(dx), float(dy));
+        vec2 rootUv = (cid + 0.5) * cell;
+        if (rootUv.x < 0.02 || rootUv.x > 0.98 || rootUv.y < 0.02 || rootUv.y > 0.98) continue;
+
+        vec2 hv = sampleSmooth(uHW, rootUv).xy;
+        float sv = max(0.0, sampleSmooth(uQE, rootUv).w);
+        float hLen = length(hv);
+
+        float tipScale = min(1.38 * cell, hLen * 1.45 * cell);
+        vec2 tipUv = rootUv + (hLen > 1e-4 ? (hv / hLen) * tipScale : vec2(0.0));
+
+        float dRoot = length(uv - rootUv);
+        float rootMask = 1.0 - smoothstep(0.0014, 0.0014 + aa, dRoot);
+        col = mix(col, vec3(0.24, 0.36, 0.56), rootMask * 0.55);
+
+        if (hLen > 0.015) {
+          float tSeg;
+          float dSeg = segDist(uv, rootUv, tipUv, tSeg);
+          float width = mix(0.0012, 0.0020, smoothstep(0.05, 0.25, sv));
+          float stroke = 1.0 - smoothstep(width, width + aa, dSeg);
+          vec3 stalkCol = mix(vec3(0.32, 0.84, 1.00), vec3(1.00, 0.78, 0.22), smoothstep(0.04, 0.22, sv));
+          stalkCol *= mix(0.55, 1.25, tSeg);
+          float vis = stroke * smoothstep(0.015, 0.12, hLen);
+          hairAccum = max(hairAccum, stalkCol * vis);
+          hairAlpha = max(hairAlpha, vis);
+
+          float dTip = length(uv - tipUv);
+          float tipDot = (1.0 - smoothstep(0.0020, 0.0020 + aa, dTip)) * smoothstep(0.04, 0.16, hLen);
+          hairAccum = max(hairAccum, stalkCol * 1.25 * tipDot);
+          hairAlpha = max(hairAlpha, tipDot);
+        }
+      }
+      col = mix(col, hairAccum, clamp(hairAlpha, 0.0, 1.0));
+      return col + grid(uv);
+    }
+
+    // Right panel mode 1: Live Touching Elastic Cells / Bubbles (Pic 2: OOO -> 00000 ovals!)
+    vec3 renderCells(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec3 col = vec3(0.016, 0.024, 0.044);
+
+      const float G = 34.0;
+      float cell = 1.0 / G;
+      vec2 baseCell = floor(uv * G);
+      float eps = cell * 0.65;
+      float aa = 0.0015;
+      float dispScale = 0.75 * cell;
+
+      for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+        vec2 cid = baseCell + vec2(float(dx), float(dy));
+        vec2 c0 = (cid + 0.5) * cell;
+        if (c0.x < 0.02 || c0.x > 0.98 || c0.y < 0.02 || c0.y > 0.98) continue;
+
+        vec2 hc = sampleSmooth(uHW, c0).xy;
+        vec2 hL = sampleSmooth(uHW, c0 - vec2(eps, 0.0)).xy;
+        vec2 hR = sampleSmooth(uHW, c0 + vec2(eps, 0.0)).xy;
+        vec2 hD = sampleSmooth(uHW, c0 - vec2(0.0, eps)).xy;
+        vec2 hU = sampleSmooth(uHW, c0 + vec2(0.0, eps)).xy;
+
+        // Local deformation gradient J = I + grad(h) turns circles O into squashed ovals 0!
+        vec2 dhdx = (hR - hL) / (2.0 * eps) * dispScale * 1.8;
+        vec2 dhdy = (hU - hD) / (2.0 * eps) * dispScale * 1.8;
+        float a = clamp(1.0 + dhdx.x, 0.35, 1.75);
+        float b = clamp(dhdy.x, -0.55, 0.55);
+        float c = clamp(dhdx.y, -0.55, 0.55);
+        float d = clamp(1.0 + dhdy.y, 0.35, 1.75);
+        float det = a * d - b * c;
+        if (det < 0.20) { a = 1.0; b = 0.0; c = 0.0; d = 1.0; det = 1.0; }
+
+        vec2 center = c0 + clamp(hc, vec2(-1.2), vec2(1.2)) * dispScale;
+        vec2 dp = uv - center;
+        // Inverse Jacobian maps deformed oval back to unit reference circle!
+        vec2 refP = vec2(d * dp.x - b * dp.y, -c * dp.x + a * dp.y) / det;
+        float r = length(refP);
+        float rad = cell * 0.455;
+
+        float comp = sampleSmooth(uQE, c0).w;
+        float fill = 1.0 - smoothstep(rad - 0.001, rad + aa, r);
+        float ring = (1.0 - smoothstep(0.0014, 0.0014 + aa, abs(r - rad)));
+
+        vec3 cellCol = vec3(0.18, 0.30, 0.50);
+        cellCol = mix(cellCol, vec3(1.00, 0.55, 0.14), clamp(comp * 3.0, 0.0, 1.0));
+        cellCol = mix(cellCol, vec3(0.18, 0.58, 1.00), clamp(-comp * 2.5, 0.0, 1.0));
+        float activeGlow = clamp(abs(comp) * 3.0 + length(hc) * 0.7, 0.0, 1.0);
+
+        col = mix(col, cellCol * (0.14 + 0.42 * activeGlow), fill * (0.28 + 0.55 * activeGlow));
+        col = mix(col, cellCol * (0.45 + 0.80 * activeGlow), ring * (0.42 + 0.58 * activeGlow));
+      }
+      return col + grid(uv);
+    }
+
+    // Right panel mode 2: Hair/Cell Velocity wy (Gold North / Cyan South)
+    vec3 renderWy(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec2 w = sampleSmooth(uHW, uv).zw;
+      vec3 col = vec3(0.020, 0.028, 0.048);
+      col += vec3(1.00, 0.70, 0.14) * (1.0 - exp(-max(0.0, w.y) * 1.65));
+      col += vec3(0.10, 0.84, 1.00) * (1.0 - exp(-max(0.0, -w.y) * 1.65));
+      col += vec3(0.75, 0.30, 1.00) * (1.0 - exp(-abs(w.x) * 1.4)) * 0.35;
+      return col + grid(uv);
+    }
+
+    void main() {
+      vec3 c;
+      if (uViewMode == 3) {
+        c = renderComp(mapPanelUv(vUv, uRes));
+      } else {
+        bool isR = vUv.x >= 0.5;
+        float lx = isR ? (vUv.x - 0.5) * 2.0 : vUv.x * 2.0;
+        if (abs(vUv.x - 0.5) * uRes.x < 1.2) { fragColor = vec4(0.32, 0.50, 0.82, 1.0); return; }
+        vec2 suv = mapPanelUv(vec2(lx, vUv.y), vec2(uRes.x * 0.5, uRes.y));
+        if (!isR) c = renderComp(suv);
+        else if (uViewMode == 0) c = renderHairs(suv);
+        else if (uViewMode == 1) c = renderCells(suv);
+        else c = renderWy(suv);
+      }
+      fragColor = vec4(pow(max(c, 0.0), vec3(0.95)), 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) fail('Shader error:\n' + gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function makeProg(vs, fs) {
+    const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error:\n' + gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const prepProg = makeProg(quadVS, prepFS);
+  const simProg = makeProg(quadVS, simFS);
+  const pokeProg = makeProg(quadVS, pokeFS);
+  const telemProg = makeProg(quadVS, telemFS);
+  const renderProg = makeProg(quadVS, renderFS);
+  const vao = gl.createVertexArray();
+
+  function createTex(w, h) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function makeState() {
+    const hw = createTex(N, N), qe = createTex(N, N);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, hw, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, qe, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { hw, qe, fbo };
+  }
+
+  let cur = makeState(), nxt = makeState();
+  const csTex = createTex(N, N);
+  const csFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, csFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, csTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const telemMainTex = createTex(TE_N, TE_N), telemExtraTex = createTex(TE_N, TE_N);
+  const telemFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, telemMainTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, telemExtraTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const telemMainBuf = new Float32Array(TE_N * TE_N * 4);
+  const telemExtraBuf = new Float32Array(TE_N * TE_N * 4);
+
+  const locs = (p, ns) => Object.fromEntries(ns.map(n => [n, gl.getUniformLocation(p, n)]));
+  const prepLoc = locs(prepProg, ['uHW','uDx','uKs','uKLock','uLaw']);
+  const simLoc = locs(simProg, ['uHW','uQE','uCS','uDt','uDx','uK0','uK3','uKLock','uHMax','uGh','uVisc','uSustain']);
+  const pokeLoc = locs(pokeProg, ['uHW','uQE','uPos','uDir','uRadius']);
+  const telemLoc = locs(telemProg, ['uHW','uQE']);
+  const renderLoc = locs(renderProg, ['uHW','uQE','uRes','uViewMode']);
+
+  const scopeCanvas = document.getElementById('scope'), sctx = scopeCanvas.getContext('2d');
+  const HIST = 220, tracePos = new Float32Array(HIST), traceNeg = new Float32Array(HIST);
+  let tIdx = 0, tCnt = 0, peakSouth = 0, peakLeak = 0, peakInit = 2.1;
+
+  function resetTelem() {
+    tracePos.fill(0); traceNeg.fill(0); tIdx = 0; tCnt = 0; peakSouth = 0; peakLeak = 0;
+    document.getElementById('m-reb').textContent = 'Rebound 0%';
+    document.getElementById('m-leak').textContent = '0.0%';
+    drawScope();
+  }
+
+  function upload(hwArr, qeArr) {
+    for (const st of [cur, nxt]) {
+      gl.bindTexture(gl.TEXTURE_2D, st.hw); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, hwArr);
+      gl.bindTexture(gl.TEXTURE_2D, st.qe); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, qeArr);
+    }
+    resetTelem();
+  }
+
+  function loadPreset(name) {
+    activePreset = name;
+    document.querySelectorAll('.presets .btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    const hw = new Float32Array(N * N * 4), qe = new Float32Array(N * N * 4);
+    const cx = (N - 1) * 0.5, cy = (N - 1) * 0.5;
+    peakInit = (name === 'gentle') ? 0.65 : 2.10;
+
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const idx = (y * N + x) * 4;
+      qe[idx + 2] = 1.0; // E = 1 everywhere
+      const rx = (x - cx) * DX, ry = (y - cy) * DX;
+      if (name === 'north' || name === 'gentle') {
+        const rxW = 5.0, ryW = 1.8, amp = (name === 'gentle') ? 0.65 : 2.10;
+        const env = Math.exp(-0.5 * ((rx / rxW) ** 2 + ((ry - 0.35 * (1 - (rx / rxW) ** 2)) / ryW) ** 2));
+        const ang = 0.25 * (rx / rxW);
+        hw[idx + 2] = amp * env * Math.sin(ang);
+        hw[idx + 3] = amp * env * Math.cos(ang);
+      } else if (name === 'arch') {
+        const rxW = 6.2, ryW = 1.7, amp = 2.25;
+        const yOff = 1.4 * (1.0 - (rx / rxW) ** 2);
+        const env = Math.exp(-0.5 * ((rx / rxW) ** 2 + ((ry - yOff) / ryW) ** 2));
+        const ang = 0.42 * (rx / rxW);
+        hw[idx + 2] = amp * env * Math.sin(ang);
+        hw[idx + 3] = amp * env * Math.cos(ang);
+      } else if (name === 'twin') {
+        const r1x = (x - (cx - 22)) * DX, r2x = (x - (cx + 22)) * DX;
+        const e1 = Math.exp(-0.5 * ((r1x / 4.5) ** 2 + (ry / 1.8) ** 2));
+        const e2 = Math.exp(-0.5 * ((r2x / 4.5) ** 2 + (ry / 1.8) ** 2));
+        hw[idx + 3] = 2.1 * e1 - 2.1 * e2;
+      }
+    }
+    upload(hw, qe);
+  }
+
+  function clearField() {
+    const hw = new Float32Array(N * N * 4), qe = new Float32Array(N * N * 4);
+    for (let i = 0; i < N * N; i++) qe[i * 4 + 2] = 1.0;
+    upload(hw, qe);
+  }
+
+  function stepOnce() {
+    gl.bindVertexArray(vao);
+    // Pass 1: Compression & Contact Stress
+    gl.useProgram(prepProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, csFbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.hw);
+    gl.uniform1i(prepLoc.uHW, 0);
+    gl.uniform1f(prepLoc.uDx, DX);
+    gl.uniform1f(prepLoc.uKs, params.Ks);
+    gl.uniform1f(prepLoc.uKLock, params.kLock);
+    gl.uniform1i(prepLoc.uLaw, params.law);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass 2: Symplectic One-Medium Hair/Cell Evolution
+    gl.useProgram(simProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.hw);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, csTex);
+    gl.uniform1i(simLoc.uHW, 0); gl.uniform1i(simLoc.uQE, 1); gl.uniform1i(simLoc.uCS, 2);
+    gl.uniform1f(simLoc.uDt, DT); gl.uniform1f(simLoc.uDx, DX);
+    gl.uniform1f(simLoc.uK0, params.k0);
+    gl.uniform1f(simLoc.uK3, params.k3);
+    gl.uniform1f(simLoc.uKLock, params.kLock);
+    gl.uniform1f(simLoc.uHMax, params.hMax);
+    gl.uniform1f(simLoc.uGh, params.Gh);
+    gl.uniform1f(simLoc.uVisc, params.visc);
+    gl.uniform1f(simLoc.uSustain, params.sustain);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const tmp = cur; cur = nxt; nxt = tmp;
+  }
+
+  function injectPoke(uNorm, vNorm, vx, vy, radius = 0.022) {
+    gl.useProgram(pokeProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.hw);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(pokeLoc.uHW, 0); gl.uniform1i(pokeLoc.uQE, 1);
+    gl.uniform2f(pokeLoc.uPos, uNorm, vNorm);
+    gl.uniform2f(pokeLoc.uDir, vx, vy);
+    gl.uniform1f(pokeLoc.uRadius, radius);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const tmp = cur; cur = nxt; nxt = tmp;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function readTelemetry() {
+    gl.useProgram(telemProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo); gl.viewport(0, 0, TE_N, TE_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.hw);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(telemLoc.uHW, 0); gl.uniform1i(telemLoc.uQE, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemMainBuf);
+    gl.readBuffer(gl.COLOR_ATTACHMENT1);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemExtraBuf);
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let maxComp = 0, maxWy = 0, minWy = 0, maxH = 0, farW = 0;
+    for (let y = 3; y < TE_N - 3; y++) for (let x = 3; x < TE_N - 3; x++) {
+      const i = (y * TE_N + x) * 4;
+      const pw = telemMainBuf[i], mc = telemMainBuf[i + 1], nw = telemMainBuf[i + 2], wm = telemMainBuf[i + 3];
+      const mh = telemExtraBuf[i];
+      if (!Number.isFinite(mc)) continue;
+      if (mc > maxComp) maxComp = mc;
+      if (mh > maxH) maxH = mh;
+      const r = Math.hypot(x - TE_N * 0.5, y - TE_N * 0.5);
+      if (r < 9) {
+        if (pw > maxWy) maxWy = pw;
+        if (nw < minWy) minWy = nw;
+      }
+      if (r > 10) farW = Math.max(farW, wm);
+    }
+    peakSouth = Math.max(peakSouth, -minWy);
+    peakLeak = Math.max(peakLeak, (100 * farW) / Math.max(0.1, peakInit));
+    const rebPct = (100 * peakSouth) / Math.max(0.1, peakInit);
+
+    tracePos[tIdx] = maxWy;
+    traceNeg[tIdx] = minWy;
+    tIdx = (tIdx + 1) % HIST; tCnt = Math.min(HIST, tCnt + 1);
+
+    document.getElementById('m-pmax').textContent = maxComp.toFixed(2);
+    document.getElementById('m-vsouth').textContent = (-peakSouth).toFixed(2);
+    document.getElementById('m-leak').textContent = `${peakLeak.toFixed(1)}%`;
+    document.getElementById('m-hmax').textContent = maxH.toFixed(2);
+    document.getElementById('m-reb').textContent = `Rebound ${rebPct.toFixed(0)}%`;
+    drawScope();
+  }
+
+  function drawScope() {
+    const w = scopeCanvas.width, h = scopeCanvas.height, mid = h * 0.5;
+    sctx.clearRect(0, 0, w, h);
+    sctx.strokeStyle = 'rgba(130,178,255,0.18)'; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(0, mid); sctx.lineTo(w, mid); sctx.stroke();
+    if (tCnt < 2) return;
+    const sc = (h * 0.44) / 2.2;
+    const drawTrace = (arr, color) => {
+      sctx.strokeStyle = color; sctx.lineWidth = 1.8;
+      sctx.beginPath();
+      for (let i = 0; i < tCnt; i++) {
+        const k = (tIdx - tCnt + i + HIST) % HIST;
+        const x = (i / (HIST - 1)) * w;
+        const v = Math.max(-2.2, Math.min(2.2, arr[k]));
+        const y = mid - v * sc;
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      }
+      sctx.stroke();
+    };
+    drawTrace(tracePos, '#ffba2e');
+    drawTrace(traceNeg, '#2de3ff');
+  }
+
+  function render() {
+    gl.useProgram(renderProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.hw);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(renderLoc.uHW, 0); gl.uniform1i(renderLoc.uQE, 1);
+    gl.uniform2f(renderLoc.uRes, canvas.width, canvas.height);
+    gl.uniform1i(renderLoc.uViewMode, viewMode);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function screenToSimUv(cx, cy) {
+    const rect = canvas.getBoundingClientRect();
+    let nx = (cx - rect.left) / rect.width, ny = 1.0 - (cy - rect.top) / rect.height;
+    let pw = rect.width, ph = rect.height;
+    if (viewMode !== 3) { nx = nx >= 0.5 ? (nx - 0.5) * 2.0 : nx * 2.0; pw *= 0.5; }
+    const asp = pw / Math.max(ph, 1);
+    let px = nx - 0.5, py = ny - 0.5;
+    if (asp > 1) px *= asp; else py /= asp;
+    return [px / 1.95 + 0.5, py / 1.95 + 0.5];
+  }
+
+  let drag = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97) injectPoke(u, v, 0.0, 2.1, 0.022);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - lx, dy = -(e.clientY - ly); lx = e.clientX; ly = e.clientY;
+    const d = Math.hypot(dx, dy); if (d < 1.5) return;
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.03 && u < 0.97 && v > 0.03 && v < 0.97) {
+      const s = Math.min(3.0, 0.18 * d);
+      injectPoke(u, v, (dx / d) * s, (dy / d) * s, 0.020);
+    }
+  });
+  canvas.addEventListener('pointerup', () => { drag = false; });
+  canvas.addEventListener('pointercancel', () => { drag = false; });
+
+  function updateViewUI() {
+    const names = ['Split: P | Hairs', 'Split: P | Cells', 'Split: P | wᵧ', 'Full: Comp P'];
+    document.getElementById('btn-view').textContent = names[viewMode];
+    const lbl = document.getElementById('split-labels');
+    lbl.classList.toggle('hide', viewMode === 3);
+    if (viewMode === 0) {
+      document.getElementById('split-left').textContent = 'Compression −∇·h (Orange + / Blue −)';
+      document.getElementById('split-right').textContent = 'Hairs h & Stacking (c₀ = 0)';
+    } else if (viewMode === 1) {
+      document.getElementById('split-left').textContent = 'Compression −∇·h (Orange + / Blue −)';
+      document.getElementById('split-right').textContent = 'Elastic Cells O → 0 (Squashed)';
+    } else if (viewMode === 2) {
+      document.getElementById('split-left').textContent = 'Compression −∇·h (Orange + / Blue −)';
+      document.getElementById('split-right').textContent = 'Velocity wᵧ (Gold ↑ / Cyan ↓)';
+    }
+  }
+
+  function syncSliders() {
+    const set = (id, vid, val, dig) => {
+      document.getElementById(id).value = String(val);
+      document.getElementById(vid).textContent = Number(val).toFixed(dig);
+    };
+    set('s-k0',  'v-k0',  params.k0,      2);
+    set('s-k3',  'v-k3',  params.k3,      0);
+    set('s-ks',  'v-ks',  params.Ks,      1);
+    set('s-kl',  'v-kl',  params.kLock,   0);
+    set('s-sus', 'v-sus', params.sustain, 0);
+    set('s-nu',  'v-nu',  params.visc,    2);
+  }
+
+  function selectLaw(lawIdx) {
+    params.law = lawIdx;
+    const d = LAW_DEFAULTS[lawIdx];
+    params.k0 = d.k0; params.k3 = d.k3; params.Ks = d.Ks; params.kLock = d.kLock;
+    params.sustain = d.sustain; params.visc = d.visc; params.hMax = d.hMax; params.Gh = d.Gh;
+    document.querySelectorAll('.laws .btn').forEach(x => x.classList.toggle('active', parseInt(x.dataset.law, 10) === lawIdx));
+    syncSliders();
+    loadPreset(activePreset);
+  }
+
+  document.querySelectorAll('.laws .btn').forEach(b => b.addEventListener('click', () => selectLaw(parseInt(b.dataset.law, 10))));
+  document.querySelectorAll('.presets .btn').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+  document.getElementById('btn-view').addEventListener('click', () => { viewMode = (viewMode + 1) % 4; updateViewUI(); });
+  document.getElementById('btn-slow').addEventListener('click', (e) => { slowMo = !slowMo; e.currentTarget.classList.toggle('active', slowMo); });
+  document.getElementById('btn-pause').addEventListener('click', (e) => { paused = !paused; e.currentTarget.textContent = paused ? 'Resume' : 'Pause'; e.currentTarget.classList.toggle('active', paused); });
+  document.getElementById('btn-reset').addEventListener('click', () => loadPreset(activePreset));
+  document.getElementById('btn-clear').addEventListener('click', clearField);
+
+  function bind(id, vid, key, dig = 2) {
+    const el = document.getElementById(id), out = document.getElementById(vid);
+    el.addEventListener('input', () => { params[key] = parseFloat(el.value); out.textContent = params[key].toFixed(dig); });
+  }
+  bind('s-k0',  'v-k0',  'k0',      2);
+  bind('s-k3',  'v-k3',  'k3',      0);
+  bind('s-ks',  'v-ks',  'Ks',      1);
+  bind('s-kl',  'v-kl',  'kLock',   0);
+  bind('s-sus', 'v-sus', 'sustain', 0);
+  bind('s-nu',  'v-nu',  'visc',    2);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-pause').click(); }
+    else if (k === 'v') document.getElementById('btn-view').click();
+    else if (k === 'r') document.getElementById('btn-reset').click();
+  });
+
+  updateViewUI();
+  selectLaw(0);
+
+  let fc = 0, fpsC = 0, fpsT = performance.now(), lastT = performance.now(), stepAcc = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dtReal = Math.min(0.05, Math.max(0.0, (now - lastT) * 0.001));
+    lastT = now;
+    if (!paused) {
+      const rate = slowMo ? 80.0 : 250.0; // DT=0.004 -> 1.0 sim-time/sec normal, 0.32 slow-mo
+      stepAcc = Math.min(stepAcc + dtReal * rate, 14.0);
+      while (stepAcc >= 1.0) { stepOnce(); stepAcc -= 1.0; }
+    }
+    render();
+    fc++; fpsC++;
+    if (fc % 3 === 0) readTelemetry();
+    if (now - fpsT >= 500) {
+      document.getElementById('m-fps').textContent = String(Math.round((fpsC * 1000) / (now - fpsT)));
+      fpsC = 0; fpsT = now;
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

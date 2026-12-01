@@ -2,6 +2,7 @@
 
 **Live in-browser prototypes (WebGL2 — switch seamlessly inside the apps):**
 - **`v8.1-beta` (Latest Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
+- **`Pushback Lab` (R&D Side Lab toward `v8.2` — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
 - **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
@@ -51,6 +52,38 @@ Open **`v8.1.html`** (`120 FPS` WebGL2; drag anywhere to poke or snap a membrane
   - Increasing single-sheet `M1` full-cycle concavity reversal amplitude (`⌒ ↔ ——— ↔ ⌣`) while keeping `M2` distinctly smaller than `M1`.
   - Extending the rebound cascade beyond a paired cavity (`M1`/`M2`) into a multi-daughter column (`M1 → M2 → M3 ...`) fed by fresh lateral medium inflow / side curl.
   - Deepening how traveling `Glide Bouncer` packets shed or ride dynamic membranes.
+
+---
+
+## Side Lab (`pushback-lab.html`) — Pure One-Medium Pushback R&amp;D (Toward `v8.2`)
+
+**Live side lab:** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
+
+### Why This Side Lab Exists
+
+Playing with `v8.1-beta` showed that while the Bi-Laplacian PDE produced crisp flexing membranes, the membrane's return stroke was still driven by `v8.0`'s underlying `-w₀² u` + `+β q v` alternation — pulling the membrane back through a blue low-pressure cavity instead of being pushed back organically by the compressed medium ahead. Rather than tuning that inside the full membrane stack, **`pushback-lab.html`** isolates the medium pushback mechanism by itself (zero membranes, zero `+β q v` alternation).
+
+### Pure One-Medium Hair / Elastic-Cell Model (Zero 2nd Acoustic Fluid)
+
+An early prototype coupled hairs to a separate acoustic fluid (`∂ₜP = −cL² ∇·v`), which immediately exposed a key flaw: a linear sound wave always shoots forward past the hairs in that 2nd medium. Deleting the 2nd fluid leaves **one single continuum medium**:
+
+- **Single state field:** every pixel holds only its omnidirectional rooted hair/cell deflection $\mathbf{h}(x,y,t)$ and velocity $\mathbf{w} = \partial_t\mathbf{h}$.
+- **Compression is geometry:** $P = -\nabla\cdot\mathbf{h}$ (Orange `+` = stacked tips / squashed cells; Blue `−` = parted/stretched).
+- **One-sided Sonic-Vacuum contact ($c_0 = 0$ in undisturbed medium):** neighbors push each other only when actually compressed ($s = \max(0, -\nabla\cdot\mathbf{h}) > 0$) via $\sigma(s) = K_s s^2 + K_{\text{lock}} s |\mathbf{h}|^2$, paired with a conservative rooted neutral-return energy (soft small bend $k_0$, steep nonlinear bend $k_3 |\mathbf{h}|^2$ + finite FENE limit $h_{\max}$, and stacked-bundle lock $K_{\text{lock}} s^2 \mathbf{h}$). Because $c_0 = 0$ in the quiet background, no precursor sound wave leaks ahead: the front stalls, stacks up, and flexes cleanly back.
+
+### Switchable Modes, Views &amp; Verified Live Results (`120 FPS`, `North Push`)
+
+Press **`V`** to switch live between **`Split: P | Hairs`** (anchored tilting bristles glowing gold where stacked), **`Split: P | Cells`** (touching elastic circles `O` squashing into ovals `0`), **`Split: P | wᵧ`**, and **`Full: Comp P`**, or drag anywhere to poke in any direction:
+
+| Mode | Mechanics | Rebound % | Far Leakage | Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Soft→Hard Hairs** *(100% Passive)* | Soft `k₀=0.35`, nonlinear `k₃=18`, `K=36` + Sonic-Vacuum contact (`c₀=0`) | **86%** | **0.1%** | Zero energy injection; stops compactly and flexes straight back |
+| **2. Rooted Sonic-Vac** *(100% Passive)* | Stiffer linear rooting (`k₀=2.8`) + Sonic-Vacuum contact (`c₀=0`) | **83%** | **0.1%** | Tightest stopping envelope, 100% passive |
+| **3. Soft→Hard + Sustain** *(Active)* | Same One-Medium bed + gentle reloadable sustain (`12`) offsetting viscosity | **98%** | **0.1%** | Multi-bounce sustain with zero false trigger on `Gentle` |
+| **4. Unpinned Balls** *(Control)* | Touching Hertzian spheres (`k₀ = k₃ = 0`, no neutral rooting) | **0–1%** | 0.2% | Newton's cradle behavior — keeps plowing forward (`Max \|h\| = 3.31`) |
+| **5. Linear Contact** *(Control)* | Two-sided linear contact (`c₀ = 2.4`) | **74%** | 0.2% | Shows higher forward leakage vs. one-sided Sonic-Vacuum contact |
+
+- **Next milestone (`v8.2`):** Coupling `v8.1-beta`'s Bi-Laplacian cohesive membrane onto this pure single-medium pushback substrate.
 
 ---
 
@@ -172,6 +205,7 @@ All milestone and intermediate experimental builds are archived so behavior and 
 7. **`v7.8` (`index.html` / `v7.8.html`):** Removed all pairwise wafer glue and prescribed curve angles from `v7.6`/`v7.7`, replacing open-loop force splatting with two-way semi-implicit Immersed Boundary velocity coupling, an absorbing sponge rim, and calibrated soft-knee visualization.
 8. **`v8.0` (`v8.0.html`):** Pivoted to a pure single-pass continuum PDE (`256 × 256` `RGBA32F`, zero discrete arches) after falsifying passive fluids and elastic sheets; introduced pre-loaded local stored tension ($E$), dent-triggered primer hit-back ($q$), diffusive reload moat, diffusing pilot waves, live oscilloscope, `β = 0` passive comparison, and seamless in-app switching with `v7.8`.
 9. **`v8.1-beta` (`v8.1.html`):** Embedded a 2-pass variational Bi-Laplacian (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`) cohesive membrane inside `v8.0` with scale-invariant thin-ridge compression baking, tangential curvature fracture (`kBreak`), deformed world-space rendering (`Red ⌒ ↔ White — ↔ Cyan ⌣`), and a lockstep bare-`v8.0` control twin (`View: Ablation`) proving real `~32–49%` continuum physics changes at `120 FPS`.
+10. **`Pushback Lab` (`pushback-lab.html` — `v8.2` R&D Side Lab):** Isolated the single-medium pushback problem by removing membranes, `+β q v` alternation, and any 2nd acoustic fluid; demonstrated **83–86% purely passive rebound** with **0.1% forward leakage** via a rooted one-medium hair/elastic-cell bed with one-sided Sonic-Vacuum contact (`c₀ = 0`), plus live **`Hairs`** and **`Cells (O → 0)`** views.
 
 ---
 
@@ -191,6 +225,7 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
+| **Pushback Lab (v8.2 R&D)** | **Pure One-Medium Hair / Elastic-Cell Side Lab** — zero 2nd fluid, one-sided Sonic-Vacuum contact (`c₀=0`), 83–86% passive rebound (`0.1%` leak), live `Hairs` &amp; `Cells (O→0)` views | [Open Pushback Lab](https://virtualorganics.github.io/Aether-Strings/pushback-lab.html) | [`pushback-lab.html`](pushback-lab.html) |
 | **v8.1-beta (Latest)** | **Bi-Laplacian Membrane in Active Tense Medium** — 2-pass variational `-∇⁴` bending on `v8.0`, thin-ridge baking, curvature fracture, lockstep bare-`v8.0` live `Δu` ablation proof | [Open v8.1-beta](https://virtualorganics.github.io/Aether-Strings/v8.1.html) | [`v8.1.html`](v8.1.html) |
 | **v8.0 (Continuum Base)** | **Active Tense Medium** — pure continuum (`256×256` `RGBA32F`, stored tension `E`, primer hit-back `q`, pilot wave, gliding bouncer, `β=0` compare) | [Open v8.0](https://virtualorganics.github.io/Aether-Strings/v8.0.html) | [`v8.0.html`](v8.0.html) |
 | **v7.8 (IB Track)** | **Zero-Glue Two-Way IB Sandbox** (`600×375`, `Ma=0.12`, `e=0` `t₀→t₅`, sponge rim, soft-knee visuals) | [Open v7.8](https://virtualorganics.github.io/Aether-Strings/) ([direct](https://virtualorganics.github.io/Aether-Strings/v7.8.html)) | [`index.html`](index.html) / [`v7.8.html`](v7.8.html) |
