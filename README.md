@@ -14,6 +14,8 @@ This repository explores three milestones across two complementary WebGL2 tracks
 
 ## `v8.1-beta` — Bi-Laplacian Cohesive Membrane in the Active Tense Medium
 
+> *Bi-Laplacian approach suggested by [@Flexi23](https://x.com/Flexi23) ([ref. post](https://x.com/Flexi23/status/2127763928918700430)).*
+
 ### Why a Bi-Laplacian (`-∇⁴`) Membrane?
 
 In `v8.0`, the entire medium is a single uniform phase, so localized pushes naturally round off into smooth blobs and shed small ripples. Earlier attempts to embed a continuum membrane with weak second-order tangential diffusion produced only a `~2%` physical change (essentially a visual overlay riding on top of `v8.0`).
