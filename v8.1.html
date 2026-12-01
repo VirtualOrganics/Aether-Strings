@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flapping Vibrations v8.1-beta — Bi-Laplacian Membrane in Active Tense Medium</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(11, 17, 30, 0.84);
+    --border: rgba(120, 170, 255, 0.18);
+    --text: #e6eefc;
+    --muted: #8ea2c8;
+    --accent: #38d9ff;
+    --mint: #5ef2c8;
+    --warm: #ff9d3b;
+    --danger: #ff5b7f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#gl {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+    cursor: crosshair;
+  }
+
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; z-index: 10; gap: 12px;
+  }
+  .title-card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 10px 14px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    max-width: 440px;
+  }
+  .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(94,242,200,0.22), rgba(56,217,255,0.22));
+    border: 1px solid rgba(94,242,200,0.45); color: #b8ffea;
+  }
+  .title-card h1 { font-size: 14px; font-weight: 650; letter-spacing: 0.01em; color: #f2f7ff; }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.38; }
+  .legend-inline {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px;
+    font-size: 10px; color: var(--muted);
+  }
+  .leg-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 4px; vertical-align: -1px;
+  }
+
+  .telemetry-card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 10px 12px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    width: 286px;
+  }
+  .scope-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 5px; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .scope-header .delta-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; font-weight: 700; color: var(--mint);
+    background: rgba(94, 242, 200, 0.12);
+    border: 1px solid rgba(94, 242, 200, 0.32);
+    padding: 1px 6px; border-radius: 6px;
+  }
+  canvas#scope {
+    width: 100%; height: 64px; display: block;
+    background: rgba(4, 8, 16, 0.88);
+    border: 1px solid rgba(120, 170, 255, 0.14); border-radius: 7px;
+  }
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    margin-top: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .metric {
+    background: rgba(255, 255, 255, 0.03); border-radius: 6px;
+    padding: 4px 5px; text-align: center;
+  }
+  .metric .k { font-size: 9px; color: var(--muted); display: block; text-transform: uppercase; }
+  .metric .v { font-size: 11.5px; font-weight: 650; color: #f0f6ff; }
+  .metric .v.mint { color: var(--mint); }
+  .metric .v.warm { color: var(--warm); }
+
+  .hud-bottom {
+    position: fixed; bottom: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 12px; pointer-events: none; z-index: 10; flex-wrap: wrap;
+  }
+  .dock {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 10px 12px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sep { width: 1px; height: 24px; background: rgba(120, 170, 255, 0.18); margin: 0 2px; }
+
+  .btn {
+    appearance: none; border: 1px solid rgba(130, 178, 255, 0.24);
+    background: rgba(24, 36, 62, 0.72); color: #dce8ff;
+    font-size: 11.5px; font-weight: 600; padding: 6px 9px; border-radius: 8px;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(45, 70, 118, 0.88); border-color: rgba(130, 200, 255, 0.52); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(56,217,255,0.28), rgba(94,242,200,0.28));
+    border-color: rgba(94, 242, 200, 0.72); color: #ffffff;
+    box-shadow: 0 0 12px rgba(94, 242, 200, 0.22);
+  }
+  .btn.mem-on {
+    background: rgba(94, 242, 200, 0.20); border-color: rgba(94, 242, 200, 0.65); color: #d8fff4;
+  }
+  .btn.mem-off {
+    background: rgba(255, 91, 127, 0.18); border-color: rgba(255, 91, 127, 0.55); color: #ffd6df;
+  }
+  .btn.warn {
+    background: rgba(255, 157, 59, 0.15); border-color: rgba(255, 157, 59, 0.42); color: #ffd9b0;
+  }
+
+  .sliders { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .slider-item { display: flex; flex-direction: column; gap: 3px; width: 108px; }
+  .slider-label {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .slider-label b { color: #eef5ff; font-weight: 650; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 999px;
+    background: rgba(130, 178, 255, 0.22); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--mint); border: 2px solid #08121e; cursor: pointer;
+    box-shadow: 0 0 8px rgba(94, 242, 200, 0.55);
+  }
+
+  .split-labels {
+    position: fixed; top: 50%; left: 0; right: 0;
+    transform: translateY(-50%); pointer-events: none;
+    display: none; justify-content: space-between; padding: 0 22px; z-index: 6;
+  }
+  .split-labels.show { display: flex; }
+  .split-tag {
+    background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(130, 178, 255, 0.25);
+    padding: 4px 10px; border-radius: 8px; font-size: 11px;
+    letter-spacing: 0.05em; text-transform: uppercase; color: #dbe9ff;
+  }
+
+  .ver-link {
+    font-size: 10px; font-weight: 600; text-decoration: none;
+    color: #9ec5ff; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid rgba(130, 178, 255, 0.25);
+    background: rgba(24, 36, 62, 0.55); transition: all 0.14s ease;
+  }
+  .ver-link:hover { color: #ffffff; border-color: rgba(130, 200, 255, 0.6); background: rgba(45, 70, 118, 0.8); }
+  body.hud-hidden .hud-top, body.hud-hidden .hud-bottom { opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+
+  #error-banner {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: #070b14; color: #ff8ea4; padding: 24px;
+    text-align: center; font-size: 15px; z-index: 999;
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="error-banner"></div>
+
+<div class="split-labels" id="split-labels">
+  <div class="split-tag" id="split-left">Bi-Laplacian Membrane (ON)</div>
+  <div class="split-tag" id="split-right">Live Difference Δu = ON − Bare v8.0</div>
+</div>
+
+<div class="hud-top">
+  <div class="title-card">
+    <div class="title-row">
+      <span class="badge">v8.1-beta · Bi-Laplacian PDE</span>
+      <a class="ver-link" href="v8.0.html" title="Switch to v8.0 Active Tense Medium">← v8.0</a>
+      <a class="ver-link" href="index.html" title="Switch to v7.8 Arch-Wave IB Sandbox">v7.8</a>
+      <h1>Cohesive Membrane in Active Tense Medium</h1>
+    </div>
+    <div class="subtitle">
+      Pure 2-pass WebGL2 continuum: v8.0 tense medium (w₀, E/q) + variational bending <b>−∇²(D∇²u) − ∂ₜₜ(Dₜ∂ₜₜu)</b>.
+      Drag to poke or snap a membrane · Keys: <b>V</b> view, <b>M</b> on/off, <b>Z</b> zoom, <b>Space</b> pause, <b>H</b> HUD.
+    </div>
+    <div class="legend-inline">
+      <span><i class="leg-dot" style="background:#f56a18"></i>Compression P+</span>
+      <span><i class="leg-dot" style="background:#1c75e8"></i>Wake P−</span>
+      <span><i class="leg-dot" style="background:#ff4b4b"></i>Flex ⌒</span>
+      <span><i class="leg-dot" style="background:#eef4ff"></i>Flat —</span>
+      <span><i class="leg-dot" style="background:#2de3ff"></i>Flex ⌣</span>
+    </div>
+  </div>
+
+  <div class="telemetry-card">
+    <div class="scope-header">
+      <span>Core uᵧ · <b style="color:#5ef2c8">ON</b> vs <b style="color:#96a8c8">Bare v8.0</b></span>
+      <span class="delta-pill" id="m-delta">Δ 0.0%</span>
+    </div>
+    <canvas id="scope" width="262" height="64"></canvas>
+    <div class="metrics">
+      <div class="metric"><span class="k">Peak |u|</span><span class="v warm" id="m-peak">0.00</span></div>
+      <div class="metric"><span class="k">Mem Cells</span><span class="v mint" id="m-mem">0</span></div>
+      <div class="metric"><span class="k">Max |κ|</span><span class="v" id="m-curv">0.00</span></div>
+      <div class="metric"><span class="k">FPS</span><span class="v" id="m-fps">60</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="dock">
+    <div class="group presets">
+      <button class="btn active" data-preset="arch">Arch Flex (M1→M2)</button>
+      <button class="btn" data-preset="noisy">Noisy Stability</button>
+      <button class="btn" data-preset="snap">Curvature Snap</button>
+      <button class="btn" data-preset="glide">Glide Bouncer</button>
+      <button class="btn" data-preset="twin">Twin Collision</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button class="btn mem-on" id="btn-mem" title="Toggle Bi-Laplacian membrane physics ON/OFF">Membrane: ON</button>
+      <button class="btn active" id="btn-view" title="Cycle view: Deformed World -> Ablation (ON | Δu) -> Material & Tension">View: World</button>
+      <button class="btn active" id="btn-zoom" title="Toggle 2x hero close-up vs 1x full arena">Zoom: 2×</button>
+      <button class="btn" id="btn-slow">Slow</button>
+      <button class="btn" id="btn-pause">Pause</button>
+      <button class="btn" id="btn-reset">Reset</button>
+      <button class="btn warn" id="btn-clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="sliders">
+      <div class="slider-item">
+        <div class="slider-label"><span>Bend D</span><b id="v-dscale">1.00×</b></div>
+        <input id="s-dscale" type="range" min="0.00" max="1.80" step="0.05" value="1.00" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Break κ</span><b id="v-kbreak">0.50</b></div>
+        <input id="s-kbreak" type="range" min="0.25" max="1.60" step="0.05" value="0.50" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Primer β</span><b id="v-beta">1.80</b></div>
+        <input id="s-beta" type="range" min="0.00" max="2.40" step="0.05" value="1.80" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Tension ω₀</span><b id="v-w0">1.20</b></div>
+        <input id="s-w0" type="range" min="0.60" max="1.60" step="0.05" value="1.20" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 256;
+  const DX = 0.5;
+  const DT = 0.005;   // CFL-rock-solid for variational Bi-Laplacian up to Dscale=1.8x
+  const TE_N = 64;    // 64x64 GPU telemetry readback grid
+
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  const errEl = document.getElementById('error-banner');
+  function fail(msg) {
+    errEl.style.display = 'flex';
+    errEl.textContent = msg;
+    throw new Error(msg);
+  }
+  if (!gl) fail('WebGL2 is required to run this simulation.');
+  if (!gl.getExtension('EXT_color_buffer_float')) {
+    fail('WebGL2 EXT_color_buffer_float is required.');
+  }
+
+  // Exact v8.0 tense-medium physics constants + verified thin-arc Bi-Laplacian defaults
+  const CONST = {
+    cT: 0.80,
+    cL: 1.10,
+    b: 1.10,
+    d: 0.30,
+    steep: 12.0,
+    tauQ: 0.25,
+    alpha: 1.00,
+    reload: 0.33,
+    DE: 1.60,
+    gamma: 0.22,
+    sat: 0.18,
+    theta: 0.80,
+    // Verified Supple Balanced Bi-Laplacian base values (S1: 35% real delta, thin 2-cell arc, ⌒<->—<->⌣ flex)
+    DisoBase: 3.50,
+    DvisoBase: 0.06,
+    DtanBase: 1.80,
+    DvtanBase: 0.04,
+    pBakeLo: 0.62,
+    pBakeHi: 1.00,
+    ridgeLo: 0.10,
+    ridgeHi: 0.38,
+    breakRate: 95.0
+  };
+
+  const params = {
+    dScale: 1.00,
+    kBreak: 0.50,
+    beta: 1.80,
+    w0: 1.20,
+    memOn: true
+  };
+
+  let activePreset = 'arch';
+  let viewMode = 0; // 0 = World Deformed, 1 = Ablation Split (ON | Δu), 2 = Material+Tension Split
+  let zoom2x = true;
+  let paused = false;
+  let slowMo = false;
+  let simTime = 0;
+
+  // Deterministic PRNG for reproducible Noisy Stability preset
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const quadVS = `#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUv = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }
+  `;
+
+  // PASS A: Compute compression P = -div(u), bending moments M_iso & M_tan, and tangential curvature
+  const momentFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uMB;
+    uniform float uDx;
+    uniform float uDiso, uDviso, uDtan, uDvtan;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outIsoM; // (Mix, Miy, P, curvMag)
+    layout(location = 1) out vec4 outTanM; // (Mtx, Mty, curvSigned, 0)
+
+    void main() {
+      ivec2 sz = textureSize(uUV, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+      ivec2 pp = ivec2(xp.x, yp.y), mp = ivec2(xm.x, yp.y);
+      ivec2 pm = ivec2(xp.x, ym.y), mm = ivec2(xm.x, ym.y);
+
+      float invDx2 = 1.0 / (uDx * uDx);
+      float inv4Dx2 = 0.25 * invDx2;
+      float inv2Dx = 0.5 / uDx;
+
+      vec4 c = texelFetch(uUV, ic, 0);
+      vec4 cL = texelFetch(uUV, xm, 0);
+      vec4 cR = texelFetch(uUV, xp, 0);
+      vec4 cD = texelFetch(uUV, ym, 0);
+      vec4 cU = texelFetch(uUV, yp, 0);
+      vec4 cPP = texelFetch(uUV, pp, 0);
+      vec4 cMP = texelFetch(uUV, mp, 0);
+      vec4 cPM = texelFetch(uUV, pm, 0);
+      vec4 cMM = texelFetch(uUV, mm, 0);
+
+      float P = -((cR.x - cL.x + cU.y - cD.y) * inv2Dx);
+
+      vec4 mb = texelFetch(uMB, ic, 0);
+      float B = mb.x;
+      float wB = B * B;
+      float txx = mb.y;
+      float txy = mb.z;
+      float tyy = clamp(1.0 - txx, 0.0, 1.0);
+
+      vec2 lapU = (cR.xy + cL.xy + cU.xy + cD.xy - 4.0 * c.xy) * invDx2;
+      vec2 lapV = (cR.zw + cL.zw + cU.zw + cD.zw - 4.0 * c.zw) * invDx2;
+      vec2 Miso = wB * (uDiso * lapU + uDviso * lapV);
+
+      vec2 uxx = (cR.xy - 2.0 * c.xy + cL.xy) * invDx2;
+      vec2 uyy = (cU.xy - 2.0 * c.xy + cD.xy) * invDx2;
+      vec2 uxy = (cPP.xy - cMP.xy - cPM.xy + cMM.xy) * inv4Dx2;
+      vec2 ltu = txx * uxx + 2.0 * txy * uxy + tyy * uyy;
+
+      vec2 vxx = (cR.zw - 2.0 * c.zw + cL.zw) * invDx2;
+      vec2 vyy = (cU.zw - 2.0 * c.zw + cD.zw) * invDx2;
+      vec2 vxy = (cPP.zw - cMP.zw - cPM.zw + cMM.zw) * inv4Dx2;
+      vec2 ltv = txx * vxx + 2.0 * txy * vxy + tyy * vyy;
+
+      vec2 Mtan = wB * (uDtan * ltu + uDvtan * ltv);
+      float curvMag = length(ltu);
+      float curvSigned = -ltu.y; // >0 = arched North (⌒), 0 = Flat (—), <0 = flexed South (⌣)
+
+      outIsoM = vec4(Miso, P, curvMag);
+      outTanM = vec4(Mtan, curvSigned, 0.0);
+    }
+  `;
+
+  // PASS B: Exact v8.0 Active Tense Medium + Variational Bi-Laplacian Bending + Scale-Invariant Thin-Ridge Membrane Baking
+  const stepFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    uniform sampler2D uMB;
+    uniform sampler2D uIsoM;
+    uniform sampler2D uTanM;
+    uniform float uDt, uDx;
+    uniform float uCT2, uCL2, uLam;
+    uniform float uW0, uB, uD;
+    uniform float uBeta, uTheta, uSteep;
+    uniform float uTauQ, uAlpha, uReload, uDE;
+    uniform float uGamma, uSat;
+    uniform float uMemOn;      // 1.0 = active Bi-Laplacian membrane, 0.0 = pure bare v8.0 control
+    uniform float uPBakeLo, uPBakeHi, uRidgeLo, uRidgeHi;
+    uniform float uKBreak, uBreakRate;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outUV;
+    layout(location = 1) out vec4 outQE;
+    layout(location = 2) out vec4 outMB;
+
+    void main() {
+      ivec2 sz = textureSize(uUV, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+      ivec2 pp = ivec2(xp.x, yp.y), mp = ivec2(xm.x, yp.y);
+      ivec2 pm = ivec2(xp.x, ym.y), mm = ivec2(xm.x, ym.y);
+
+      float invDx2 = 1.0 / (uDx * uDx);
+      float inv4Dx2 = 0.25 * invDx2;
+
+      vec4 cUV = texelFetch(uUV, ic, 0);
+      vec2 u = cUV.xy;
+      vec2 v = cUV.zw;
+
+      vec2 uL  = texelFetch(uUV, xm, 0).xy;
+      vec2 uR  = texelFetch(uUV, xp, 0).xy;
+      vec2 uDn = texelFetch(uUV, ym, 0).xy;
+      vec2 uUp = texelFetch(uUV, yp, 0).xy;
+      vec2 uPP = texelFetch(uUV, pp, 0).xy;
+      vec2 uMP = texelFetch(uUV, mp, 0).xy;
+      vec2 uPM = texelFetch(uUV, pm, 0).xy;
+      vec2 uMM = texelFetch(uUV, mm, 0).xy;
+
+      // Exact v8.0 9-point elastic wave operator
+      float uxx   = (uR.x - 2.0 * u.x + uL.x) * invDx2;
+      float uyy_x = (uUp.x - 2.0 * u.x + uDn.x) * invDx2;
+      float uxx_y = (uR.y - 2.0 * u.y + uL.y) * invDx2;
+      float uyy   = (uUp.y - 2.0 * u.y + uDn.y) * invDx2;
+      float uxy_y = (uPP.y - uMP.y - uPM.y + uMM.y) * inv4Dx2;
+      float uxy_x = (uPP.x - uMP.x - uPM.x + uMM.x) * inv4Dx2;
+
+      vec2 waveF = vec2(
+        uCL2 * uxx + uCT2 * uyy_x + uLam * uxy_y,
+        uCT2 * uxx_y + uCL2 * uyy + uLam * uxy_x
+      );
+
+      // Variational Bi-Laplacian bending force (exact discrete adjoint of Pass A!)
+      vec4 isoC = texelFetch(uIsoM, ic, 0);
+      vec4 isoL = texelFetch(uIsoM, xm, 0);
+      vec4 isoR = texelFetch(uIsoM, xp, 0);
+      vec4 isoD = texelFetch(uIsoM, ym, 0);
+      vec4 isoU = texelFetch(uIsoM, yp, 0);
+      vec4 isoPP = texelFetch(uIsoM, pp, 0);
+      vec4 isoMP = texelFetch(uIsoM, mp, 0);
+      vec4 isoPM = texelFetch(uIsoM, pm, 0);
+      vec4 isoMM = texelFetch(uIsoM, mm, 0);
+
+      vec4 tanC = texelFetch(uTanM, ic, 0);
+      vec2 fBend = vec2(0.0);
+
+      vec4 mbC = texelFetch(uMB, ic, 0);
+      vec4 mbL = texelFetch(uMB, xm, 0);
+      vec4 mbR = texelFetch(uMB, xp, 0);
+      vec4 mbD = texelFetch(uMB, ym, 0);
+      vec4 mbU = texelFetch(uMB, yp, 0);
+      vec4 mbPP = texelFetch(uMB, pp, 0);
+      vec4 mbMP = texelFetch(uMB, mp, 0);
+      vec4 mbPM = texelFetch(uMB, pm, 0);
+      vec4 mbMM = texelFetch(uMB, mm, 0);
+
+      if (uMemOn > 0.5) {
+        // Isotropic Kirchhoff-Love plate: -lap(M_iso)
+        vec2 fIso = -((isoR.xy + isoL.xy + isoU.xy + isoD.xy - 4.0 * isoC.xy) * invDx2);
+
+        // Tangential Euler-Bernoulli sheet: -(D_xx(Txx*Mtan) + 2*D_xy(Txy*Mtan) + D_yy(Tyy*Mtan))
+        vec2 mtC  = tanC.xy;
+        vec2 mtL  = texelFetch(uTanM, xm, 0).xy;
+        vec2 mtR  = texelFetch(uTanM, xp, 0).xy;
+        vec2 mtD  = texelFetch(uTanM, ym, 0).xy;
+        vec2 mtU  = texelFetch(uTanM, yp, 0).xy;
+        vec2 mtPP = texelFetch(uTanM, pp, 0).xy;
+        vec2 mtMP = texelFetch(uTanM, mp, 0).xy;
+        vec2 mtPM = texelFetch(uTanM, pm, 0).xy;
+        vec2 mtMM = texelFetch(uTanM, mm, 0).xy;
+
+        vec2 dxxM = (mbR.y * mtR - 2.0 * mbC.y * mtC + mbL.y * mtL) * invDx2;
+        float tyyC = clamp(1.0 - mbC.y, 0.0, 1.0);
+        float tyyU = clamp(1.0 - mbU.y, 0.0, 1.0);
+        float tyyD = clamp(1.0 - mbD.y, 0.0, 1.0);
+        vec2 dyyM = (tyyU * mtU - 2.0 * tyyC * mtC + tyyD * mtD) * invDx2;
+        vec2 dxyM = (mbPP.z * mtPP - mbMP.z * mtMP - mbPM.z * mtPM + mbMM.z * mtMM) * inv4Dx2;
+        vec2 fTan = -(dxxM + 2.0 * dxyM + dyyM);
+
+        fBend = fIso + fTan;
+      }
+
+      // v8.0 stored tension E + primer latch q
+      vec4 cQE = texelFetch(uQE, ic, 0);
+      float q = cQE.x;
+      float E = cQE.y;
+      float EL = texelFetch(uQE, xm, 0).y;
+      float ER = texelFetch(uQE, xp, 0).y;
+      float ED = texelFetch(uQE, ym, 0).y;
+      float EU = texelFetch(uQE, yp, 0).y;
+      float lapE = (EL + ER + ED + EU - 4.0 * E) * invDx2;
+
+      float dEdge = float(min(min(ic.x, ic.y), min(sz.x - 1 - ic.x, sz.y - 1 - ic.y)));
+      float sponge = dEdge < 18.0 ? 0.9 * pow((18.0 - dEdge) / 18.0, 2.0) : 0.0;
+
+      float u2 = dot(u, u);
+      float v2 = dot(v, v);
+      float dent = sqrt(u2 + 0.36 * v2 / (uW0 * uW0));
+      float z = clamp(uSteep * (dent - uTheta), -40.0, 40.0);
+      float trig = 1.0 / (1.0 + exp(-z));
+
+      float qNext = clamp(q + uDt * (trig * E - q) / uTauQ, 0.0, 2.0);
+      float ENext = clamp(E + uDt * (-uAlpha * trig * E + (1.0 - E) * uReload + uDE * lapE), 0.0, 1.0);
+
+      float kEff = uW0 * uW0 - uB * u2 + uD * u2 * u2;
+      float gEff = uBeta * qNext - uGamma - sponge - uSat * v2;
+
+      vec2 accel = waveF + fBend - kEff * u + gEff * v;
+      vec2 vNext = v + uDt * accel;
+      vec2 uNext = u + uDt * vNext;
+
+      // Membrane bond field B + nematic tangent tensor (Txx, Txy)
+      float bv = mbC.x;
+      float txx = mbC.y;
+      float txy = mbC.z;
+
+      if (uMemOn > 0.5) {
+        float pC = isoC.z;
+        float uMag = length(u);
+        vec2 nDir = uMag > 0.15 ? (u / uMag) : vec2(0.0, 1.0);
+
+        // Scale-invariant directional normal curvature of compression P: -p_nn / max(P, 0.25)
+        float pxx = (isoR.z - 2.0 * pC + isoL.z) * invDx2;
+        float pyy = (isoU.z - 2.0 * pC + isoD.z) * invDx2;
+        float pxy = (isoPP.z - isoMP.z - isoPM.z + isoMM.z) * inv4Dx2;
+        float pnn = nDir.x * nDir.x * pxx + 2.0 * nDir.x * nDir.y * pxy + nDir.y * nDir.y * pyy;
+        float ridgeScore = -pnn / max(pC, 0.25);
+        float crest = smoothstep(uRidgeLo, uRidgeHi, ridgeScore);
+
+        // Push + pushback gate: only bake when compressed medium pushes back against displacement!
+        float pushback = smoothstep(0.15, 1.40, -dot(nDir, accel));
+        float bakeRate = 12.0 * smoothstep(uPBakeLo, uPBakeHi, pC) * crest * pushback * (1.0 - bv);
+
+        // Picture 2 Curvature Fragility: excessive tangential bending snaps the bond
+        float curvMag = isoC.w;
+        float excess = max(0.0, curvMag - uKBreak);
+        float frag = uBreakRate * excess * excess * bv;
+
+        // Tangential-only smoothing (sleek along arc, ZERO normal bloating) + non-inflating locking (a=0.505)
+        float bxx = (mbR.x - 2.0 * bv + mbL.x) * invDx2;
+        float byy = (mbU.x - 2.0 * bv + mbD.x) * invDx2;
+        float bxy = (mbPP.x - mbMP.x - mbPM.x + mbMM.x) * inv4Dx2;
+        float tyy = clamp(1.0 - txx, 0.0, 1.0);
+        float lapBTan = txx * bxx + 2.0 * txy * bxy + tyy * byy;
+        float sharp = 1.6 * bv * (1.0 - bv) * (bv - 0.505);
+
+        bv = clamp(bv + uDt * (bakeRate + sharp + 0.14 * lapBTan - frag - 0.004 * bv), 0.0, 1.0);
+
+        if (bakeRate > 0.05 && uMag > 0.15) {
+          vec2 tDir = vec2(-nDir.y, nDir.x);
+          float wA = min(0.5, uDt * bakeRate * 3.5);
+          float nxx = mix(txx, tDir.x * tDir.x, wA);
+          float nxy = mix(txy, tDir.x * tDir.y, wA);
+          float nyy = mix(tyy, tDir.y * tDir.y, wA);
+          float tr = max(nxx + nyy, 1e-5);
+          txx = nxx / tr;
+          txy = nxy / tr;
+        }
+      } else {
+        bv = 0.0;
+      }
+
+      if (ic.x <= 1 || ic.y <= 1 || ic.x >= sz.x - 2 || ic.y >= sz.y - 2) {
+        uNext = vec2(0.0);
+        vNext = vec2(0.0);
+        qNext = 0.0;
+        ENext = 1.0;
+        bv = 0.0;
+      }
+
+      outUV = vec4(uNext, vNext);
+      outQE = vec4(qNext, ENext, isoC.z, dent);
+      outMB = vec4(bv, txx, txy, tanC.z);
+    }
+  `;
+
+  // Interactive click/drag poke injection (applies identically to BOTH main sim and bare-v8.0 control twin!)
+  const pokeFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform vec2 uPos;
+    uniform vec2 uDir;
+    uniform float uRadius;
+    in vec2 vUv;
+    out vec4 outUV;
+    void main() {
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      vec4 uv = texelFetch(uUV, ic, 0);
+      vec2 d = vUv - uPos;
+      float w = exp(-dot(d, d) / (2.0 * uRadius * uRadius));
+      uv.zw += uDir * w;
+      outUV = uv;
+    }
+  `;
+
+  // 64x64 Telemetry downsample: compares live ON sim vs lockstep bare-v8.0 control twin!
+  const telemFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uMB;
+    uniform sampler2D uCtrlUV;
+    uniform sampler2D uIsoM;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outA; // (bestUyOn, maxMagOn, maxDiff, memCount)
+    layout(location = 1) out vec4 outB; // (bestUyCtrl, maxCurvOnB, 0, 0)
+    void main() {
+      ivec2 sz = textureSize(uUV, 0);
+      ivec2 base = ivec2(gl_FragCoord.xy) * 4;
+      float maxMag = 0.0, bestUy = 0.0, bestCtrlUy = 0.0, maxCtrlMag = 0.0;
+      float maxDiff = 0.0, memCount = 0.0, maxCurv = 0.0;
+      for (int dy = 0; dy < 4; dy++) {
+        for (int dx = 0; dx < 4; dx++) {
+          ivec2 p = min(base + ivec2(dx, dy), sz - 1);
+          vec2 u = texelFetch(uUV, p, 0).xy;
+          vec2 uc = texelFetch(uCtrlUV, p, 0).xy;
+          float m = length(u);
+          float mc = length(uc);
+          if (m > maxMag) { maxMag = m; bestUy = u.y; }
+          if (mc > maxCtrlMag) { maxCtrlMag = mc; bestCtrlUy = uc.y; }
+          maxDiff = max(maxDiff, abs(u.y - uc.y));
+          float B = texelFetch(uMB, p, 0).x;
+          if (B > 0.5) {
+            memCount += 1.0;
+            maxCurv = max(maxCurv, texelFetch(uIsoM, p, 0).w);
+          }
+        }
+      }
+      outA = vec4(bestUy, maxMag, maxDiff, memCount);
+      outB = vec4(bestCtrlUy, maxCurv, 0.0, 0.0);
+    }
+  `;
+
+  // Scientific renderer:
+  //   viewMode 0: Deformed World-Space (x = X + u) showing orange P+, blue P-, and Picture-1 Red(⌒)/White(—)/Cyan(⌣) flexing membrane!
+  //   viewMode 1: Ablation Split — Left: Deformed World (ON) | Right: Live Difference (u_y_ON - u_y_OFF)
+  //   viewMode 2: Material + Tension Split — Left: Material P + Mint B | Right: v8.0 Tension E & Primer q
+  const renderFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uUV;
+    uniform sampler2D uQE;
+    uniform sampler2D uMB;
+    uniform sampler2D uCtrlUV;
+    uniform vec2 uRes;
+    uniform int uViewMode;
+    uniform float uZoom;
+    uniform float uWorldSpan; // N * DX = 128.0
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    vec4 sampleSmooth(sampler2D tex, vec2 uv) {
+      vec2 sz = vec2(textureSize(tex, 0));
+      vec2 p = clamp(uv, 0.0, 1.0) * sz - 0.5;
+      vec2 f = fract(p);
+      ivec2 i0 = clamp(ivec2(floor(p)), ivec2(0), ivec2(sz) - 1);
+      ivec2 i1 = min(i0 + 1, ivec2(sz) - 1);
+      vec4 a = texelFetch(tex, i0, 0);
+      vec4 b = texelFetch(tex, ivec2(i1.x, i0.y), 0);
+      vec4 c = texelFetch(tex, ivec2(i0.x, i1.y), 0);
+      vec4 d = texelFetch(tex, i1, 0);
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    // Map screen panel uv -> square centered sim uv with zoom
+    vec2 mapPanelUv(vec2 localUv, vec2 panelRes) {
+      float aspect = panelRes.x / max(panelRes.y, 1.0);
+      vec2 p = localUv - 0.5;
+      if (aspect > 1.0) p.x *= aspect; else p.y /= aspect;
+      return p / uZoom + 0.5;
+    }
+
+    vec3 gridOverlay(vec2 uv) {
+      vec2 c = abs(uv - 0.5);
+      float g = 0.0;
+      if (min(c.x, c.y) < 0.0012) g += 0.05;
+      float r = length(uv - 0.5);
+      g += smoothstep(0.0018, 0.0, abs(fract(r * 10.0) - 0.5) * 0.1) * 0.025;
+      return vec3(0.45, 0.65, 0.95) * g;
+    }
+
+    // 5-iteration damped inverse warp: find material coordinate X such that X + u(X)/span = xWorld
+    vec2 inverseWarp(vec2 xWorld) {
+      vec2 X = xWorld;
+      for (int k = 0; k < 5; k++) {
+        vec2 u = sampleSmooth(uUV, X).xy / uWorldSpan;
+        X = clamp(X + 0.65 * ((xWorld - u) - X), vec2(0.004), vec2(0.996));
+      }
+      return X;
+    }
+
+    vec3 renderWorld(vec2 xWorld) {
+      if (xWorld.x < 0.0 || xWorld.x > 1.0 || xWorld.y < 0.0 || xWorld.y > 1.0) {
+        return vec3(0.015, 0.022, 0.038);
+      }
+      vec2 X = inverseWarp(xWorld);
+      vec4 st = sampleSmooth(uUV, X);
+      vec4 qe = sampleSmooth(uQE, X);
+      vec4 mb = sampleSmooth(uMB, X);
+
+      float P = qe.z;
+      float q = qe.x;
+      float E = qe.y;
+      float B = mb.x;
+      float curv = mb.w;
+      float mag = length(st.xy);
+
+      // Subtle midnight tense-medium background (dims in E-reload moat)
+      vec3 col = mix(vec3(0.018, 0.026, 0.046), vec3(0.034, 0.052, 0.088), E);
+
+      // Faint pilot wave halo so outward ripples are visible without obscuring P & B
+      float pilot = asinh(mag * 45.0) / 5.2;
+      float uyS = clamp(st.y / max(mag, 0.005), -1.0, 1.0);
+      vec3 pTint = mix(vec3(0.10, 0.42, 0.85), vec3(0.88, 0.50, 0.14), 0.5 + 0.5 * uyS);
+      col += pTint * pilot * 0.24;
+
+      // Signed compression P = -div(u): fiery orange (+) vs deep electric blue (-)
+      float pPos = max(0.0, P);
+      float pNeg = max(0.0, -P);
+      float aPos = 1.0 - exp(-pPos * 2.1);
+      float aNeg = 1.0 - exp(-pNeg * 2.1);
+      col += vec3(1.00, 0.44, 0.08) * aPos * 0.95;
+      col += vec3(0.08, 0.42, 1.00) * aNeg * 0.88;
+
+      // Crisp primer firing gleam
+      col += vec3(1.0, 0.92, 0.72) * smoothstep(0.10, 0.55, q) * 0.22;
+
+      // Embedded Bi-Laplacian Membrane colored by TRUE flexing curvature (Picture 1!):
+      // Red = arched North (⌒), Luminous Silver-White = Flat Equilibrium (—), Cyan = flexed South (⌣)
+      if (B > 0.14) {
+        float m = smoothstep(0.14, 0.58, B);
+        float t = clamp(curv / 0.28, -1.0, 1.0);
+        vec3 colFlat = vec3(0.94, 0.97, 1.00);
+        vec3 colArch = vec3(1.00, 0.26, 0.24); // Red ⌒
+        vec3 colCup  = vec3(0.14, 0.88, 1.00); // Cyan ⌣
+        vec3 memCol = t >= 0.0 ? mix(colFlat, colArch, t) : mix(colFlat, colCup, -t);
+        // Subtle crisp dark edge halo so the thin flexing ribbon pops cleanly against bright orange/blue
+        float rim = smoothstep(0.12, 0.30, B) * (1.0 - smoothstep(0.42, 0.65, B));
+        col *= (1.0 - 0.45 * rim);
+        col = mix(col, memCol, 0.96 * m);
+      }
+
+      col += gridOverlay(xWorld);
+      return col;
+    }
+
+    vec3 renderAblationDiff(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+        return vec3(0.015, 0.022, 0.038);
+      }
+      vec2 uOn = sampleSmooth(uUV, uv).xy;
+      vec2 uOff = sampleSmooth(uCtrlUV, uv).xy;
+      float B = sampleSmooth(uMB, uv).x;
+      vec2 du = uOn - uOff;
+      float diffY = du.y;
+      float diffMag = length(du);
+
+      vec3 col = vec3(0.022, 0.030, 0.050);
+      // Faint ghost of bare v8.0 wave for spatial reference
+      col += vec3(0.14, 0.20, 0.34) * smoothstep(0.08, 1.6, length(uOff)) * 0.45;
+
+      // Blazing honest delta: Magenta = ON > OFF, Lime-Mint = ON < OFF
+      float aPos = 1.0 - exp(-max(0.0, diffY) * 3.4);
+      float aNeg = 1.0 - exp(-max(0.0, -diffY) * 3.4);
+      col += vec3(1.00, 0.18, 0.78) * aPos * 1.15;
+      col += vec3(0.22, 1.00, 0.56) * aNeg * 1.15;
+      col += vec3(1.0, 0.96, 1.0) * smoothstep(0.45, 1.1, diffMag) * 0.30;
+
+      // Subtle outline of membrane B so you see where the membrane sits relative to the delta
+      float bEdge = smoothstep(0.35, 0.55, B) * (1.0 - smoothstep(0.65, 0.85, B));
+      col += vec3(0.95, 1.0, 1.0) * bEdge * 0.55;
+      col += gridOverlay(uv);
+      return col;
+    }
+
+    vec3 renderMaterial(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+        return vec3(0.015, 0.022, 0.038);
+      }
+      vec4 qe = sampleSmooth(uQE, uv);
+      vec4 mb = sampleSmooth(uMB, uv);
+      float P = qe.z, B = mb.x;
+      vec3 col = vec3(0.024, 0.036, 0.062);
+      col += vec3(1.0, 0.46, 0.10) * (1.0 - exp(-max(0.0, P) * 2.1));
+      col += vec3(0.08, 0.42, 1.0) * (1.0 - exp(-max(0.0, -P) * 2.1));
+      if (B > 0.14) {
+        float m = smoothstep(0.14, 0.58, B);
+        col = mix(col, vec3(0.48, 1.0, 0.86), 0.94 * m);
+      }
+      col += gridOverlay(uv);
+      return col;
+    }
+
+    vec3 renderTension(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
+        return vec3(0.015, 0.022, 0.038);
+      }
+      vec4 qe = sampleSmooth(uQE, uv);
+      float q = qe.x, E = qe.y, dent = qe.w;
+      vec3 col = mix(vec3(0.03, 0.015, 0.07), vec3(0.05, 0.34, 0.40), E);
+      col += vec3(0.12, 0.86, 0.78) * pow(E, 2.2) * 0.25;
+      col += vec3(1.0, 0.44, 0.12) * smoothstep(0.05, 0.65, q) * 1.15;
+      col += vec3(1.0, 0.96, 0.82) * smoothstep(0.40, 0.90, q) * 0.65;
+      col += vec3(0.85, 0.92, 1.0) * smoothstep(0.75, 0.82, dent) * (1.0 - smoothstep(0.84, 0.92, dent)) * 0.45;
+      col += gridOverlay(uv);
+      return col;
+    }
+
+    void main() {
+      vec3 c;
+      if (uViewMode == 0) {
+        vec2 suv = mapPanelUv(vUv, uRes);
+        c = renderWorld(suv);
+      } else {
+        bool isRight = vUv.x >= 0.5;
+        float lx = isRight ? (vUv.x - 0.5) * 2.0 : vUv.x * 2.0;
+        if (abs(vUv.x - 0.5) * uRes.x < 1.2) {
+          fragColor = vec4(0.32, 0.50, 0.82, 1.0);
+          return;
+        }
+        vec2 suv = mapPanelUv(vec2(lx, vUv.y), vec2(uRes.x * 0.5, uRes.y));
+        if (uViewMode == 1) {
+          c = isRight ? renderAblationDiff(suv) : renderWorld(suv);
+        } else {
+          c = isRight ? renderTension(suv) : renderMaterial(suv);
+        }
+      }
+      fragColor = vec4(pow(max(c, 0.0), vec3(0.95)), 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      fail('Shader compile error:\n' + gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  function makeProg(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      fail('Program link error:\n' + gl.getProgramInfoLog(p));
+    }
+    return p;
+  }
+
+  const momentProg = makeProg(quadVS, momentFS);
+  const stepProg   = makeProg(quadVS, stepFS);
+  const pokeProg   = makeProg(quadVS, pokeFS);
+  const telemProg  = makeProg(quadVS, telemFS);
+  const renderProg = makeProg(quadVS, renderFS);
+  const vao = gl.createVertexArray();
+
+  function createTex(w, h) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+
+  function makeStatePair() {
+    const uv = createTex(N, N);
+    const qe = createTex(N, N);
+    const mb = createTex(N, N);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, uv, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, qe, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT2, gl.TEXTURE_2D, mb, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2]);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      fail('State MRT framebuffer incomplete.');
+    }
+    const uvFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, uvFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, uv, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { uv, qe, mb, fbo, uvFbo };
+  }
+
+  function makeMomentTarget() {
+    const isoM = createTex(N, N);
+    const tanM = createTex(N, N);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, isoM, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, tanM, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      fail('Moment MRT framebuffer incomplete.');
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { isoM, tanM, fbo };
+  }
+
+  // Main simulation (Bi-Laplacian Membrane) + Lockstep Bare-v8.0 Control Twin
+  let cur = makeStatePair(), nxt = makeStatePair();
+  let ctrlCur = makeStatePair(), ctrlNxt = makeStatePair();
+  const momMain = makeMomentTarget();
+  const momCtrl = makeMomentTarget();
+
+  // 64x64 Telemetry MRT FBO
+  const telemA = createTex(TE_N, TE_N), telemB = createTex(TE_N, TE_N);
+  const telemFbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, telemA, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, telemB, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const telemBufA = new Float32Array(TE_N * TE_N * 4);
+  const telemBufB = new Float32Array(TE_N * TE_N * 4);
+
+  function getLocs(prog, names) {
+    const out = {};
+    for (const n of names) out[n] = gl.getUniformLocation(prog, n);
+    return out;
+  }
+  const momLoc = getLocs(momentProg, ['uUV','uMB','uDx','uDiso','uDviso','uDtan','uDvtan']);
+  const stepLoc = getLocs(stepProg, [
+    'uUV','uQE','uMB','uIsoM','uTanM','uDt','uDx','uCT2','uCL2','uLam',
+    'uW0','uB','uD','uBeta','uTheta','uSteep','uTauQ','uAlpha','uReload','uDE',
+    'uGamma','uSat','uMemOn','uPBakeLo','uPBakeHi','uRidgeLo','uRidgeHi','uKBreak','uBreakRate'
+  ]);
+  const pokeLoc = getLocs(pokeProg, ['uUV','uPos','uDir','uRadius']);
+  const telemLoc = getLocs(telemProg, ['uUV','uMB','uCtrlUV','uIsoM']);
+  const renderLoc = getLocs(renderProg, ['uUV','uQE','uMB','uCtrlUV','uRes','uViewMode','uZoom','uWorldSpan']);
+
+  // Dual-trace oscilloscope: Solid Mint = Bi-Laplacian ON, Dashed Gray = Lockstep Bare v8.0 Control
+  const scopeCanvas = document.getElementById('scope');
+  const sctx = scopeCanvas.getContext('2d');
+  const HIST_LEN = 220;
+  const traceOn = new Float32Array(HIST_LEN);
+  const traceOff = new Float32Array(HIST_LEN);
+  let traceIdx = 0, traceCount = 0;
+  let peakRef = 0.01, maxObservedDeltaPct = 0;
+
+  function resetTelemetry() {
+    traceOn.fill(0); traceOff.fill(0);
+    traceIdx = 0; traceCount = 0;
+    simTime = 0; peakRef = 0.01; maxObservedDeltaPct = 0;
+    document.getElementById('m-delta').textContent = 'Δ 0.0%';
+    drawScope();
+  }
+
+  function uploadBoth(uvArr, qeArr, mbArr) {
+    for (const pair of [cur, nxt, ctrlCur, ctrlNxt]) {
+      gl.bindTexture(gl.TEXTURE_2D, pair.uv);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, uvArr);
+      gl.bindTexture(gl.TEXTURE_2D, pair.qe);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, qeArr);
+      gl.bindTexture(gl.TEXTURE_2D, pair.mb);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, mbArr);
+    }
+    resetTelemetry();
+  }
+
+  function updateViewUI() {
+    const names = ['View: World', 'View: Ablation', 'View: Mat + E'];
+    document.getElementById('btn-view').textContent = names[viewMode];
+    const lbl = document.getElementById('split-labels');
+    if (viewMode === 0) {
+      lbl.classList.remove('show');
+    } else if (viewMode === 1) {
+      lbl.classList.add('show');
+      document.getElementById('split-left').textContent = params.memOn ? 'Bi-Laplacian Membrane (ON)' : 'Membrane Toggled OFF';
+      document.getElementById('split-right').textContent = 'Live Δu = Sim − Bare v8.0 Control';
+    } else {
+      lbl.classList.add('show');
+      document.getElementById('split-left').textContent = 'Material Space (P + Mint B)';
+      document.getElementById('split-right').textContent = 'v8.0 Stored Tension E & Primer q';
+    }
+  }
+
+  function updateZoomUI() {
+    const btn = document.getElementById('btn-zoom');
+    btn.textContent = zoom2x ? 'Zoom: 2×' : 'Zoom: 1×';
+    btn.classList.toggle('active', zoom2x);
+  }
+
+  function updateMemUI() {
+    const btn = document.getElementById('btn-mem');
+    btn.textContent = params.memOn ? 'Membrane: ON' : 'Membrane: OFF';
+    btn.classList.toggle('mem-on', params.memOn);
+    btn.classList.toggle('mem-off', !params.memOn);
+    updateViewUI();
+  }
+
+  function loadPreset(name, keepSliders = false) {
+    activePreset = name;
+    document.querySelectorAll('.presets .btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === name);
+    });
+
+    if (!keepSliders) {
+      params.dScale = 1.00;
+      params.kBreak = (name === 'snap') ? 0.42 : 0.50;
+      params.beta = (name === 'glide') ? 1.90 : 1.80;
+      params.w0 = 1.20;
+      syncSlidersUI();
+    }
+    zoom2x = (name === 'arch' || name === 'noisy' || name === 'snap');
+    updateZoomUI();
+
+    const uv = new Float32Array(N * N * 4);
+    const qe = new Float32Array(N * N * 4);
+    const mb = new Float32Array(N * N * 4);
+    const cx = (N - 1) * 0.5, cy = (N - 1) * 0.5;
+    const rand = mulberry32(77);
+
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const idx = (y * N + x) * 4;
+        qe[idx + 1] = 1.0; // E = 1 everywhere
+        mb[idx + 1] = 1.0; // default horizontal tangent Txx=1, Txy=0
+        const rx = (x - cx) * DX;
+        const ry = (y - cy) * DX;
+
+        if (name === 'arch' || name === 'noisy') {
+          const rxW = 5.4, ryW = 1.6, amp = 2.85, fan = 0.32;
+          const env = Math.exp(-0.5 * ((rx / rxW) ** 2 + (ry / ryW) ** 2));
+          const ang = fan * (rx / rxW);
+          let nx = 0, ny = 0;
+          if (name === 'noisy') {
+            nx = 1.25 * (rand() - 0.5) * 2.0 * env;
+            ny = 1.25 * (rand() - 0.5) * 2.0 * env;
+          }
+          uv[idx + 2] = amp * env * Math.sin(ang) + nx;
+          uv[idx + 3] = amp * env * Math.cos(ang) + ny;
+        } else if (name === 'snap') {
+          // Sharp narrow high-curvature kink push (Picture 2 over-bend!)
+          const rxW = 1.9, ryW = 1.5, amp = 3.25, fan = 0.25;
+          const env = Math.exp(-0.5 * ((rx / rxW) ** 2 + (ry / ryW) ** 2));
+          const ang = fan * (rx / rxW);
+          uv[idx + 2] = amp * env * Math.sin(ang);
+          uv[idx + 3] = amp * env * Math.cos(ang);
+        } else if (name === 'glide') {
+          const gx = (x - (cx - 56)) * DX;
+          const gr2 = gx * gx + ry * ry;
+          const env = Math.exp(-gr2 / (2.0 * 2.4 * 2.4));
+          uv[idx + 1] = 1.85 * env * Math.cos(0.42 * gx);
+          uv[idx + 3] = 1.85 * params.w0 * env * Math.sin(0.42 * gx);
+        } else if (name === 'twin') {
+          const r1x = (x - (cx - 18)) * DX, r2x = (x - (cx + 18)) * DX;
+          const e1 = Math.exp(-0.5 * ((r1x / 4.2) ** 2 + (ry / 1.6) ** 2));
+          const e2 = Math.exp(-0.5 * ((r2x / 4.2) ** 2 + (ry / 1.6) ** 2));
+          uv[idx + 2] = 2.75 * e1 * Math.sin(0.28 * r1x / 4.2) - 2.75 * e2 * Math.sin(0.28 * r2x / 4.2);
+          uv[idx + 3] = 2.75 * e1 * Math.cos(0.28 * r1x / 4.2) - 2.75 * e2 * Math.cos(0.28 * r2x / 4.2);
+        }
+      }
+    }
+    uploadBoth(uv, qe, mb);
+  }
+
+  function clearField() {
+    const uv = new Float32Array(N * N * 4);
+    const qe = new Float32Array(N * N * 4);
+    const mb = new Float32Array(N * N * 4);
+    for (let i = 0; i < N * N; i++) {
+      qe[i * 4 + 1] = 1.0;
+      mb[i * 4 + 1] = 1.0;
+    }
+    uploadBoth(uv, qe, mb);
+  }
+
+  function runSingleSystemStep(src, dst, mom, memActive) {
+    gl.bindVertexArray(vao);
+    gl.viewport(0, 0, N, N);
+
+    // Pass A: Moments & Compression
+    gl.useProgram(momentProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, mom.fbo);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, src.mb);
+    gl.uniform1i(momLoc.uUV, 0);
+    gl.uniform1i(momLoc.uMB, 1);
+    gl.uniform1f(momLoc.uDx, DX);
+    const ds = memActive ? params.dScale : 0.0;
+    gl.uniform1f(momLoc.uDiso,  CONST.DisoBase * ds);
+    gl.uniform1f(momLoc.uDviso, CONST.DvisoBase * Math.min(1.6, ds));
+    gl.uniform1f(momLoc.uDtan,  CONST.DtanBase * ds);
+    gl.uniform1f(momLoc.uDvtan, CONST.DvtanBase * Math.min(1.6, ds));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass B: v8.0 + Variational Bi-Laplacian + Thin-Ridge Baking
+    gl.useProgram(stepProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, src.qe);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, src.mb);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, mom.isoM);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, mom.tanM);
+    gl.uniform1i(stepLoc.uUV, 0);
+    gl.uniform1i(stepLoc.uQE, 1);
+    gl.uniform1i(stepLoc.uMB, 2);
+    gl.uniform1i(stepLoc.uIsoM, 3);
+    gl.uniform1i(stepLoc.uTanM, 4);
+
+    const cT2 = CONST.cT * CONST.cT, cL2 = CONST.cL * CONST.cL;
+    gl.uniform1f(stepLoc.uDt, DT);
+    gl.uniform1f(stepLoc.uDx, DX);
+    gl.uniform1f(stepLoc.uCT2, cT2);
+    gl.uniform1f(stepLoc.uCL2, cL2);
+    gl.uniform1f(stepLoc.uLam, cL2 - cT2);
+    gl.uniform1f(stepLoc.uW0, params.w0);
+    gl.uniform1f(stepLoc.uB, CONST.b);
+    gl.uniform1f(stepLoc.uD, CONST.d);
+    gl.uniform1f(stepLoc.uBeta, params.beta);
+    gl.uniform1f(stepLoc.uTheta, CONST.theta);
+    gl.uniform1f(stepLoc.uSteep, CONST.steep);
+    gl.uniform1f(stepLoc.uTauQ, CONST.tauQ);
+    gl.uniform1f(stepLoc.uAlpha, CONST.alpha);
+    gl.uniform1f(stepLoc.uReload, CONST.reload);
+    gl.uniform1f(stepLoc.uDE, CONST.DE);
+    gl.uniform1f(stepLoc.uGamma, CONST.gamma);
+    gl.uniform1f(stepLoc.uSat, CONST.sat);
+    gl.uniform1f(stepLoc.uMemOn, memActive ? 1.0 : 0.0);
+    gl.uniform1f(stepLoc.uPBakeLo, CONST.pBakeLo);
+    gl.uniform1f(stepLoc.uPBakeHi, CONST.pBakeHi);
+    gl.uniform1f(stepLoc.uRidgeLo, CONST.ridgeLo);
+    gl.uniform1f(stepLoc.uRidgeHi, CONST.ridgeHi);
+    gl.uniform1f(stepLoc.uKBreak, params.kBreak);
+    gl.uniform1f(stepLoc.uBreakRate, CONST.breakRate);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function stepOnce() {
+    runSingleSystemStep(cur, nxt, momMain, params.memOn);
+    let tmp = cur; cur = nxt; nxt = tmp;
+    // Always step lockstep Bare-v8.0 control twin (memActive=false) for honest live Δ(ON−OFF)!
+    runSingleSystemStep(ctrlCur, ctrlNxt, momCtrl, false);
+    tmp = ctrlCur; ctrlCur = ctrlNxt; ctrlNxt = tmp;
+    simTime += DT;
+  }
+
+  function injectPokeOne(src, dst, uNorm, vNorm, vx, vy, radius) {
+    gl.useProgram(pokeProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.uvFbo);
+    gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.uv);
+    gl.uniform1i(pokeLoc.uUV, 0);
+    gl.uniform2f(pokeLoc.uPos, uNorm, vNorm);
+    gl.uniform2f(pokeLoc.uDir, vx, vy);
+    gl.uniform1f(pokeLoc.uRadius, radius);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Copy modified uv back to src.uv via copyTexSubImage2D so qe/mb stay paired
+    gl.bindTexture(gl.TEXTURE_2D, src.uv);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, N, N);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function injectPoke(uNorm, vNorm, vx, vy, radius = 0.015) {
+    injectPokeOne(cur, nxt, uNorm, vNorm, vx, vy, radius);
+    injectPokeOne(ctrlCur, ctrlNxt, uNorm, vNorm, vx, vy, radius);
+  }
+
+  function readTelemetry() {
+    gl.useProgram(telemProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+    gl.viewport(0, 0, TE_N, TE_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.mb);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ctrlCur.uv);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, momMain.isoM);
+    gl.uniform1i(telemLoc.uUV, 0);
+    gl.uniform1i(telemLoc.uMB, 1);
+    gl.uniform1i(telemLoc.uCtrlUV, 2);
+    gl.uniform1i(telemLoc.uIsoM, 3);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemBufA);
+    gl.readBuffer(gl.COLOR_ATTACHMENT1);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemBufB);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let peak = 0, coreUy = 0, ctrlPeak = 0, ctrlUy = 0;
+    let maxDiff = 0, memCells = 0, maxCurv = 0;
+    for (let y = 3; y < TE_N - 3; y++) {
+      for (let x = 3; x < TE_N - 3; x++) {
+        const i = (y * TE_N + x) * 4;
+        const uy = telemBufA[i], m = telemBufA[i + 1], df = telemBufA[i + 2], mc = telemBufA[i + 3];
+        const cuy = telemBufB[i], cv = telemBufB[i + 1];
+        if (!Number.isFinite(m)) continue;
+        if (m > peak) { peak = m; coreUy = uy; }
+        if (Math.abs(cuy) > ctrlPeak) { ctrlPeak = Math.abs(cuy); ctrlUy = cuy; }
+        if (df > maxDiff) maxDiff = df;
+        memCells += mc;
+        if (cv > maxCurv) maxCurv = cv;
+      }
+    }
+
+    peakRef = Math.max(peakRef, peak, ctrlPeak, 0.5);
+    const deltaPct = (100.0 * maxDiff) / peakRef;
+    maxObservedDeltaPct = Math.max(maxObservedDeltaPct, deltaPct);
+
+    traceOn[traceIdx] = coreUy;
+    traceOff[traceIdx] = ctrlUy;
+    traceIdx = (traceIdx + 1) % HIST_LEN;
+    traceCount = Math.min(HIST_LEN, traceCount + 1);
+
+    document.getElementById('m-peak').textContent = peak.toFixed(2);
+    document.getElementById('m-mem').textContent = String(Math.round(memCells));
+    document.getElementById('m-curv').textContent = maxCurv.toFixed(2);
+    document.getElementById('m-delta').textContent = `Δ ${deltaPct.toFixed(1)}%`;
+    drawScope();
+  }
+
+  function drawScope() {
+    const w = scopeCanvas.width, h = scopeCanvas.height, mid = h * 0.5;
+    sctx.clearRect(0, 0, w, h);
+    sctx.strokeStyle = 'rgba(130, 178, 255, 0.16)';
+    sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(0, mid); sctx.lineTo(w, mid); sctx.stroke();
+
+    if (traceCount < 2) return;
+    const scaleY = (h * 0.42) / 2.3;
+
+    // Bare v8.0 control twin trace (dashed slate)
+    sctx.strokeStyle = 'rgba(155, 175, 210, 0.55)';
+    sctx.setLineDash([4, 3]);
+    sctx.lineWidth = 1.25;
+    sctx.beginPath();
+    for (let i = 0; i < traceCount; i++) {
+      const idx = (traceIdx - traceCount + i + HIST_LEN) % HIST_LEN;
+      const x = (i / (HIST_LEN - 1)) * w;
+      const y = mid - Math.max(-2.3, Math.min(2.3, traceOff[idx])) * scaleY;
+      if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+    sctx.setLineDash([]);
+
+    // Active Bi-Laplacian sim trace (luminous mint)
+    sctx.strokeStyle = params.memOn ? '#5ef2c8' : '#ff6b8b';
+    sctx.lineWidth = 1.9;
+    sctx.beginPath();
+    for (let i = 0; i < traceCount; i++) {
+      const idx = (traceIdx - traceCount + i + HIST_LEN) % HIST_LEN;
+      const x = (i / (HIST_LEN - 1)) * w;
+      const y = mid - Math.max(-2.3, Math.min(2.3, traceOn[idx])) * scaleY;
+      if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+    }
+    sctx.stroke();
+  }
+
+  function render() {
+    gl.useProgram(renderProg);
+    gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.uv);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cur.mb);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ctrlCur.uv);
+    gl.uniform1i(renderLoc.uUV, 0);
+    gl.uniform1i(renderLoc.uQE, 1);
+    gl.uniform1i(renderLoc.uMB, 2);
+    gl.uniform1i(renderLoc.uCtrlUV, 3);
+    gl.uniform2f(renderLoc.uRes, canvas.width, canvas.height);
+    gl.uniform1i(renderLoc.uViewMode, viewMode);
+    gl.uniform1f(renderLoc.uZoom, zoom2x ? 2.2 : 1.0);
+    gl.uniform1f(renderLoc.uWorldSpan, N * DX);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Map pointer event -> exact sim UV matching mapPanelUv()
+  function screenToSimUv(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    let nx = (clientX - rect.left) / rect.width;
+    const ny = 1.0 - (clientY - rect.top) / rect.height;
+    let pw = rect.width, ph = rect.height;
+    if (viewMode !== 0) {
+      nx = nx >= 0.5 ? (nx - 0.5) * 2.0 : nx * 2.0;
+      pw *= 0.5;
+    }
+    const aspect = pw / Math.max(ph, 1);
+    let px = nx - 0.5, py = ny - 0.5;
+    if (aspect > 1) px *= aspect; else py /= aspect;
+    const z = zoom2x ? 2.2 : 1.0;
+    return [px / z + 0.5, py / z + 0.5];
+  }
+
+  let dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98) {
+      injectPoke(u, v, 0.0, 2.4, 0.015);
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = -(e.clientY - lastY);
+    lastX = e.clientX; lastY = e.clientY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1.5) return;
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.02 && u < 0.98 && v > 0.02 && v < 0.98) {
+      const s = Math.min(3.8, 0.22 * dist);
+      injectPoke(u, v, (dx / dist) * s, (dy / dist) * s, 0.013);
+    }
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+  // UI wiring
+  document.querySelectorAll('.presets .btn').forEach(b => {
+    b.addEventListener('click', () => loadPreset(b.dataset.preset));
+  });
+  document.getElementById('btn-mem').addEventListener('click', () => {
+    params.memOn = !params.memOn;
+    updateMemUI();
+    loadPreset(activePreset, true);
+  });
+  document.getElementById('btn-view').addEventListener('click', () => {
+    viewMode = (viewMode + 1) % 3;
+    updateViewUI();
+  });
+  document.getElementById('btn-zoom').addEventListener('click', () => {
+    zoom2x = !zoom2x;
+    updateZoomUI();
+  });
+  document.getElementById('btn-slow').addEventListener('click', (e) => {
+    slowMo = !slowMo;
+    e.currentTarget.classList.toggle('active', slowMo);
+  });
+  document.getElementById('btn-pause').addEventListener('click', (e) => {
+    paused = !paused;
+    e.currentTarget.textContent = paused ? 'Resume' : 'Pause';
+    e.currentTarget.classList.toggle('active', paused);
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => loadPreset(activePreset, true));
+  document.getElementById('btn-clear').addEventListener('click', clearField);
+
+  function syncSlidersUI() {
+    document.getElementById('s-dscale').value = params.dScale;
+    document.getElementById('v-dscale').textContent = params.dScale.toFixed(2) + '×';
+    document.getElementById('s-kbreak').value = params.kBreak;
+    document.getElementById('v-kbreak').textContent = params.kBreak.toFixed(2);
+    document.getElementById('s-beta').value = params.beta;
+    document.getElementById('v-beta').textContent = params.beta.toFixed(2);
+    document.getElementById('s-w0').value = params.w0;
+    document.getElementById('v-w0').textContent = params.w0.toFixed(2);
+  }
+  function bindSlider(id, valId, key, suffix = '') {
+    const el = document.getElementById(id), out = document.getElementById(valId);
+    el.addEventListener('input', () => {
+      params[key] = parseFloat(el.value);
+      out.textContent = params[key].toFixed(2) + suffix;
+    });
+  }
+  bindSlider('s-dscale', 'v-dscale', 'dScale', '×');
+  bindSlider('s-kbreak', 'v-kbreak', 'kBreak');
+  bindSlider('s-beta', 'v-beta', 'beta');
+  bindSlider('s-w0', 'v-w0', 'w0');
+
+  // Keyboard shortcuts for smooth presenting & recording
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-pause').click(); }
+    else if (k === 'v') document.getElementById('btn-view').click();
+    else if (k === 'm') document.getElementById('btn-mem').click();
+    else if (k === 'z') document.getElementById('btn-zoom').click();
+    else if (k === 'r') document.getElementById('btn-reset').click();
+    else if (k === 'h') document.body.classList.toggle('hud-hidden');
+  });
+
+  // Boot cleanly
+  updateMemUI();
+  updateZoomUI();
+  loadPreset('arch');
+
+  let frameCount = 0, fpsCount = 0, fpsT0 = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!paused) {
+      // 6 substeps * DT=0.005 = 0.03 sim-time/frame (2 substeps in Slow-Mo = silky flexing inspection!)
+      const substeps = slowMo ? 2 : 6;
+      for (let i = 0; i < substeps; i++) stepOnce();
+    }
+    render();
+    frameCount++; fpsCount++;
+    if (frameCount % 3 === 0) readTelemetry();
+    if (now - fpsT0 >= 500) {
+      const fps = Math.round((fpsCount * 1000) / (now - fpsT0));
+      document.getElementById('m-fps').textContent = String(fps);
+      fpsCount = 0; fpsT0 = now;
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

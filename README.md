@@ -1,12 +1,54 @@
-# Aether-Strings — Flapping Vibrations (`v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
+# Aether-Strings — Flapping Vibrations (`v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
-**Live in-browser prototypes (WebGL2 — switch seamlessly inside either app):**
-- **`v8.0` (New Pure-Continuum Track — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
+**Live in-browser prototypes (WebGL2 — switch seamlessly inside the apps):**
+- **`v8.1-beta` (Latest Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
+- **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
-This repository explores two complementary WebGL2 sandboxes in the same lineage:
-1. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and asks how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
-2. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+This repository explores three milestones across two complementary WebGL2 tracks in the same lineage:
+1. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
+2. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
+3. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+
+---
+
+## `v8.1-beta` — Bi-Laplacian Cohesive Membrane in the Active Tense Medium
+
+### Why a Bi-Laplacian (`-∇⁴`) Membrane?
+
+In `v8.0`, the entire medium is a single uniform phase, so localized pushes naturally round off into smooth blobs and shed small ripples. Earlier attempts to embed a continuum membrane with weak second-order tangential diffusion produced only a `~2%` physical change (essentially a visual overlay riding on top of `v8.0`).
+
+**`v8.1-beta`** solves this purely at the continuum PDE level by adding a **fourth-order variational Kirchhoff–Love + Euler–Bernoulli bending stress** on top of `v8.0`'s active tense medium (`w₀ = 1.20`, stored tension `E`, primer latch `q`), running at **~120 FPS** on `256 × 256` `RGBA32F` WebGL2 textures (`DT = 0.005`):
+
+1. **Two-Pass Exact Variational Bending Force (Zero Discrete Markers):**
+   - **Pass A (Moments &amp; Curvature):** computes compression $P = -\nabla\cdot\mathbf{u}$, isotropic plate moment $\mathbf{M}_{\text{iso}} = B^2(D_{\text{iso}}\nabla^2\mathbf{u} + D_{v,\text{iso}}\nabla^2\mathbf{v})$, and tangential sheet moment $\mathbf{M}_{\text{tan}} = B^2(D_{\text{tan}}\mathcal{L}_T\mathbf{u} + D_{v,\text{tan}}\mathcal{L}_T\mathbf{v})$ along the membrane's local nematic tangent tensor $\mathbf{T} = \mathbf{t}\otimes\mathbf{t}$.
+   - **Pass B (Self-Adjoint Bending Force):** adds the exact discrete variational derivative
+     $$\mathbf{F}_{\text{bend}} = -\nabla^2 \mathbf{M}_{\text{iso}} - \Big(D_{xx}(T_{xx}\mathbf{M}_{\text{tan}}) + 2D_{xy}(T_{xy}\mathbf{M}_{\text{tan}}) + D_{yy}(T_{yy}\mathbf{M}_{\text{tan}})\Big)$$
+     directly to `v8.0`'s elastic wave acceleration.
+   - **Native dispersion &amp; stability:** bending stiffness scales as $D k^4$ ($\omega^2(k) = \omega_0^2 + c^2 k^2 + D k^4$), which naturally produces a **genuine phase shift** inside the membrane, suppresses high-$k$ noise and jagged diffusion, and makes **flat equilibrium (`∇²u ≈ 0`) the lowest-energy state** while penalizing sharp bends heavily. Light Kelvin–Voigt biharmonic damping ($D_v$) removes Nyquist border ringing without damping macro flexing.
+2. **Scale-Invariant Thin-Ridge Compression Baking &amp; Curvature Fracture:**
+   - The scalar bond field $B \in [0, 1]$ bakes only at **true peak compression under pushback** (`-∂_nn P / max(P, 0.25)` along the push normal $\mathbf{n}$ with `a · n < 0`), using non-inflating bistable locking (`a = 0.505`) and tangential-only smoothing so membranes remain **thin 2–3 cell curved ribbons** instead of bloating into thick blobs.
+   - **Curvature fragility:** excessive tangential bending (`|∂_tt u| > kBreak`) cleanly fractures over-bent membrane bonds while gentle flexing stays intact.
+3. **Built-In Live Ablation Proof (Lockstep Bare-`v8.0` Control Twin):**
+   - Every frame, `v8.1.html` steps an identical **bare-`v8.0` control simulation (`D = 0, bake = OFF`)** in lockstep with the exact same initial conditions and interactive mouse pokes.
+   - Switch to **`View: Ablation`** (`V`) to inspect the live difference map `Δu = Sim − Bare v8.0` side-by-side with a dual-trace oscilloscope (`ON` mint vs. `Bare v8.0` dashed gray) and live `Δ %` readout. Toggling **`Membrane: OFF`** (`M`) drops `Δ` straight to `0.0%` and blacks out the difference panel.
+
+### `v8.1-beta` Presets, Controls &amp; Verified Behavior
+
+Open **`v8.1.html`** (`120 FPS` WebGL2; drag anywhere to poke or snap a membrane; hotkeys: **`V`** view, **`M`** membrane on/off, **`Z`** 1×/2× zoom, **`Space`** pause, **`R`** reset, **`H`** hide HUD):
+
+1. **`Arch Flex (M1→M2)` (default):** Curved fanning North push bakes a thin North membrane (`M1`) at peak compression + pushback, flexes through flat equilibrium (`Red ⌒ ↔ White — ↔ Cyan ⌣`), dynamically bakes a South rebound membrane (`M2`), and drives a **`32–49%` live physical field delta** (up to `~71%` at peak phase separation) with a visible phase lead over bare `v8.0`.
+2. **`Noisy Stability`:** Same push corrupted with strong random velocity noise — watch coherent Bi-Laplacian sheets self-organize out of the noise (`~22%` roughness reduction, `~26–29%` live `Δ`).
+3. **`Curvature Snap`:** Sharp narrow kink push exceeding `Break κ`, demonstrating curvature-triggered bond fracture vs. broad arch stability.
+4. **`Glide Bouncer` &amp; `Twin Collision`:** `v8.0`'s traveling bouncer and opposing twin pushes interacting through the Bi-Laplacian membrane coupling.
+
+### `v8.1-beta` Scope Audit &amp; Next Iteration Targets
+
+- **What `v8.1-beta` proves:** Pure continuum Bi-Laplacian bending embedded inside `v8.0` (`w₀ > 0`, `E`/`q` intact) produces unmistakable, live-verifiable physical changes (`~32–49%` `Δu`, genuine phase shift, `~22%` noise reduction, clean thin-ribbon geometry, and curvature fracture) with zero discrete markers and zero video-effect overlays.
+- **What is still open for `v8.1` final / `v8.2` (feedback welcome!):**
+  - Increasing single-sheet `M1` full-cycle concavity reversal amplitude (`⌒ ↔ ——— ↔ ⌣`) while keeping `M2` distinctly smaller than `M1`.
+  - Extending the rebound cascade beyond a paired cavity (`M1`/`M2`) into a multi-daughter column (`M1 → M2 → M3 ...`) fed by fresh lateral medium inflow / side curl.
+  - Deepening how traveling `Glide Bouncer` packets shed or ride dynamic membranes.
 
 ---
 
@@ -115,7 +157,7 @@ Starting with **`v7.1`**, the baseline unit shifted from earlier `cos(πu)` cloc
 
 ---
 
-## Development History (`v5.1` to `v8.0`)
+## Development History (`v5.1` to `v8.1-beta`)
 
 All milestone and intermediate experimental builds are archived so behavior and assumptions can be inspected directly in the browser:
 
@@ -127,6 +169,7 @@ All milestone and intermediate experimental builds are archived so behavior and 
 6. **`v7.6`–`v7.7` (`v7.6.html`, `v7.7.html`):** Upgraded to `600 × 375` (`c₀ = 16.91`, `Ma = 0.12`) and fixed `1/240 s` timestepping; `v7.7` tested prescribed 2D curving caterpillars with pairwise wafer glue to inspect inner-curve pressure trapping.
 7. **`v7.8` (`index.html` / `v7.8.html`):** Removed all pairwise wafer glue and prescribed curve angles from `v7.6`/`v7.7`, replacing open-loop force splatting with two-way semi-implicit Immersed Boundary velocity coupling, an absorbing sponge rim, and calibrated soft-knee visualization.
 8. **`v8.0` (`v8.0.html`):** Pivoted to a pure single-pass continuum PDE (`256 × 256` `RGBA32F`, zero discrete arches) after falsifying passive fluids and elastic sheets; introduced pre-loaded local stored tension ($E$), dent-triggered primer hit-back ($q$), diffusive reload moat, diffusing pilot waves, live oscilloscope, `β = 0` passive comparison, and seamless in-app switching with `v7.8`.
+9. **`v8.1-beta` (`v8.1.html`):** Embedded a 2-pass variational Bi-Laplacian (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`) cohesive membrane inside `v8.0` with scale-invariant thin-ridge compression baking, tangential curvature fracture (`kBreak`), deformed world-space rendering (`Red ⌒ ↔ White — ↔ Cyan ⌣`), and a lockstep bare-`v8.0` control twin (`View: Ablation`) proving real `~32–49%` continuum physics changes at `120 FPS`.
 
 ---
 
@@ -146,7 +189,8 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
-| **v8.0 (New Track)** | **Active Tense Medium** — pure continuum (`256×256` `RGBA32F`, stored tension `E`, primer hit-back `q`, pilot wave, gliding bouncer, `β=0` compare) | [Open v8.0](https://virtualorganics.github.io/Aether-Strings/v8.0.html) | [`v8.0.html`](v8.0.html) |
+| **v8.1-beta (Latest)** | **Bi-Laplacian Membrane in Active Tense Medium** — 2-pass variational `-∇⁴` bending on `v8.0`, thin-ridge baking, curvature fracture, lockstep bare-`v8.0` live `Δu` ablation proof | [Open v8.1-beta](https://virtualorganics.github.io/Aether-Strings/v8.1.html) | [`v8.1.html`](v8.1.html) |
+| **v8.0 (Continuum Base)** | **Active Tense Medium** — pure continuum (`256×256` `RGBA32F`, stored tension `E`, primer hit-back `q`, pilot wave, gliding bouncer, `β=0` compare) | [Open v8.0](https://virtualorganics.github.io/Aether-Strings/v8.0.html) | [`v8.0.html`](v8.0.html) |
 | **v7.8 (IB Track)** | **Zero-Glue Two-Way IB Sandbox** (`600×375`, `Ma=0.12`, `e=0` `t₀→t₅`, sponge rim, soft-knee visuals) | [Open v7.8](https://virtualorganics.github.io/Aether-Strings/) ([direct](https://virtualorganics.github.io/Aether-Strings/v7.8.html)) | [`index.html`](index.html) / [`v7.8.html`](v7.8.html) |
 | **v7.7** | Prescribed 2D curving caterpillar lab + midpoint shear lock + fixed `1/240s` step (inner-pressure trap test) | [Open v7.7](https://virtualorganics.github.io/Aether-Strings/v7.7.html) | [`v7.7.html`](v7.7.html) |
 | **v7.6** | First `600×375` stiff low-Mach grid + bow-indentation `qs` rebound (with pairwise wafer glue) | [Open v7.6](https://virtualorganics.github.io/Aether-Strings/v7.6.html) | [`v7.6.html`](v7.6.html) |
@@ -176,5 +220,5 @@ Then open `http://localhost:8793/`.
 
 Released under the [MIT License](LICENSE).
 
-> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations &amp; Active Tense Continuum (`v8.0` / `v7.8` WebGL2 Sandboxes)*, 2026.  
+> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations &amp; Active Tense Continuum (`v8.1-beta` / `v8.0` / `v7.8` WebGL2 Sandboxes)*, 2026.  
 > https://github.com/VirtualOrganics/Aether-Strings
