@@ -25,13 +25,16 @@ In `v8.0`, the entire medium is a single uniform phase, so localized pushes natu
 **`v8.1-beta`** solves this purely at the continuum PDE level by adding a **fourth-order variational Kirchhoff–Love + Euler–Bernoulli bending stress** on top of `v8.0`'s active tense medium (`w₀ = 1.20`, stored tension `E`, primer latch `q`), running at **~120 FPS** on `256 × 256` `RGBA32F` WebGL2 textures (`DT = 0.005`):
 
 1. **Two-Pass Exact Variational Bending Force (Zero Discrete Markers):**
-   - **Pass A (Moments &amp; Curvature):** computes compression $P = -\nabla\cdot\mathbf{u}$, isotropic plate moment $\mathbf{M}_{\text{iso}} = B^2(D_{\text{iso}}\nabla^2\mathbf{u} + D_{v,\text{iso}}\nabla^2\mathbf{v})$, and tangential sheet moment $\mathbf{M}_{\text{tan}} = B^2(D_{\text{tan}}\mathcal{L}_T\mathbf{u} + D_{v,\text{tan}}\mathcal{L}_T\mathbf{v})$ along the membrane's local nematic tangent tensor $\mathbf{T} = \mathbf{t}\otimes\mathbf{t}$.
-   - **Pass B (Self-Adjoint Bending Force):** adds the exact discrete variational derivative
-     $$\mathbf{F}_{\text{bend}} = -\nabla^2 \mathbf{M}_{\text{iso}} - \Big(D_{xx}(T_{xx}\mathbf{M}_{\text{tan}}) + 2D_{xy}(T_{xy}\mathbf{M}_{\text{tan}}) + D_{yy}(T_{yy}\mathbf{M}_{\text{tan}})\Big)$$
-     directly to `v8.0`'s elastic wave acceleration.
-   - **Native dispersion &amp; stability:** bending stiffness scales as $D k^4$ ($\omega^2(k) = \omega_0^2 + c^2 k^2 + D k^4$), which naturally produces a **genuine phase shift** inside the membrane, suppresses high-$k$ noise and jagged diffusion, and makes **flat equilibrium (`∇²u ≈ 0`) the lowest-energy state** while penalizing sharp bends heavily. Light Kelvin–Voigt biharmonic damping ($D_v$) removes Nyquist border ringing without damping macro flexing.
+   - **Pass A (Moments &amp; Curvature):** computes compression $`P = -\nabla\cdot\mathbf{u}`$, isotropic plate moment $`\mathbf{M}_{\text{iso}} = B^2(D_{\text{iso}}\nabla^2\mathbf{u} + D_{v,\text{iso}}\nabla^2\mathbf{v})`$, and tangential sheet moment $`\mathbf{M}_{\text{tan}} = B^2(D_{\text{tan}}\mathcal{L}_T\mathbf{u} + D_{v,\text{tan}}\mathcal{L}_T\mathbf{v})`$ along the membrane's local nematic tangent tensor $`\mathbf{T} = \mathbf{t}\otimes\mathbf{t}`$.
+   - **Pass B (Self-Adjoint Bending Force):** adds the exact discrete variational derivative directly to `v8.0`'s elastic wave acceleration:
+
+     ```math
+     \mathbf{F}_{\text{bend}} = -\nabla^2 \mathbf{M}_{\text{iso}} - \Big(D_{xx}(T_{xx}\mathbf{M}_{\text{tan}}) + 2D_{xy}(T_{xy}\mathbf{M}_{\text{tan}}) + D_{yy}(T_{yy}\mathbf{M}_{\text{tan}})\Big)
+     ```
+
+   - **Native dispersion &amp; stability:** bending stiffness scales as $`D k^4`$ ($`\omega^2(k) = \omega_0^2 + c^2 k^2 + D k^4`$), which naturally produces a **genuine phase shift** inside the membrane, suppresses high-$`k`$ noise and jagged diffusion, and makes **flat equilibrium (`∇²u ≈ 0`) the lowest-energy state** while penalizing sharp bends heavily. Light Kelvin–Voigt biharmonic damping ($`D_v`$) removes Nyquist border ringing without damping macro flexing.
 2. **Scale-Invariant Thin-Ridge Compression Baking &amp; Curvature Fracture:**
-   - The scalar bond field $B \in [0, 1]$ bakes only at **true peak compression under pushback** (`-∂_nn P / max(P, 0.25)` along the push normal $\mathbf{n}$ with `a · n < 0`), using non-inflating bistable locking (`a = 0.505`) and tangential-only smoothing so membranes remain **thin 2–3 cell curved ribbons** instead of bloating into thick blobs.
+   - The scalar bond field $`B \in [0, 1]`$ bakes only at **true peak compression under pushback** (`-∂_nn P / max(P, 0.25)` along the push normal $`\mathbf{n}`$ with `a · n < 0`), using non-inflating bistable locking (`a = 0.505`) and tangential-only smoothing so membranes remain **thin 2–3 cell curved ribbons** instead of bloating into thick blobs.
    - **Curvature fragility:** excessive tangential bending (`|∂_tt u| > kBreak`) cleanly fractures over-bent membrane bonds while gentle flexing stays intact.
 3. **Built-In Live Ablation Proof (Lockstep Bare-`v8.0` Control Twin):**
    - Every frame, `v8.1.html` steps an identical **bare-`v8.0` control simulation (`D = 0, bake = OFF`)** in lockstep with the exact same initial conditions and interactive mouse pokes.
@@ -60,15 +63,48 @@ Open **`v8.1.html`** (`120 FPS` WebGL2; drag anywhere to poke or snap a membrane
 
 **Live side lab:** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
 
-### Why We Built This Lab (Removing Home-Tether Springs &amp; Dead Callus)
+### What's Different Here (vs. `v8.0`, `v8.1-beta`, and `Pushback Lab`)
 
-Testing the earlier rooted hair bed (`pushback-lab.html`) and Eulerian membrane baking revealed two flaws: rooted home springs (`k₀, k₃, w₀`) anchored pixels to fixed coordinates (bouncing even with zero medium contact), and stationary baking grew thick dead callus instead of a conserved moving film. **`exotic-cohort-lab.html`** strips out all home-tether springs and replaces stationary baking with **one single unpinned, mass-conserving continuum (`256 × 256` `RGBA32F`, `120 FPS`)**:
+Testing `v8.1-beta` and `pushback-lab.html` exposed two foundational shortcuts hidden inside earlier continuum builds:
+- **Rooted pixel springs were masquerading as medium push-back:** `v8.0`, `v8.1-beta`, and `pushback-lab.html` all included local restoring springs back to fixed pixel coordinates (`-ω₀² u` or `-k₀ h - k₃ |h|² h`). That meant material wasn't actually traveling forward as a free packet — stationary pixels were oscillating in place around home anchors (even with zero neighbor contact, a rooted patch still bounced back).
+- **Stationary baking grew "callus" instead of a moving film:** Baking a scalar bond field $`B`$ onto fixed grid cells caused repeated compressions to thicken stationary scar tissue, rather than a finite moving cohort of particles slamming into the medium and flattening into a thin, flexible film.
 
-1. **Zero home-tether springs (`k₀ = k₃ = w₀ = 0`):** Toggling **`Exotic E: OFF`** (`E`) drops cohort rebound straight to **`0%`** (`0` bounces), proving stored exotic energy does 100% of the push-back.
-2. **Fixed conserved moving cohort (`100.0%` mass):** Exact 2nd-order TVD MUSCL finite-volume flux advection moves density $\rho$, momentum $\rho\mathbf{v}$, and cohort film $\phi$ ($\partial_t \phi + \nabla\cdot(\phi\mathbf{v}) = 0$) with zero dead callus growth — the cohort naturally pancakes into a thin flexing film (`~2.0×`) upon impact.
-3. **Ground-restoring stored-energy decompression:** Compressed exotic medium ($\rho > 1 + \theta$) spends local stored energy $E \to \mathbf{q}$ strictly on excess compression $\max(0, \rho - 1)$, advecting $\mathbf{q}$ with the compressed crest and stopping at ground density $\rho \le 1$ (with struck-wake settling so decompression restores near ground state while the incoming coherent cohort leaves a real dip behind it).
-4. **Live Views &amp; Verified Telemetry (`120 FPS`):** Default **`Split: ρ | Vectors`** (`56×56` Gold ↑ / Cyan ↓ directional flow arrows), plus `Cohort φ`, `E &amp; q`, `vᵧ`, and `Overlay` (`V`). Default **`1. Ground Decomp (Clean)`** delivers **`~81%`** unsplit rebound, **`2.04×`** film pancaking, **`100.0%`** mass conservation, and **`BG |q| = 0.000`**; both **`Exotic E: OFF`** and **`4. Gentle (<θ)`** hold at **`0%`** rebound.
-5. **Next open R&amp;D step:** Replacing the one-sided zero-suction rest pressure ($P = 0$ for $\rho \le 1$) and asymmetric struck-wake settling with a single uniform, dense self-refilling medium law (e.g. symmetric quadratic $P(\rho) = K_s(\rho-1)|\rho-1|$) plus a smaller, tighter initial cohort so voids behind the push refill naturally from surrounding dense medium.
+**`exotic-cohort-lab.html`** is a clean break from rooted grids — built as **one single unpinned, mass-conserving continuum (`256 × 256` `RGBA32F`, `120 FPS`)**:
+
+| Concept | Earlier Builds (`v8.0` / `v8.1-beta` / `Pushback Lab`) | **`Exotic-Cohort Lab` (`exotic-cohort-lab.html`)** |
+| :--- | :--- | :--- |
+| **Home-tether springs** | Present ($`\omega_0 > 0`$ or $`k_0, k_3 > 0`$) — pixels anchored to home coordinates | **Strictly ZERO ($`k_0 = k_3 = w_0 = 0`$)** — nothing is nailed to pixel coordinates |
+| **Incoming push &amp; film** | Stationary oscillating patch + non-conserved Eulerian bond baking $`B`$ (can thicken like callus) | **Fixed conserved moving cohort $`\phi`$ (`100.0%` mass)** transported by exact TVD finite-volume fluxes — naturally pancakes into a thin flexing film (`~2.0×`) |
+| **Push-back engine** | Rooted home-spring bounce or velocity-sign alternation ($`+\beta q \mathbf{v}`$) | **Stored exotic energy ($`E \to \mathbf{q}`$) decompression** strictly gated to excess compression $`\max(0, \rho - 1)`$; toggling **`Exotic E: OFF`** drops rebound to **`0%`** |
+| **Push vs. push-back dip** | Symmetric elastic cavity or pumped vacuum dome on both sides | **Coherent cohort push** leaves a real rarefaction dip behind it; **exotic push-back** is a ground-restoring decompression ($`\rho > 1 \to 1`$) with only a slight natural overshoot |
+| **Default diagnostics** | Density / displacement or anchored hair sticks | **Live `56 × 56` directional Velocity Vectors** (`Split: ρ` &#124; `Vectors`) + conserved mass %, pancake ratio, BG $`|\mathbf{q}|`$, and Cohort $`v_y`$ scope |
+
+### Core Governing Equations
+
+1. **Exact Conservative Finite-Volume Transport (2nd-Order TVD MUSCL):**
+
+   ```math
+   \partial_t \rho + \nabla\cdot(\rho\mathbf{v}) = \nu_\rho \nabla^2\rho, \qquad \partial_t \phi + \nabla\cdot(\phi\mathbf{v}) = 0
+   ```
+
+   Because face fluxes telescope symmetrically across adjacent cells, total cohort mass $`\sum \phi`$ stays locked at **`100.0%`** (zero dead callus growth).
+2. **Ground-Restoring Stored-Energy Decompression (`E → q`):**
+   Compressed converging fronts ($`\rho - 1 > \theta`$, $`-\nabla\cdot\mathbf{v} > 0`$) trigger a local directional release $`\mathbf{q}`$ fueled by stored medium energy $`E \in [0, 1]`$ (with zero $`E`$ diffusion, so background $`|\mathbf{q}| \equiv 0.000`$). The release $`\mathbf{q}`$ advects with the compressed crest, unlatches and collapses as density returns to ground ($`\rho \to 1`$), and pushes **strictly on excess compression**:
+
+   ```math
+   \partial_t (\rho\mathbf{v}) + \nabla\cdot(\rho\mathbf{v}\otimes\mathbf{v}) = -\nabla P_{\text{sv}} - \alpha_R \max(0, \rho - 1)\,\mathbf{q} + \nu \nabla^2\mathbf{v} - \gamma_{\text{eff}}\rho\mathbf{v}
+   ```
+
+   with one-sided Sonic-Vacuum compression pressure $`P_{\text{sv}} = K_s[\max(0, \rho - 1)]^2`$ ($`c_0 = 0`$ in undisturbed rest medium) plus gentle ground-settling inside the already-struck wake ($`E < 0.96, \rho \le 1`$).
+
+### Live Views, Verified Results &amp; Honest Open Limitations (`120 FPS`)
+
+Press **`V`** to cycle **`Split: ρ | Vectors`** (default), **`Split: ρ | φ`**, **`Split: φ | E & q`**, **`Split: ρ | vᵧ`**, and **`Full: Overlay`**, or drag anywhere on the canvas to launch a fresh cohort in any direction:
+
+- **`1. Ground Decomp (Clean)` (`αR = 46`, `θ = 0.13`):** Unsplit solid orange rebound (**`~81%`** cohort rebound, `2–3` bounces), **`2.04×`** thin pancaked cohort film, **`100.0%`** mass conservation, **`BG |q| = 0.000`**, and clean ground restoration on top (`ρ ≈ 0.93` slight natural overshoot) over the real cohort dip below (`ρ ≈ 0.54`).
+- **`2. Leading-Tip (−∇ρ)` (`αR = 115`):** Fires strictly at the outermost leading face using $`-\nabla\rho`$ (`~2.95×` pancaking, multi-bounce).
+- **Honesty Controls:** Toggling **`Exotic E: OFF`** (`E`) drops rebound to **`0%`** (`0` bounces, `100.0%` mass); **`4. Gentle (<θ)`** stays strictly below threshold (**`0%`** rebound, **`BG |q| = 0.000`**).
+- **Open R&amp;D Limitations (Next Step):** Because undisturbed passive pressure is still one-sided ($`P = 0`$ for $`\rho \le 1`$), the void left behind the initial cohort push does not yet refill rapidly from the dense surrounding medium — and suppressing the top-side coasting dip currently relies on an asymmetric struck-wake settling term ($`E < 0.96`$). Next step: replace both with **one uniform, dense self-refilling medium law** (e.g., symmetric quadratic $`P(\rho) = K_s(\rho-1)|\rho-1|`$, keeping $`c_0 = 0`$ at rest while pulling dense surrounding medium into voids naturally) paired with a smaller, tighter initial cohort.
 
 ---
 
@@ -84,9 +120,9 @@ Playing with `v8.1-beta` showed that while the Bi-Laplacian PDE produced crisp f
 
 An early prototype coupled hairs to a separate acoustic fluid (`∂ₜP = −cL² ∇·v`), which immediately exposed a key flaw: a linear sound wave always shoots forward past the hairs in that 2nd medium. Deleting the 2nd fluid leaves **one single continuum medium**:
 
-- **Single state field:** every pixel holds only its omnidirectional rooted hair/cell deflection $\mathbf{h}(x,y,t)$ and velocity $\mathbf{w} = \partial_t\mathbf{h}$.
-- **Compression is geometry:** $P = -\nabla\cdot\mathbf{h}$ (Orange `+` = stacked tips / squashed cells; Blue `−` = parted/stretched).
-- **One-sided Sonic-Vacuum contact ($c_0 = 0$ in undisturbed medium):** neighbors push each other only when actually compressed ($s = \max(0, -\nabla\cdot\mathbf{h}) > 0$) via $\sigma(s) = K_s s^2 + K_{\text{lock}} s |\mathbf{h}|^2$, paired with a conservative rooted neutral-return energy (soft small bend $k_0$, steep nonlinear bend $k_3 |\mathbf{h}|^2$ + finite FENE limit $h_{\max}$, and stacked-bundle lock $K_{\text{lock}} s^2 \mathbf{h}$). Because $c_0 = 0$ in the quiet background, no precursor sound wave leaks ahead: the front stalls, stacks up, and flexes cleanly back.
+- **Single state field:** every pixel holds only its omnidirectional rooted hair/cell deflection $`\mathbf{h}(x,y,t)`$ and velocity $`\mathbf{w} = \partial_t\mathbf{h}`$.
+- **Compression is geometry:** $`P = -\nabla\cdot\mathbf{h}`$ (Orange `+` = stacked tips / squashed cells; Blue `−` = parted/stretched).
+- **One-sided Sonic-Vacuum contact ($`c_0 = 0`$ in undisturbed medium):** neighbors push each other only when actually compressed ($`s = \max(0, -\nabla\cdot\mathbf{h}) > 0`$) via $`\sigma(s) = K_s s^2 + K_{\text{lock}} s |\mathbf{h}|^2`$, paired with a conservative rooted neutral-return energy (soft small bend $`k_0`$, steep nonlinear bend $`k_3 |\mathbf{h}|^2`$ + finite FENE limit $`h_{\max}`$, and stacked-bundle lock $`K_{\text{lock}} s^2 \mathbf{h}`$). Because $`c_0 = 0`$ in the quiet background, no precursor sound wave leaks ahead: the front stalls, stacks up, and flexes cleanly back.
 
 ### Switchable Modes, Views &amp; Verified Live Results (`120 FPS`, `North Push`)
 
@@ -112,21 +148,29 @@ Press **`V`** to switch live between **`Split: P | Hairs`** (anchored tilting br
 
 When we tried to drop discrete arches completely and build a pure single-medium continuum from standard fluid/solid physics — testing passive elastic grids, Lattice Boltzmann (D2Q9) fluids, Gross–Pitaevskii superfluids, discrete hard-disk gases, and even Kelvin–Holm turbulent elastic continua — every passive model hit the same fundamental wall:
 
-1. **Passive media always lose the return stroke:** In any passive elastic medium ($\oint P\,dV = 0$), compressing and unloading trace the exact same stress curve. Because a localized 2D push radiates a substantial fraction of its energy outward as a diffusing pilot/bow wave on the first impact, the core comes back too weak — producing at most **one partial North → South rebound, then dying before the South side can bounce back**.
-2. **Pure scalar pressure cannot reverse a localized push:** In a pure pressure fluid ($\partial_t \mathbf{v} = -\nabla P$), vorticity is untouched because $\nabla \times (-\nabla P) \equiv 0$, so a localized forward push cannot rebound cleanly without transverse/shear restoring stress.
-3. **Simply scaling earthly stiffness up doesn't fix it:** Multiplying density $\rho_0$ and elastic stiffness $K$ inside a passive earthly wave law only speeds up the clock — the same outward ring still drains the core.
+1. **Passive media always lose the return stroke:** In any passive elastic medium ($`\oint P\,dV = 0`$), compressing and unloading trace the exact same stress curve. Because a localized 2D push radiates a substantial fraction of its energy outward as a diffusing pilot/bow wave on the first impact, the core comes back too weak — producing at most **one partial North → South rebound, then dying before the South side can bounce back**.
+2. **Pure scalar pressure cannot reverse a localized push:** In a pure pressure fluid ($`\partial_t \mathbf{v} = -\nabla P`$), vorticity is untouched because $`\nabla \times (-\nabla P) \equiv 0`$, so a localized forward push cannot rebound cleanly without transverse/shear restoring stress.
+3. **Simply scaling earthly stiffness up doesn't fix it:** Multiplying density $`\rho_0`$ and elastic stiffness $`K`$ inside a passive earthly wave law only speeds up the clock — the same outward ring still drains the core.
 
 ### The `v8.0` Mechanism — Stored Tension, Primer Hit-Back &amp; Pilot Wave
 
-Instead of a soft passive medium resting at zero ambient energy, **`v8.0`** models an **exotic, pre-loaded tense continuum** that already carries stored internal tension $E(x,y,t)$ everywhere (resting loaded at $E_0 = 1$). The intuition is closer to **a tennis player returning a ball** — or **a bullet primer firing when dented past threshold** — than a passive cushion:
+Instead of a soft passive medium resting at zero ambient energy, **`v8.0`** models an **exotic, pre-loaded tense continuum** that already carries stored internal tension $`E(x,y,t)`$ everywhere (resting loaded at $`E_0 = 1`$). The intuition is closer to **a tennis player returning a ball** — or **a bullet primer firing when dented past threshold** — than a passive cushion:
 
 - **1. Single-pass 2D elastic wave field (`256 × 256`, `RGBA32F` WebGL2 MRT):**
-  $$\partial_t \mathbf{u} = \mathbf{v}, \qquad \partial_t \mathbf{v} = c_T^2 \nabla^2 \mathbf{u} + (c_L^2 - c_T^2)\nabla(\nabla\cdot \mathbf{u}) - \big(\omega_0^2 - b|\mathbf{u}|^2 + d|\mathbf{u}|^4\big)\mathbf{u} + \big(\beta q - \gamma - \sigma|\mathbf{v}|^2\big)\mathbf{v}$$
-- **2. Dent-triggered primer ($q$) fueled by local stored tension ($E$):**
-  $$\partial_t q = \frac{\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E - q}{\tau_q}, \qquad \partial_t E = -\alpha\,\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E + \frac{1 - E}{\tau_E} + D_E \nabla^2 E$$
-  - **Below dent threshold ($\theta$):** the primer stays off ($q = 0$). Small ripples behave passively and radiate outward smoothly as **diffusing pilot waves**, keeping the surrounding background calm (`BG q = 0.000`).
-  - **Above dent threshold ($\theta$):** a firm localized dent fires $q$ using local stored tension $E$ and **actively hits back** ($+\beta q \mathbf{v}$), injecting real momentum into the reversal so the wave crosses center, dents the South side above $\theta$, and gets hit back North repeatedly.
-  - **Diffusive reload shadow ($D_E \nabla^2 E$):** wherever the medium just fired, $E$ dips briefly before recharging back to $1$ at rate $1/\tau_E$. This local tension moat keeps the bouncing core compact (`~1–5%` of the grid) instead of exploding into a runaway forest fire — and naturally sustains forward **gliding** whenever fresh loaded medium ($E = 1$) sits ahead of a spent wake ($E \approx 0.3$).
+
+  ```math
+  \partial_t \mathbf{u} = \mathbf{v}, \qquad \partial_t \mathbf{v} = c_T^2 \nabla^2 \mathbf{u} + (c_L^2 - c_T^2)\nabla(\nabla\cdot \mathbf{u}) - \big(\omega_0^2 - b|\mathbf{u}|^2 + d|\mathbf{u}|^4\big)\mathbf{u} + \big(\beta q - \gamma - \sigma|\mathbf{v}|^2\big)\mathbf{v}
+  ```
+
+- **2. Dent-triggered primer ($`q`$) fueled by local stored tension ($`E`$):**
+
+  ```math
+  \partial_t q = \frac{\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E - q}{\tau_q}, \qquad \partial_t E = -\alpha\,\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E + \frac{1 - E}{\tau_E} + D_E \nabla^2 E
+  ```
+
+  - **Below dent threshold ($`\theta`$):** the primer stays off ($`q = 0`$). Small ripples behave passively and radiate outward smoothly as **diffusing pilot waves**, keeping the surrounding background calm (`BG q = 0.000`).
+  - **Above dent threshold ($`\theta`$):** a firm localized dent fires $`q`$ using local stored tension $`E`$ and **actively hits back** ($`+\beta q \mathbf{v}`$), injecting real momentum into the reversal so the wave crosses center, dents the South side above $`\theta`$, and gets hit back North repeatedly.
+  - **Diffusive reload shadow ($`D_E \nabla^2 E`$):** wherever the medium just fired, $`E`$ dips briefly before recharging back to $`1`$ at rate $`1/\tau_E`$. This local tension moat keeps the bouncing core compact (`~1–5%` of the grid) instead of exploding into a runaway forest fire — and naturally sustains forward **gliding** whenever fresh loaded medium ($`E = 1`$) sits ahead of a spent wake ($`E \approx 0.3`$).
 
 ### Verified `v8.0` Experiments (4 Presets + 4 Knobs)
 
@@ -141,7 +185,7 @@ Open **`v8.0.html`** (`120 FPS` WebGL2, with a live North/South oscilloscope, bo
 
 - **What `v8.0` solves:** Pure single-pass continuum PDE with **zero discrete Lagrangian markers**, genuine repeated North ↔ South push-back sustained by the medium's own stored tension, real threshold discrimination, diffusing pilot waves, and free gliding.
 - **What `v8.0` does *not* yet do:** Because the entire field is still a single uniform phase, the bouncing core naturally rounds into a smooth oval rather than holding a razor-sharp crescent arch, and it does not yet organically stamp a discrete multi-arch string or close into a knot.
-- **Next hypothesis (`v8.1+` — reversible elastic membrane phase change):** Testing a compression-triggered local phase transition ($\phi: 0 \to 1$) that temporarily condenses high-compression fronts into a taut, low-loss elastic membrane layer to resist lateral diffusion and stamp discrete follow-up arch-waves cleanly.
+- **Next hypothesis (`v8.1+` — reversible elastic membrane phase change):** Testing a compression-triggered local phase transition ($`\phi: 0 \to 1`$) that temporarily condenses high-compression fronts into a taut, low-loss elastic membrane layer to resist lateral diffusion and stamp discrete follow-up arch-waves cleanly.
 
 ---
 
@@ -154,10 +198,10 @@ Building on `v7.1`'s clock-free Arch-Wave, **`v7.8`** implements a hybrid testbe
 **Modeled cycle (`t₀ → t₅`):**
 
 - **`t₀` – Forward Push (North):** An active arch pushes North, compressing the elastic lattice ahead (`+δρ`, orange) while generating opposite-sign shear curl around its flanks (`+curl` green / `-curl` purple).
-- **`t₁` – Dormant Basis Instantiation:** When flank curl exceeds a threshold behind an open tail, a discrete phenomenological rule instantiates a **stationary, flat (`v = 0, qs = 0`) dormant `New Basis`** (`- - - → ___`) at parameterized spacing $d_{\text{step}}(Z, \mu)$.
+- **`t₁` – Dormant Basis Instantiation:** When flank curl exceeds a threshold behind an open tail, a discrete phenomenological rule instantiates a **stationary, flat (`v = 0, qs = 0`) dormant `New Basis`** (`- - - → ___`) at parameterized spacing $`d_{\text{step}}(Z, \mu)`$.
   - *Parameterization note:* In this prototype, `steppingStoneDist(Z, μ)` algebraically maps high impedance (`Z = 84.6`) to tight spacing (`d_step = 0.40`) and soft settings (`Z = 6.8`) to wide spacing (`d_step = 1.16`) to test the geometric hit-vs-miss behavior (`Soft Medium` misses and dissolves with `0` activations).
 - **`t₂` – Return Toward the Basis:** Restoring stress in the compressed North medium drives the arch back South toward the dormant basis.
-- **`t₃` – Inelastic (`e = 0`) Contact & Activation:** On physical marker contact, the returning arch transfers momentum inelastically ($e = 0$, shared $v_{\text{cm}} = \frac{1}{2} v_{\text{striker}}$), waking the dormant basis so both press South together.
+- **`t₃` – Inelastic (`e = 0`) Contact & Activation:** On physical marker contact, the returning arch transfers momentum inelastically ($`e = 0`$, shared $`v_{\text{cm}} = \frac{1}{2} v_{\text{striker}}`$), waking the dormant basis so both press South together.
 - **`t₄` – Grid-Mediated Collective Rebound:** Restoring stress from the elastic lattice underneath rebounds both arches North together in phase.
 - **`t₅` – Tail Extension:** A wake-shadow guard (`!hasRearNeighbor`) restricts subsequent dormant-basis instantiation to open tails rather than the interior of an existing stack.
 
@@ -166,19 +210,22 @@ Building on `v7.1`'s clock-free Arch-Wave, **`v7.8`** implements a hybrid testbe
 ## Simulation Architecture (`v7.8`)
 
 1. **Nonlinear 2D Elastic Substrate PDE (`600 × 375` over `120 × 75`, `H = 0.20`):**
-   - Solves finite-difference 2D elastodynamics for lattice displacement $\mathbf{s}(x,y)$ and velocity $\mathbf{v}(x,y)$ with nonlinear bulk stress $P(\delta\rho)$ (hardening in compression and tension), deviatoric shear rigidity $\mu$, strain-dependent local density $\rho_{\text{eff}}(\delta\rho)$, CFL-adaptive substepping, and an outer absorbing sponge boundary.
-   - Default stiff regime (`K = 950`, `μ = 480`, `ρ₀ = 5.0`) gives sound speed **$c_0 = 16.91\text{ c/s}$**, impedance **$Z = 84.6$**, and low Mach number **$Ma = 0.12$**.
+   - Solves finite-difference 2D elastodynamics for lattice displacement $`\mathbf{s}(x,y)`$ and velocity $`\mathbf{v}(x,y)`$ with nonlinear bulk stress $`P(\delta\rho)`$ (hardening in compression and tension), deviatoric shear rigidity $`\mu`$, strain-dependent local density $`\rho_{\text{eff}}(\delta\rho)`$, CFL-adaptive substepping, and an outer absorbing sponge boundary.
+   - Default stiff regime (`K = 950`, `μ = 480`, `ρ₀ = 5.0`) gives sound speed **$`c_0 = 16.91\text{ c/s}`$**, impedance **$`Z = 84.6`$**, and low Mach number **$`Ma = 0.12`$**.
    - Runs on a **strict fixed timestep (`FIXED_DT = 1/240 s`)** for deterministic, refresh-rate-independent behavior across `60 Hz`, `120 Hz`, and `144 Hz` displays.
 2. **Two-Way Semi-Implicit Immersed Boundary (No-Slip) Coupling:**
-   - Active 9-marker arches splat their surface velocity and Gaussian occupancy mask $W(\mathbf{x})$ to the grid; each medium substep implicitly relaxes lattice velocity toward the immersed arch surface:
-     $$\mathbf{v}_{\text{new}} = \frac{\mathbf{v} + \mathbf{a}_{\text{elastic}}\,\Delta t + (\alpha_{\text{IB}}\,\Delta t)\,\mathbf{v}_{\text{arch}}}{1 + (\alpha_{\text{IB}} + \gamma)\,\Delta t}$$
+   - Active 9-marker arches splat their surface velocity and Gaussian occupancy mask $`W(\mathbf{x})`$ to the grid; each medium substep implicitly relaxes lattice velocity toward the immersed arch surface:
+
+     ```math
+     \mathbf{v}_{\text{new}} = \frac{\mathbf{v} + \mathbf{a}_{\text{elastic}}\,\Delta t + (\alpha_{\text{IB}}\,\Delta t)\,\mathbf{v}_{\text{arch}}}{1 + (\alpha_{\text{IB}} + \gamma)\,\Delta t}
+     ```
    - Arches read back grid pressure jumps `-(pFront - pBack)`, semi-implicit axial IB velocity coupling, grid shear torque, and lateral lattice advection `vMedLat` — with **no pairwise inter-arch glue** (only hard-core `e = 0` contact when markers physically touch).
    - **Measured benchmark behaviors (fixed-dt WebGL2):**
      - **Dense Climb (`22s`):** Grows to **`23` active arches** (`56` reversals, `100%` phase sync, `LatSlip = 0.00`, `MinGap = 0.25`, `120 FPS`).
      - **Tight Closed Ring (`16` arches):** Pre-seeded 16-arch ring remains locked in a symmetric 16-fold pinwheel (`100%` sync, `MinGap = 0.24`, `120 FPS`) balanced between a compressed central core and an outer rarefaction collar.
      - **Soft Medium (`Z = 6.8`):** Returning arch misses the widely spaced dormant basis (`activeCount = 1`, `0` activations).
 3. **Visualization:**
-   - Uses soft-knee tone mapping (`x / (x + knee)`) for $\delta\rho$ and $\nabla \times \mathbf{v}$, and draws reference material grid lines displaced by `4.5×` the raw displacement field $\mathbf{s}$ to make small elastic strains legible. Press **`H`** to toggle the HUD.
+   - Uses soft-knee tone mapping (`x / (x + knee)`) for $`\delta\rho`$ and $`\nabla \times \mathbf{v}`$, and draws reference material grid lines displaced by `4.5×` the raw displacement field $`\mathbf{s}`$ to make small elastic strains legible. Press **`H`** to toggle the HUD.
 
 ---
 
@@ -209,20 +256,21 @@ Starting with **`v7.1`**, the baseline unit shifted from earlier `cos(πu)` cloc
 
 ---
 
-## Development History (`v5.1` to `v8.1-beta`)
+## Development History (`v5.1` to `Exotic-Cohort Lab`)
 
 All milestone and intermediate experimental builds are archived so behavior and assumptions can be inspected directly in the browser:
 
 1. **`v5.1` (`v5.1.html`) & Ablations (`v5.1-ablations.html`):** Viscoelastic lattice (`320 × 200`) with a 1.5-sine Fourier body and ablation tests falsifying heuristic cues (`leaderCue`, `rearFollower`, `fCruise`).
 2. **`v6.0`–`v6.1` (`v6.0.html`, `v6.1.html`) & `v7.0` (`v7.0.html`):** Unanchored momentum-conserving Jaumann–Maxwell viscoelastic core tests; isolated arches damped out too rapidly in that formulation.
 3. **`v7.1` (`v7.1.html`):** Returned to the pinned elastic displacement lattice (`480 × 300`) with the clock-free Arch-Wave, `9 × 9` no-overlap exclusion, and live `Vibration Size` slider.
-4. **`v7.2`–`v7.3` (`v7.2.html`, `v7.3.html`):** Early tip-curl ignition (`v7.2`) and higher-impedance stiffening (`v7.3`: $K = 180, \mu = 95, \rho_0 = 4.5$) stabilizing pre-seeded closed rings.
+4. **`v7.2`–`v7.3` (`v7.2.html`, `v7.3.html`):** Early tip-curl ignition (`v7.2`) and higher-impedance stiffening (`v7.3`: $`K = 180,\; \mu = 95,\; \rho_0 = 4.5`$) stabilizing pre-seeded closed rings.
 5. **`v7.4`–`v7.5` (`v7.4.html`, `v7.5.html`):** Added the stationary dormant purple `New Basis` (`v = 0, qs = 0`), strictly inelastic (`e = 0`) contact, and wake-shadow guard (`100%` sync up to 7 arches on `480 × 300`).
 6. **`v7.6`–`v7.7` (`v7.6.html`, `v7.7.html`):** Upgraded to `600 × 375` (`c₀ = 16.91`, `Ma = 0.12`) and fixed `1/240 s` timestepping; `v7.7` tested prescribed 2D curving caterpillars with pairwise wafer glue to inspect inner-curve pressure trapping.
 7. **`v7.8` (`index.html` / `v7.8.html`):** Removed all pairwise wafer glue and prescribed curve angles from `v7.6`/`v7.7`, replacing open-loop force splatting with two-way semi-implicit Immersed Boundary velocity coupling, an absorbing sponge rim, and calibrated soft-knee visualization.
-8. **`v8.0` (`v8.0.html`):** Pivoted to a pure single-pass continuum PDE (`256 × 256` `RGBA32F`, zero discrete arches) after falsifying passive fluids and elastic sheets; introduced pre-loaded local stored tension ($E$), dent-triggered primer hit-back ($q$), diffusive reload moat, diffusing pilot waves, live oscilloscope, `β = 0` passive comparison, and seamless in-app switching with `v7.8`.
+8. **`v8.0` (`v8.0.html`):** Pivoted to a pure single-pass continuum PDE (`256 × 256` `RGBA32F`, zero discrete arches) after falsifying passive fluids and elastic sheets; introduced pre-loaded local stored tension ($`E`$), dent-triggered primer hit-back ($`q`$), diffusive reload moat, diffusing pilot waves, live oscilloscope, `β = 0` passive comparison, and seamless in-app switching with `v7.8`.
 9. **`v8.1-beta` (`v8.1.html`):** Embedded a 2-pass variational Bi-Laplacian (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`) cohesive membrane inside `v8.0` with scale-invariant thin-ridge compression baking, tangential curvature fracture (`kBreak`), deformed world-space rendering (`Red ⌒ ↔ White — ↔ Cyan ⌣`), and a lockstep bare-`v8.0` control twin (`View: Ablation`) proving real `~32–49%` continuum physics changes at `120 FPS`.
-10. **`Pushback Lab` (`pushback-lab.html` — `v8.2` R&D Side Lab):** Isolated the single-medium pushback problem by removing membranes, `+β q v` alternation, and any 2nd acoustic fluid; demonstrated **83–86% purely passive rebound** with **0.1% forward leakage** via a rooted one-medium hair/elastic-cell bed with one-sided Sonic-Vacuum contact (`c₀ = 0`), plus live **`Hairs`** and **`Cells (O → 0)`** views.
+10. **`Pushback Lab` (`pushback-lab.html` — Side Lab 1):** Isolated the single-medium pushback problem by removing membranes, `+β q v` alternation, and any 2nd acoustic fluid; demonstrated **83–86% purely passive rebound** with **0.1% forward leakage** via a rooted one-medium hair/elastic-cell bed with one-sided Sonic-Vacuum contact (`c₀ = 0`), plus live **`Hairs`** and **`Cells (O → 0)`** views.
+11. **`Exotic-Cohort Lab` (`exotic-cohort-lab.html` — Side Lab 2):** Removed all rooted home-tether springs (`k₀ = k₃ = w₀ = 0`) and stationary callus baking; introduced an exact TVD finite-volume conserved moving cohort (`100.0%` mass, `~2.0×` film pancaking), excess-gated ground-restoring stored-energy decompression (`~81%` unsplit rebound, `0%` with `Exotic E: OFF`), and a live `56 × 56` Velocity Vectors split view.
 
 ---
 
