@@ -28,9 +28,7 @@ In `v8.0`, the entire medium is a single uniform phase, so localized pushes natu
    - **Pass A (Moments &amp; Curvature):** computes compression $`P = -\nabla\cdot\mathbf{u}`$, isotropic plate moment $`\mathbf{M}_{\text{iso}} = B^2(D_{\text{iso}}\nabla^2\mathbf{u} + D_{v,\text{iso}}\nabla^2\mathbf{v})`$, and tangential sheet moment $`\mathbf{M}_{\text{tan}} = B^2(D_{\text{tan}}\mathcal{L}_T\mathbf{u} + D_{v,\text{tan}}\mathcal{L}_T\mathbf{v})`$ along the membrane's local nematic tangent tensor $`\mathbf{T} = \mathbf{t}\otimes\mathbf{t}`$.
    - **Pass B (Self-Adjoint Bending Force):** adds the exact discrete variational derivative directly to `v8.0`'s elastic wave acceleration:
 
-     ```math
-     \mathbf{F}_{\text{bend}} = -\nabla^2 \mathbf{M}_{\text{iso}} - \Big(D_{xx}(T_{xx}\mathbf{M}_{\text{tan}}) + 2D_{xy}(T_{xy}\mathbf{M}_{\text{tan}}) + D_{yy}(T_{yy}\mathbf{M}_{\text{tan}})\Big)
-     ```
+     > $`\displaystyle \mathbf{F}_{\text{bend}} = -\nabla^2 \mathbf{M}_{\text{iso}} - \Big(D_{xx}(T_{xx}\mathbf{M}_{\text{tan}}) + 2D_{xy}(T_{xy}\mathbf{M}_{\text{tan}}) + D_{yy}(T_{yy}\mathbf{M}_{\text{tan}})\Big)`$
 
    - **Native dispersion &amp; stability:** bending stiffness scales as $`D k^4`$ ($`\omega^2(k) = \omega_0^2 + c^2 k^2 + D k^4`$), which naturally produces a **genuine phase shift** inside the membrane, suppresses high-$`k`$ noise and jagged diffusion, and makes **flat equilibrium (`∇²u ≈ 0`) the lowest-energy state** while penalizing sharp bends heavily. Light Kelvin–Voigt biharmonic damping ($`D_v`$) removes Nyquist border ringing without damping macro flexing.
 2. **Scale-Invariant Thin-Ridge Compression Baking &amp; Curvature Fracture:**
@@ -83,17 +81,13 @@ Testing `v8.1-beta` and `pushback-lab.html` exposed two foundational shortcuts h
 
 1. **Exact Conservative Finite-Volume Transport (2nd-Order TVD MUSCL):**
 
-   ```math
-   \partial_t \rho + \nabla\cdot(\rho\mathbf{v}) = \nu_\rho \nabla^2\rho, \qquad \partial_t \phi + \nabla\cdot(\phi\mathbf{v}) = 0
-   ```
+   > $`\displaystyle \partial_t \rho + \nabla\cdot(\rho\mathbf{v}) = \nu_\rho \nabla^2\rho, \qquad \partial_t \phi + \nabla\cdot(\phi\mathbf{v}) = 0`$
 
    Because face fluxes telescope symmetrically across adjacent cells, total cohort mass $`\sum \phi`$ stays locked at **`100.0%`** (zero dead callus growth).
 2. **Ground-Restoring Stored-Energy Decompression (`E → q`):**
    Compressed converging fronts ($`\rho - 1 > \theta`$, $`-\nabla\cdot\mathbf{v} > 0`$) trigger a local directional release $`\mathbf{q}`$ fueled by stored medium energy $`E \in [0, 1]`$ (with zero $`E`$ diffusion, so background $`|\mathbf{q}| \equiv 0.000`$). The release $`\mathbf{q}`$ advects with the compressed crest, unlatches and collapses as density returns to ground ($`\rho \to 1`$), and pushes **strictly on excess compression**:
 
-   ```math
-   \partial_t (\rho\mathbf{v}) + \nabla\cdot(\rho\mathbf{v}\otimes\mathbf{v}) = -\nabla P_{\text{sv}} - \alpha_R \max(0, \rho - 1)\,\mathbf{q} + \nu \nabla^2\mathbf{v} - \gamma_{\text{eff}}\rho\mathbf{v}
-   ```
+   > $`\displaystyle \partial_t (\rho\mathbf{v}) + \nabla\cdot(\rho\mathbf{v}\otimes\mathbf{v}) = -\nabla P_{\text{sv}} - \alpha_R \max(0, \rho - 1)\,\mathbf{q} + \nu \nabla^2\mathbf{v} - \gamma_{\text{eff}}\rho\mathbf{v}`$
 
    with one-sided Sonic-Vacuum compression pressure $`P_{\text{sv}} = K_s[\max(0, \rho - 1)]^2`$ ($`c_0 = 0`$ in undisturbed rest medium) plus gentle ground-settling inside the already-struck wake ($`E < 0.96, \rho \le 1`$).
 
@@ -158,15 +152,11 @@ Instead of a soft passive medium resting at zero ambient energy, **`v8.0`** mode
 
 - **1. Single-pass 2D elastic wave field (`256 × 256`, `RGBA32F` WebGL2 MRT):**
 
-  ```math
-  \partial_t \mathbf{u} = \mathbf{v}, \qquad \partial_t \mathbf{v} = c_T^2 \nabla^2 \mathbf{u} + (c_L^2 - c_T^2)\nabla(\nabla\cdot \mathbf{u}) - \big(\omega_0^2 - b|\mathbf{u}|^2 + d|\mathbf{u}|^4\big)\mathbf{u} + \big(\beta q - \gamma - \sigma|\mathbf{v}|^2\big)\mathbf{v}
-  ```
+  > $`\displaystyle \partial_t \mathbf{u} = \mathbf{v}, \qquad \partial_t \mathbf{v} = c_T^2 \nabla^2 \mathbf{u} + (c_L^2 - c_T^2)\nabla(\nabla\cdot \mathbf{u}) - \big(\omega_0^2 - b|\mathbf{u}|^2 + d|\mathbf{u}|^4\big)\mathbf{u} + \big(\beta q - \gamma - \sigma|\mathbf{v}|^2\big)\mathbf{v}`$
 
 - **2. Dent-triggered primer ($`q`$) fueled by local stored tension ($`E`$):**
 
-  ```math
-  \partial_t q = \frac{\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E - q}{\tau_q}, \qquad \partial_t E = -\alpha\,\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E + \frac{1 - E}{\tau_E} + D_E \nabla^2 E
-  ```
+  > $`\displaystyle \partial_t q = \frac{\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E - q}{\tau_q}, \qquad \partial_t E = -\alpha\,\sigma_{\text{trig}}\big(\text{dent} - \theta\big)\,E + \frac{1 - E}{\tau_E} + D_E \nabla^2 E`$
 
   - **Below dent threshold ($`\theta`$):** the primer stays off ($`q = 0`$). Small ripples behave passively and radiate outward smoothly as **diffusing pilot waves**, keeping the surrounding background calm (`BG q = 0.000`).
   - **Above dent threshold ($`\theta`$):** a firm localized dent fires $`q`$ using local stored tension $`E`$ and **actively hits back** ($`+\beta q \mathbf{v}`$), injecting real momentum into the reversal so the wave crosses center, dents the South side above $`\theta`$, and gets hit back North repeatedly.
@@ -216,9 +206,7 @@ Building on `v7.1`'s clock-free Arch-Wave, **`v7.8`** implements a hybrid testbe
 2. **Two-Way Semi-Implicit Immersed Boundary (No-Slip) Coupling:**
    - Active 9-marker arches splat their surface velocity and Gaussian occupancy mask $`W(\mathbf{x})`$ to the grid; each medium substep implicitly relaxes lattice velocity toward the immersed arch surface:
 
-     ```math
-     \mathbf{v}_{\text{new}} = \frac{\mathbf{v} + \mathbf{a}_{\text{elastic}}\,\Delta t + (\alpha_{\text{IB}}\,\Delta t)\,\mathbf{v}_{\text{arch}}}{1 + (\alpha_{\text{IB}} + \gamma)\,\Delta t}
-     ```
+     > $`\displaystyle \mathbf{v}_{\text{new}} = \frac{\mathbf{v} + \mathbf{a}_{\text{elastic}}\,\Delta t + (\alpha_{\text{IB}}\,\Delta t)\,\mathbf{v}_{\text{arch}}}{1 + (\alpha_{\text{IB}} + \gamma)\,\Delta t}`$
    - Arches read back grid pressure jumps `-(pFront - pBack)`, semi-implicit axial IB velocity coupling, grid shear torque, and lateral lattice advection `vMedLat` — with **no pairwise inter-arch glue** (only hard-core `e = 0` contact when markers physically touch).
    - **Measured benchmark behaviors (fixed-dt WebGL2):**
      - **Dense Climb (`22s`):** Grows to **`23` active arches** (`56` reversals, `100%` phase sync, `LatSlip = 0.00`, `MinGap = 0.25`, `120 FPS`).
