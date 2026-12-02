@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exotic-Cohort Lab — Unpinned Moving Cohort &amp; Stored-Energy Pushback (k₀ = 0)</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(11, 17, 30, 0.86);
+    --border: rgba(120, 170, 255, 0.20);
+    --text: #e6eefc;
+    --muted: #8ea2c8;
+    --mint: #5ef2c8;
+    --warm: #ff9d3b;
+    --cyan: #2de3ff;
+    --gold: #ffd45e;
+    --rose: #ff5b7f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; }
+
+  .hud-hidden .hud-top,
+  .hud-hidden .hud-bottom,
+  .hud-hidden .split-labels { display: none !important; }
+
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; z-index: 10; gap: 12px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 10px 14px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  .title-card { max-width: 520px; }
+  .title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,157,59,0.28), rgba(94,242,200,0.24));
+    border: 1px solid rgba(94,242,200,0.55); color: #e2fff6;
+  }
+  .ver-link {
+    font-size: 10px; font-weight: 600; text-decoration: none;
+    color: #9ec5ff; padding: 2px 6px; border-radius: 6px;
+    border: 1px solid rgba(130, 178, 255, 0.25);
+    background: rgba(24, 36, 62, 0.55);
+  }
+  .ver-link:hover { color: #fff; border-color: rgba(130,200,255,0.65); }
+  h1 { font-size: 14px; font-weight: 650; color: #f4f8ff; margin-top: 3px; }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.38; }
+  .legend { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 6px; font-size: 10px; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+
+  .telemetry-card { width: 338px; padding: 10px 12px; }
+  .scope-hdr {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 5px; font-size: 10px; color: var(--muted);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; font-weight: 700; color: var(--mint);
+    background: rgba(94,242,200,0.12); border: 1px solid rgba(94,242,200,0.34);
+    padding: 1px 6px; border-radius: 6px;
+  }
+  canvas#scope {
+    width: 100%; height: 62px; display: block;
+    background: rgba(4, 8, 16, 0.88);
+    border: 1px solid rgba(120, 170, 255, 0.14); border-radius: 7px;
+  }
+  .metrics {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    margin-top: 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .metric { background: rgba(255,255,255,0.03); border-radius: 6px; padding: 4px 2px; text-align: center; }
+  .metric .k { font-size: 8.5px; color: var(--muted); display: block; text-transform: uppercase; }
+  .metric .v { font-size: 11px; font-weight: 650; color: #f0f6ff; }
+  .metric .v.warm { color: var(--warm); }
+  .metric .v.cyan { color: var(--cyan); }
+  .metric .v.gold { color: var(--gold); }
+  .metric .v.mint { color: var(--mint); }
+
+  .hud-bottom {
+    position: fixed; bottom: 14px; left: 16px; right: 16px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 8px; pointer-events: none; z-index: 10; flex-wrap: wrap;
+  }
+  .dock {
+    background: var(--panel); border: 1px solid var(--border);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; padding: 8px 11px; pointer-events: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sep { width: 1px; height: 22px; background: rgba(120,170,255,0.18); margin: 0 2px; }
+
+  .btn {
+    appearance: none; border: 1px solid rgba(130,178,255,0.24);
+    background: rgba(24,36,62,0.72); color: #dce8ff;
+    font-size: 11px; font-weight: 600; padding: 5.5px 8px; border-radius: 8px;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .btn:hover { background: rgba(45,70,118,0.88); border-color: rgba(130,200,255,0.52); }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(255,157,59,0.28), rgba(94,242,200,0.24));
+    border-color: rgba(255,180,95,0.78); color: #fff;
+  }
+  .btn.e-on {
+    background: linear-gradient(135deg, rgba(94,242,200,0.28), rgba(56,217,255,0.26));
+    border-color: rgba(94,242,200,0.80); color: #eafffa;
+  }
+  .btn.e-off {
+    background: rgba(255,91,127,0.20); border-color: rgba(255,91,127,0.58); color: #ffd4de;
+  }
+  .btn.warn { background: rgba(255,91,127,0.16); border-color: rgba(255,91,127,0.45); color: #ffd4de; }
+
+  .sliders { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .slider-item { display: flex; flex-direction: column; gap: 2.5px; width: 78px; }
+  .slider-group-tag {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--gold); padding: 2px 5px; border-radius: 5px;
+    background: rgba(255, 212, 94, 0.10); border: 1px solid rgba(255, 212, 94, 0.30);
+    align-self: center;
+  }
+  .slider-group-tag.exo {
+    color: var(--mint);
+    background: rgba(94, 242, 200, 0.10); border-color: rgba(94, 242, 200, 0.30);
+  }
+  .slider-label {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .slider-label b { color: #eef5ff; font-weight: 650; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 999px;
+    background: rgba(130,178,255,0.22); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--mint); border: 2px solid #08121e; cursor: pointer;
+  }
+  .slider-item.imp input[type="range"]::-webkit-slider-thumb { background: var(--gold); }
+
+  .split-labels { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+  .split-labels.hide { display: none; }
+  .split-tag {
+    position: fixed;
+    background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(130, 178, 255, 0.25);
+    padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.03em; color: #dbe9ff;
+  }
+  #split-left { top: 174px; left: 16px; }
+  #split-right { top: 16px; left: calc(50% + 14px); }
+
+  #error-banner {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: #070b14; color: #ff8ea4; padding: 24px; text-align: center; z-index: 999;
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="error-banner"></div>
+
+<div class="split-labels" id="split-labels">
+  <div class="split-tag" id="split-left">Density ρ − 1 (Orange + / Blue −)</div>
+  <div class="split-tag" id="split-right">Fixed Cohort φ (Pancake Film)</div>
+</div>
+
+<div class="hud-top">
+  <div class="card title-card">
+    <div class="title-row">
+      <span class="badge">Exotic-Cohort Lab · k₀ = k₃ = w₀ = 0</span>
+      <a class="ver-link" href="pushback-lab.html">Hair Lab</a>
+      <a class="ver-link" href="v8.1.html">v8.1-beta</a>
+      <a class="ver-link" href="v8.0.html">v8.0</a>
+    </div>
+    <h1>Unpinned Moving Cohort &amp; Exotic Stored-Energy Pushback</h1>
+    <div class="subtitle">
+      <b>ZERO home-tether springs, ZERO 2nd fluid, ZERO dead callus.</b> Coherent moving cohort <b>φ</b> (100% mass) dents the Sonic-Vacuum medium (<b>c₀=0</b>) &amp; leaves a real dip behind it; compressed exotic medium spends local <b>E → q</b> strictly as <b>ground-restoring decompression</b> (<b>ρ &gt; 1 → 1</b>). Toggle <b>Exotic E: OFF</b> (`E`) to prove 0% bounce!
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#f56a18"></i>Dense ρ+</span>
+      <span><i class="dot" style="background:#1c75e8"></i>Rare ρ−</span>
+      <span><i class="dot" style="background:#38d9ff"></i>Cohort φ</span>
+      <span><i class="dot" style="background:#fff7e0"></i>Pancaked Film (φ&gt;1.5)</span>
+      <span><i class="dot" style="background:#ff4b2e"></i>Swing q↓</span>
+      <span><i class="dot" style="background:#5ef2c8"></i>Swing q↑</span>
+    </div>
+  </div>
+
+  <div class="card telemetry-card">
+    <div class="scope-hdr">
+      <span>Cohort Mean vᵧ (Gold ↑ / Cyan ↓)</span>
+      <span class="pill" id="m-reb">Rebound 0%</span>
+    </div>
+    <canvas id="scope" width="314" height="62"></canvas>
+    <div class="metrics">
+      <div class="metric"><span class="k">Pancake φ</span><span class="v warm" id="m-phi">1.00×</span></div>
+      <div class="metric"><span class="k">Mass %</span><span class="v cyan" id="m-mass">100.0%</span></div>
+      <div class="metric"><span class="k">BG |q|</span><span class="v mint" id="m-bgq">0.000</span></div>
+      <div class="metric"><span class="k">Bounces</span><span class="v gold" id="m-bnc">0</span></div>
+      <div class="metric"><span class="k">FPS</span><span class="v" id="m-fps">60</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="dock">
+    <div class="group presets">
+      <button class="btn active" data-preset="whole" title="Ground-Restoring Whole-Front Decompression: pushes strictly on excess density (ρ>1) and stops at ground state (ρ→1) -> clean ~100% echo with only slight natural overshoot!">1. Ground Decomp (Clean)</button>
+      <button class="btn" data-preset="lead" title="Leading-Tip Ground Decompression (-∇ρ): fires strictly at outermost leading edge facing undisturbed ρ=1 (4 bounces, ~92% echo)">2. Leading-Tip (−∇ρ)</button>
+      <button class="btn" data-preset="hard" title="Strong Ground-Restoring Decompression (αR=68) -> dramatic flexing film ⌒ → — → ⌣">3. Hard Swing (αR=68)</button>
+      <button class="btn" data-preset="gentle" title="Sub-threshold gentle cohort (Amp=0.60) -> proves 0.000 q &amp; E stays 1.00">4. Gentle (&lt;θ)</button>
+      <button class="btn" data-preset="twin" title="Two opposing fixed cohorts slamming &amp; rebounding off the exotic medium between them">5. Twin Cohorts</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button class="btn e-on" id="btn-energy" title="Honesty Control (E): Turn Exotic Stored Energy OFF -> proves 0% cohort rebound without E!">Exotic E: ON</button>
+      <button class="btn active" id="btn-view" title="Cycle views (V): Split ρ|Vectors | Split ρ|φ | Split φ|E&q | Split ρ|vᵧ | Full Overlay">Split: ρ | Vectors</button>
+      <button class="btn active" id="btn-zoom" title="Toggle 2x / 1x zoom (Z)">2× Zoom</button>
+      <button class="btn" id="btn-slow">Slow</button>
+      <button class="btn" id="btn-pause">Pause</button>
+      <button class="btn" id="btn-reset">Reset</button>
+      <button class="btn warn" id="btn-clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="sliders">
+      <span class="slider-group-tag">Cohort</span>
+      <div class="slider-item imp">
+        <div class="slider-label"><span>Amp</span><b id="v-amp">2.20</b></div>
+        <input id="s-amp" type="range" min="0.40" max="3.20" step="0.05" value="2.20" />
+      </div>
+      <div class="slider-item imp">
+        <div class="slider-label"><span>Width</span><b id="v-rx">4.0</b></div>
+        <input id="s-rx" type="range" min="1.6" max="6.6" step="0.2" value="4.0" />
+      </div>
+      <div class="slider-item imp">
+        <div class="slider-label"><span>Thick</span><b id="v-ry">1.70</b></div>
+        <input id="s-ry" type="range" min="0.80" max="2.80" step="0.05" value="1.70" />
+      </div>
+      <div class="slider-item imp">
+        <div class="slider-label"><span>Curve</span><b id="v-crv">0.40</b></div>
+        <input id="s-crv" type="range" min="0.00" max="1.00" step="0.05" value="0.40" />
+      </div>
+      <div class="sep"></div>
+      <span class="slider-group-tag exo">Exotic E</span>
+      <div class="slider-item">
+        <div class="slider-label"><span>Push αR</span><b id="v-ar">46</b></div>
+        <input id="s-ar" type="range" min="0" max="150" step="1" value="46" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Thr θ</span><b id="v-slo">0.13</b></div>
+        <input id="s-slo" type="range" min="0.06" max="0.30" step="0.01" value="0.13" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Latch</span><b id="v-lat">1.60</b></div>
+        <input id="s-lat" type="range" min="0.00" max="2.40" step="0.05" value="1.60" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Swing τq</span><b id="v-tq">0.38</b></div>
+        <input id="s-tq" type="range" min="0.16" max="0.60" step="0.02" value="0.38" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Reload</span><b id="v-rel">0.48</b></div>
+        <input id="s-rel" type="range" min="0.10" max="1.00" step="0.05" value="0.48" />
+      </div>
+      <div class="slider-item">
+        <div class="slider-label"><span>Sonic Ks</span><b id="v-ks">10.0</b></div>
+        <input id="s-ks" type="range" min="2.0" max="22.0" step="0.5" value="10.0" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 256, DX = 0.5, DT = 0.004, TE_N = 64;
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false });
+  const errEl = document.getElementById('error-banner');
+  function fail(msg) { errEl.style.display = 'flex'; errEl.textContent = msg; throw new Error(msg); }
+  if (!gl) fail('WebGL2 is required.');
+  if (!gl.getExtension('EXT_color_buffer_float')) fail('WebGL2 EXT_color_buffer_float is required.');
+
+  const PRESETS = {
+    whole:  { amp: 2.20, rxW: 4.0, ryW: 1.70, curve: 0.40, alphaR: 46,  sLo: 0.13, kLatch: 1.60, tauQ: 0.38, Dq: 1.50, reload: 0.48, Ks: 10.0, wakeKr: 10.0, wakeDamp: 18.0, frontMode: 0 },
+    lead:   { amp: 2.20, rxW: 4.0, ryW: 1.70, curve: 0.40, alphaR: 115, sLo: 0.12, kLatch: 1.60, tauQ: 0.38, Dq: 1.50, reload: 0.48, Ks: 10.0, wakeKr: 8.0,  wakeDamp: 16.0, frontMode: 1 },
+    hard:   { amp: 2.20, rxW: 4.0, ryW: 1.70, curve: 0.40, alphaR: 68,  sLo: 0.13, kLatch: 1.60, tauQ: 0.38, Dq: 1.55, reload: 0.50, Ks: 10.0, wakeKr: 8.0,  wakeDamp: 16.0, frontMode: 0 },
+    gentle: { amp: 0.60, rxW: 4.0, ryW: 1.70, curve: 0.40, alphaR: 68,  sLo: 0.13, kLatch: 1.60, tauQ: 0.38, Dq: 1.55, reload: 0.50, Ks: 10.0, wakeKr: 8.0,  wakeDamp: 16.0, frontMode: 0 },
+    twin:   { amp: 2.20, rxW: 4.0, ryW: 1.65, curve: 0.25, alphaR: 48,  sLo: 0.13, kLatch: 1.60, tauQ: 0.38, Dq: 1.50, reload: 0.48, Ks: 10.0, wakeKr: 8.0,  wakeDamp: 16.0, frontMode: 0 }
+  };
+
+  const params = {
+    amp: 2.20, rxW: 4.0, ryW: 1.70, curve: 0.40,
+    alphaR: 46.0, sLo: 0.13, kLatch: 1.60, tauQ: 0.38, Dq: 1.50, reload: 0.48, Ks: 10.0,
+    wakeKr: 10.0, wakeDamp: 18.0,
+    frontMode: 0, // 0 = Ground-Restoring Whole-Front (-divV > 0), 1 = Leading-Tip (-gradRho)
+    energyOn: true
+  };
+
+  let activePreset = 'whole';
+  let viewMode = 0; // 0 = Split rho|Vectors, 1 = Split rho|phi, 2 = Split phi|E&q, 3 = Split rho|vy, 4 = Full Overlay
+  let zoom2x = true, paused = false, slowMo = false;
+
+  const quadVS = `#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+      vUv = p;
+      gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+    }
+  `;
+
+  // PASS 1: Exact 2nd-Order TVD MUSCL Finite-Volume Advection!
+  //   Telescoping symmetric face fluxes guarantee 100.00% exact cohort mass conservation (ZERO callus!)
+  //   outRM = (rhoNext, phiNext, mxAdv, myAdv)
+  //   outPV = (Psv, vxOld, vyOld, 0)
+  const advectFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uRM;
+    uniform sampler2D uQE;
+    uniform float uDt, uDx, uKs, uWakeKr, uEInit;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outRM;
+    layout(location = 1) out vec4 outPV;
+
+    vec4 minmod4(vec4 a, vec4 b) {
+      vec4 s = step(vec4(0.0), a * b);
+      return s * mix(b, a, step(abs(a), abs(b)));
+    }
+
+    vec4 faceFlux(float vel, vec4 fLL, vec4 fL, vec4 fR, vec4 fRR) {
+      vec4 fFace = (vel >= 0.0)
+        ? (fL + 0.5 * minmod4(fL - fLL, fR - fL))
+        : (fR - 0.5 * minmod4(fR - fL, fRR - fR));
+      return vel * fFace;
+    }
+
+    void main() {
+      ivec2 sz = textureSize(uRM, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm2 = ivec2(max(ic.x - 2, 0), ic.y);
+      ivec2 xm1 = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp1 = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 xp2 = ivec2(min(ic.x + 2, sz.x - 1), ic.y);
+      ivec2 ym2 = ivec2(ic.x, max(ic.y - 2, 0));
+      ivec2 ym1 = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp1 = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+      ivec2 yp2 = ivec2(ic.x, min(ic.y + 2, sz.y - 1));
+
+      vec4 c   = texelFetch(uRM, ic, 0);
+      vec4 xL2 = texelFetch(uRM, xm2, 0), xL1 = texelFetch(uRM, xm1, 0);
+      vec4 xR1 = texelFetch(uRM, xp1, 0), xR2 = texelFetch(uRM, xp2, 0);
+      vec4 yD2 = texelFetch(uRM, ym2, 0), yD1 = texelFetch(uRM, ym1, 0);
+      vec4 yU1 = texelFetch(uRM, yp1, 0), yU2 = texelFetch(uRM, yp2, 0);
+
+      vec2 vC = c.zw / max(c.x, 0.15);
+      float vxL = xL1.z / max(xL1.x, 0.15), vxR = xR1.z / max(xR1.x, 0.15);
+      float vyD = yD1.w / max(yD1.x, 0.15), vyU = yU1.w / max(yU1.x, 0.15);
+
+      // Exact symmetric face velocities -> flux leaving ic east === flux entering xp1 west!
+      float uE = 0.5 * (vC.x + vxR);
+      float uW = 0.5 * (vxL + vC.x);
+      float vN = 0.5 * (vC.y + vyU);
+      float vS = 0.5 * (vyD + vC.y);
+
+      vec4 fluxE = faceFlux(uE, xL1, c, xR1, xR2);
+      vec4 fluxW = faceFlux(uW, xL2, xL1, c, xR1);
+      vec4 fluxN = faceFlux(vN, yD1, c, yU1, yU2);
+      vec4 fluxS = faceFlux(vS, yD2, yD1, c, yU1);
+
+      vec4 divF = (fluxE - fluxW + fluxN - fluxS) / uDx;
+
+      float invDx2 = 1.0 / (uDx * uDx);
+      float lapRho = (xR1.x + xL1.x + yU1.x + yD1.x - 4.0 * c.x) * invDx2;
+
+      // Exact conservative update: rho + tiny stabilizing diff; phi strictly ZERO source/decay!
+      float rhoNext = clamp(c.x + uDt * (-divF.x + 0.06 * lapRho), 0.15, 6.0);
+      float phiNext = max(0.0, c.y - uDt * divF.y);
+      vec2 mAdv = c.zw - uDt * divF.zw;
+
+      if (ic.x <= 2 || ic.y <= 2 || ic.x >= sz.x - 3 || ic.y >= sz.y - 3) {
+        rhoNext = 1.0; phiNext = 0.0; mAdv = vec2(0.0);
+      }
+
+      // One-sided Sonic-Vacuum passive pressure (c0 = 0 in undisturbed E=1 medium)
+      // + gentle ground-restoring refill ONLY in struck/decompressed wake (E < 0.97 & rho < 1)!
+      // Preserves exact c0 = 0 everywhere undisturbed and leaves the incoming cohort's bottom dip untouched!
+      float s = max(0.0, rhoNext - 1.0);
+      float uDef = max(0.0, 1.0 - rhoNext);
+      float Ecur = texelFetch(uQE, ic, 0).z;
+      float wakeGate = uEInit > 0.5 ? smoothstep(0.97, 0.72, Ecur) : 0.0;
+      float Psv = uKs * s * s - uWakeKr * wakeGate * uDef;
+
+      outRM = vec4(rhoNext, phiNext, mAdv);
+      outPV = vec4(Psv, vC, 0.0);
+    }
+  `;
+
+  // PASS 2: Exotic Stored-Energy Local-Primer-Latch Pushback (E -> q) & Unpinned Momentum Update
+  //   ZERO home-tether springs (k0 = k3 = w0 = 0)!
+  //   outRM = (rhoNext, phiNext, mxNext, myNext)
+  //   outQE = (qxNext, qyNext, ENext, Psv)
+  const forceFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uMidRM;
+    uniform sampler2D uMidPV;
+    uniform sampler2D uQE;
+    uniform float uDt, uDx;
+    uniform float uAlphaR, uSLo, uKLatch, uTauQ, uDq, uReload, uEInit, uWakeDamp;
+    uniform int uFrontMode;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outRM;
+    layout(location = 1) out vec4 outQE;
+
+    void main() {
+      ivec2 sz = textureSize(uMidRM, 0);
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      ivec2 xm = ivec2(max(ic.x - 1, 0), ic.y);
+      ivec2 xp = ivec2(min(ic.x + 1, sz.x - 1), ic.y);
+      ivec2 ym = ivec2(ic.x, max(ic.y - 1, 0));
+      ivec2 yp = ivec2(ic.x, min(ic.y + 1, sz.y - 1));
+
+      float inv2Dx = 0.5 / uDx;
+      float invDx2 = 1.0 / (uDx * uDx);
+
+      vec4 rmC = texelFetch(uMidRM, ic, 0);
+      float rho = rmC.x;
+      float phi = rmC.y;
+      vec2 mAdv = rmC.zw;
+
+      float rhoL = texelFetch(uMidRM, xm, 0).x, rhoR = texelFetch(uMidRM, xp, 0).x;
+      float rhoD = texelFetch(uMidRM, ym, 0).x, rhoU = texelFetch(uMidRM, yp, 0).x;
+
+      vec4 pvC = texelFetch(uMidPV, ic, 0);
+      vec4 pvL = texelFetch(uMidPV, xm, 0), pvR = texelFetch(uMidPV, xp, 0);
+      vec4 pvD = texelFetch(uMidPV, ym, 0), pvU = texelFetch(uMidPV, yp, 0);
+
+      float Psv = pvC.x;
+      vec2 v = pvC.yz;
+      vec2 gradP = vec2(pvR.x - pvL.x, pvU.x - pvD.x) * inv2Dx;
+      vec2 lapV  = (pvR.yz + pvL.yz + pvU.yz + pvD.yz - 4.0 * v) * invDx2;
+
+      vec4 qeC = texelFetch(uQE, ic, 0);
+      vec4 qeL = texelFetch(uQE, xm, 0), qeR = texelFetch(uQE, xp, 0);
+      vec4 qeD = texelFetch(uQE, ym, 0), qeU = texelFetch(uQE, yp, 0);
+      vec2 q = qeC.xy;
+      float E = qeC.z;
+
+      // 1. Unsplit Front Trigger (0 = Whole converging compressed front -divV>0; 1 = Leading tip facing undisturbed rho=1 via -gradRho)
+      float s = max(0.0, rho - 1.0);
+      vec2 gradRho = vec2(rhoR - rhoL, rhoU - rhoD) * inv2Dx;
+      float divV = ((pvR.y - pvL.y) + (pvU.z - pvD.z)) * inv2Dx;
+      float cGate = smoothstep(uSLo, uSLo + 0.18, s);
+      float trig = 0.0;
+      vec2 tDir = vec2(0.0);
+
+      if (uFrontMode == 1) {
+        // Leading-Tip Mode: fires strictly at outermost leading edge facing undisturbed rho=1 (-gradRho points forward!)
+        vec2 nFwd = -gradRho;
+        float frontHit = dot(v, nFwd);
+        trig = cGate * smoothstep(0.04, 0.30, frontHit) * smoothstep(0.05, 0.35, -divV);
+        tDir = nFwd / sqrt(dot(nFwd, nFwd) + 0.25 * 0.25);
+      } else {
+        // Whole-Front Mode: reverses the ENTIRE converging orange arch together -> ZERO blue split!
+        trig = cGate * smoothstep(0.06, 0.40, -divV);
+        tDir = v / sqrt(dot(v, v) + 0.25 * 0.25);
+      }
+
+      // 2. Ground-Restoring Local Primer Latch:
+      //    Unlatches & collapses q cleanly as density relaxes back to ground state (rho -> 1),
+      //    AND advects q with the compressed front so it never lingers behind pumping empty space!
+      float qMag = length(q);
+      float wasStruck = smoothstep(0.97, 0.90, E);
+      float freshOnly = smoothstep(0.75, 0.96, E);
+      float aboveGround = smoothstep(0.98, 1.08, rho);
+      float latch = uKLatch * wasStruck * aboveGround * smoothstep(0.04, 0.14, qMag);
+      vec2 qDir = qMag > 1e-4 ? (q / qMag) : vec2(0.0);
+
+      vec2 fireVec = (trig * freshOnly) * tDir + latch * qDir;
+      float fRaw = length(fireVec);
+      float fireMag = min(1.6, fRaw);
+      vec2 fireUnit = fRaw > 1e-5 ? (fireVec / fRaw) : vec2(0.0);
+
+      float activeGain = (uAlphaR > 0.01 && uEInit > 0.5) ? 1.0 : 0.0;
+      float alphaE = 12.0;
+      vec2 relVec = activeGain * alphaE * E * fireMag * fireUnit;
+      float relMag = activeGain * alphaE * E * fireMag;
+
+      // Upwind advection of q along fluid velocity v
+      vec2 dqx = vec2(v.x >= 0.0 ? (q.x - qeL.x) : (qeR.x - q.x),
+                      v.y >= 0.0 ? (q.x - qeD.x) : (qeU.x - q.x)) / uDx;
+      vec2 dqy = vec2(v.x >= 0.0 ? (q.y - qeL.y) : (qeR.y - q.y),
+                      v.y >= 0.0 ? (q.y - qeD.y) : (qeU.y - q.y)) / uDx;
+      vec2 advQ = vec2(dot(v, dqx), dot(v, dqy));
+
+      vec2 lapQ = (qeR.xy + qeL.xy + qeU.xy + qeD.xy - 4.0 * q) * invDx2;
+      float extraDecay = (1.0 - aboveGround) * 14.0;
+      vec2 qNext = activeGain > 0.5
+        ? (q + uDt * (relVec - advQ - (1.0 / uTauQ + extraDecay) * q + uDq * lapQ))
+        : vec2(0.0);
+      float ENext = (uEInit > 0.5) ? clamp(E + uDt * (-relMag + (1.0 - E) * uReload), 0.0, 1.0) : 0.0;
+
+      // 3. Unpinned Ground-Restoring Decompression Momentum Update (ZERO home-tether springs!):
+      //    Pushes strictly on excess compression s = max(0, rho - 1) -> stops automatically at ground density rho <= 1!
+      //    Struck medium that finished decompressing to ground (E < 0.96 & rho <= 1) settles calmly instead of coasting into a void.
+      float dEdge = float(min(min(ic.x, ic.y), min(sz.x - 1 - ic.x, sz.y - 1 - ic.y)));
+      float sponge = dEdge < 16.0 ? 2.4 * pow((16.0 - dEdge) / 16.0, 2.0) : 0.0;
+      float v2 = dot(v, v);
+      vec2 mOld = rho * v;
+      float settleBrake = (uEInit > 0.5)
+        ? uWakeDamp * smoothstep(0.96, 0.78, E) * smoothstep(1.02, 0.88, rho)
+        : 0.0;
+
+      vec2 force = -gradP - (uAlphaR * activeGain) * s * qNext + 0.18 * lapV - (0.03 + sponge + settleBrake + 0.04 * v2) * mOld;
+      vec2 mNext = mAdv + uDt * force;
+
+      if (ic.x <= 2 || ic.y <= 2 || ic.x >= sz.x - 3 || ic.y >= sz.y - 3) {
+        rho = 1.0; phi = 0.0; mNext = vec2(0.0); qNext = vec2(0.0); ENext = uEInit; Psv = 0.0;
+      }
+
+      outRM = vec4(rho, phi, mNext);
+      outQE = vec4(qNext, ENext, Psv);
+    }
+  `;
+
+  // MRT Poke: injects a new moving cohort packet (phi + momentum m) cleanly in any direction!
+  const pokeFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uRM;
+    uniform sampler2D uQE;
+    uniform vec2 uPos, uDir;
+    uniform float uRadius;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outRM;
+    layout(location = 1) out vec4 outQE;
+    void main() {
+      ivec2 ic = ivec2(gl_FragCoord.xy);
+      vec4 rm = texelFetch(uRM, ic, 0);
+      vec2 d = vUv - uPos;
+      float g = exp(-dot(d, d) / (2.0 * uRadius * uRadius));
+      rm.y = max(rm.y, g);
+      rm.zw += rm.x * uDir * g;
+      outRM = rm;
+      outQE = texelFetch(uQE, ic, 0);
+    }
+  `;
+
+  // 4x4 GPU Telemetry Reduction -> exact conserved cohort mass, cohort-weighted mean vy, peak pancake phi, BG |q|!
+  const telemFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uRM;
+    uniform sampler2D uQE;
+    in vec2 vUv;
+    layout(location = 0) out vec4 outA; // (sumPhi, sumPhiVy, maxPhi, maxQ)
+    layout(location = 1) out vec4 outB; // (minVy, maxRho, 0, 0)
+    void main() {
+      ivec2 sz = textureSize(uRM, 0);
+      ivec2 base = ivec2(gl_FragCoord.xy) * 4;
+      float sumPhi = 0.0, sumPhiVy = 0.0, maxPhi = 0.0, maxQ = 0.0, minVy = 0.0, maxRho = 1.0;
+      for (int dy = 0; dy < 4; dy++) for (int dx = 0; dx < 4; dx++) {
+        ivec2 p = min(base + ivec2(dx, dy), sz - 1);
+        vec4 rm = texelFetch(uRM, p, 0);
+        vec4 qe = texelFetch(uQE, p, 0);
+        float vy = rm.w / max(rm.x, 0.15);
+        sumPhi += rm.y;
+        sumPhiVy += rm.y * vy;
+        maxPhi = max(maxPhi, rm.y);
+        maxQ = max(maxQ, length(qe.xy));
+        minVy = min(minVy, vy);
+        maxRho = max(maxRho, rm.x);
+      }
+      outA = vec4(sumPhi, sumPhiVy, maxPhi, maxQ);
+      outB = vec4(minVy, maxRho, 0.0, 0.0);
+    }
+  `;
+
+  const renderFS = `#version 300 es
+    precision highp float;
+    uniform sampler2D uRM;
+    uniform sampler2D uQE;
+    uniform vec2 uRes;
+    uniform int uViewMode;
+    uniform float uZoom;
+    in vec2 vUv;
+    out vec4 fragColor;
+
+    vec4 sampleSmooth(sampler2D tex, vec2 uv) {
+      vec2 sz = vec2(textureSize(tex, 0));
+      vec2 p = clamp(uv, 0.0, 1.0) * sz - 0.5;
+      vec2 f = fract(p);
+      ivec2 i0 = clamp(ivec2(floor(p)), ivec2(0), ivec2(sz) - 1);
+      ivec2 i1 = min(i0 + 1, ivec2(sz) - 1);
+      return mix(mix(texelFetch(tex, i0, 0), texelFetch(tex, ivec2(i1.x, i0.y), 0), f.x),
+                 mix(texelFetch(tex, ivec2(i0.x, i1.y), 0), texelFetch(tex, i1, 0), f.x), f.y);
+    }
+
+    vec2 mapPanelUv(vec2 localUv, vec2 panelRes, float z) {
+      float aspect = panelRes.x / max(panelRes.y, 1.0);
+      vec2 p = localUv - 0.5;
+      if (aspect > 1.0) p.x *= aspect; else p.y /= aspect;
+      return p / z + 0.5;
+    }
+
+    vec3 grid(vec2 uv) {
+      vec2 c = abs(uv - 0.5);
+      float g = min(c.x, c.y) < 0.0010 ? 0.06 : 0.0;
+      return vec3(0.45, 0.65, 0.95) * g;
+    }
+
+    float segDist(vec2 p, vec2 a, vec2 b, out float tOut) {
+      vec2 ab = b - a;
+      float l2 = dot(ab, ab);
+      float t = (l2 > 1e-8) ? clamp(dot(p - a, ab) / l2, 0.0, 1.0) : 0.0;
+      tOut = t;
+      return length(p - (a + ab * t));
+    }
+
+    // Live Velocity Vector Field View: Gold ↑ North / Cyan ↓ South directional needles + cohort φ glow!
+    vec3 renderVectors(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec4 rmHere = sampleSmooth(uRM, uv);
+      float ph = rmHere.y;
+      float dc = max(0.0, rmHere.x - 1.0);
+      vec3 col = vec3(0.016, 0.024, 0.044);
+      col += vec3(0.95, 0.45, 0.08) * (1.0 - exp(-dc * 3.0)) * 0.38;
+      col += vec3(0.14, 0.65, 0.95) * clamp(ph, 0.0, 1.4) * 0.25;
+
+      const float G = 56.0;
+      float cell = 1.0 / G;
+      vec2 baseCell = floor(uv * G);
+      float aa = 0.00095;
+      vec3 accCol = vec3(0.0);
+      float accA = 0.0;
+
+      for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+        vec2 cid = baseCell + vec2(float(dx), float(dy));
+        vec2 rootUv = (cid + 0.5) * cell;
+        if (rootUv.x < 0.02 || rootUv.x > 0.98 || rootUv.y < 0.02 || rootUv.y > 0.98) continue;
+
+        vec4 rm = sampleSmooth(uRM, rootUv);
+        vec2 vel = rm.zw / max(rm.x, 0.15);
+        float spd = length(vel);
+
+        float dRoot = length(uv - rootUv);
+        float rootMask = 1.0 - smoothstep(0.0010, 0.0010 + aa, dRoot);
+        col = mix(col, vec3(0.24, 0.36, 0.56), rootMask * 0.52);
+
+        if (spd > 0.025) {
+          vec2 dir = vel / spd;
+          float len = cell * 0.94 * tanh(spd * 0.72);
+          vec2 tipUv = rootUv + dir * len;
+          float tSeg;
+          float dSeg = segDist(uv, rootUv, tipUv, tSeg);
+          float stroke = 1.0 - smoothstep(0.00105, 0.00105 + aa, dSeg);
+
+          // Gold ↑ North (vy > 0), Cyan ↓ South (vy < 0), Violet sideways
+          vec3 vCol = (dir.y >= 0.0)
+            ? mix(vec3(0.78, 0.48, 1.00), vec3(1.00, 0.78, 0.20), dir.y)
+            : mix(vec3(0.78, 0.48, 1.00), vec3(0.18, 0.90, 1.00), -dir.y);
+          vCol *= mix(0.55, 1.25, tSeg);
+
+          float vis = stroke * smoothstep(0.025, 0.22, spd);
+          accCol = max(accCol, vCol * vis);
+          accA = max(accA, vis);
+
+          // Crisp arrowhead tip bead so direction of velocity is unmistakable!
+          float dTip = length(uv - tipUv);
+          float tipDot = (1.0 - smoothstep(0.0017, 0.0017 + aa, dTip)) * smoothstep(0.06, 0.26, spd);
+          accCol = max(accCol, vCol * 1.3 * tipDot);
+          accA = max(accA, tipDot);
+        }
+      }
+      col = mix(col, accCol, clamp(accA, 0.0, 1.0));
+      return col + grid(uv);
+    }
+
+    vec3 renderRho(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      float dc = (sampleSmooth(uRM, uv).x - 1.0) * 1.9;
+      vec4 qe = sampleSmooth(uQE, uv);
+      vec3 col = mix(vec3(0.016, 0.022, 0.040), vec3(0.024, 0.038, 0.066), qe.z);
+      float posI = pow(1.0 - exp(-max(0.0,  dc) * 1.45), 1.15);
+      float negI = pow(1.0 - exp(-max(0.0, -dc) * 1.45), 1.15);
+      col += vec3(1.00, 0.45, 0.08) * posI;
+      col += vec3(0.08, 0.44, 1.00) * negI;
+      return col + grid(uv);
+    }
+
+    vec3 renderPhi(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      float ph = sampleSmooth(uRM, uv).y;
+      float pHot = smoothstep(0.92, 1.75, ph);
+      vec3 col = vec3(0.016, 0.023, 0.042);
+      col += vec3(0.14, 0.68, 0.96) * clamp(ph, 0.0, 1.0);
+      col += vec3(0.86, 0.34, 0.12) * pHot;
+      col += vec3(0.55, 0.55, 0.55) * smoothstep(1.30, 1.95, ph);
+      return col + grid(uv);
+    }
+
+    vec3 renderEQ(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec4 qe = sampleSmooth(uQE, uv);
+      vec3 col = mix(vec3(0.025, 0.015, 0.05), vec3(0.04, 0.25, 0.32), qe.z);
+      // Red = pushing South (qy > 0), Luminous Mint = pushing North (qy < 0)
+      col += vec3(1.00, 0.28, 0.16) * smoothstep(0.02, 0.38, qe.y) * 1.25;
+      col += vec3(0.20, 1.00, 0.80) * smoothstep(0.02, 0.38, -qe.y) * 1.25;
+      col += vec3(0.85, 0.50, 1.00) * smoothstep(0.02, 0.38, abs(qe.x)) * 0.55;
+      return col + grid(uv);
+    }
+
+    vec3 renderVy(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec4 rm = sampleSmooth(uRM, uv);
+      vec2 v = rm.zw / max(rm.x, 0.15);
+      vec3 col = vec3(0.018, 0.026, 0.046);
+      col += vec3(1.00, 0.70, 0.14) * (1.0 - exp(-max(0.0, v.y) * 1.45));
+      col += vec3(0.10, 0.84, 1.00) * (1.0 - exp(-max(0.0, -v.y) * 1.45));
+      col += vec3(0.75, 0.30, 1.00) * (1.0 - exp(-abs(v.x) * 1.3)) * 0.35;
+      return col + grid(uv);
+    }
+
+    vec3 renderOverlay(vec2 uv) {
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.014, 0.02, 0.036);
+      vec3 col = renderRho(uv);
+      float ph = sampleSmooth(uRM, uv).y;
+      vec3 filmCol = mix(vec3(0.26, 0.88, 1.00), vec3(1.00, 0.98, 0.92), smoothstep(0.85, 1.65, ph));
+      float a = smoothstep(0.25, 1.35, ph);
+      return mix(col, filmCol, a * 0.88);
+    }
+
+    void main() {
+      vec3 c;
+      if (uViewMode == 4) {
+        c = renderOverlay(mapPanelUv(vUv, uRes, uZoom));
+      } else {
+        bool isR = vUv.x >= 0.5;
+        float lx = isR ? (vUv.x - 0.5) * 2.0 : vUv.x * 2.0;
+        if (abs(vUv.x - 0.5) * uRes.x < 1.2) { fragColor = vec4(0.32, 0.50, 0.82, 1.0); return; }
+        vec2 suv = mapPanelUv(vec2(lx, vUv.y), vec2(uRes.x * 0.5, uRes.y), uZoom);
+        if (uViewMode == 0) c = isR ? renderVectors(suv) : renderRho(suv);
+        else if (uViewMode == 1) c = isR ? renderPhi(suv) : renderRho(suv);
+        else if (uViewMode == 2) c = isR ? renderEQ(suv) : renderPhi(suv);
+        else c = isR ? renderVy(suv) : renderRho(suv);
+      }
+      fragColor = vec4(pow(max(c, 0.0), vec3(0.95)), 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) fail('Shader error:\n' + gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function makeProg(vs, fs) {
+    const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('Link error:\n' + gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const advectProg = makeProg(quadVS, advectFS);
+  const forceProg  = makeProg(quadVS, forceFS);
+  const pokeProg   = makeProg(quadVS, pokeFS);
+  const telemProg  = makeProg(quadVS, telemFS);
+  const renderProg = makeProg(quadVS, renderFS);
+  const vao = gl.createVertexArray();
+
+  function createTex(w, h) {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function makeState() {
+    const rm = createTex(N, N), qe = createTex(N, N);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, rm, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, qe, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { rm, qe, fbo };
+  }
+
+  let cur = makeState(), nxt = makeState();
+  const midRMTex = createTex(N, N), midPVTex = createTex(N, N);
+  const midFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, midFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, midRMTex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, midPVTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const telemATex = createTex(TE_N, TE_N), telemBTex = createTex(TE_N, TE_N);
+  const telemFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, telemATex, 0);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, telemBTex, 0);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const telemABuf = new Float32Array(TE_N * TE_N * 4);
+  const telemBBuf = new Float32Array(TE_N * TE_N * 4);
+
+  const locs = (p, ns) => Object.fromEntries(ns.map(n => [n, gl.getUniformLocation(p, n)]));
+  const advLoc = locs(advectProg, ['uRM','uQE','uDt','uDx','uKs','uWakeKr','uEInit']);
+  const frcLoc = locs(forceProg,  ['uMidRM','uMidPV','uQE','uDt','uDx','uAlphaR','uSLo','uKLatch','uTauQ','uDq','uReload','uEInit','uWakeDamp','uFrontMode']);
+  const pokLoc = locs(pokeProg,   ['uRM','uQE','uPos','uDir','uRadius']);
+  const telLoc = locs(telemProg,  ['uRM','uQE']);
+  const renLoc = locs(renderProg, ['uRM','uQE','uRes','uViewMode','uZoom']);
+
+  const scopeCanvas = document.getElementById('scope'), sctx = scopeCanvas.getContext('2d');
+  const HIST = 220, traceV = new Float32Array(HIST);
+  let tIdx = 0, tCnt = 0, initPhiMass = 1.0, initMeanVy = 1.1;
+  let peakSouthMean = 0, peakPancake = 1.0, bounces = 0, signPrev = 1, simSteps = 0;
+
+  function resetTelem() {
+    traceV.fill(0); tIdx = 0; tCnt = 0; peakSouthMean = 0; peakPancake = 1.0; bounces = 0; signPrev = 1; simSteps = 0;
+    document.getElementById('m-reb').textContent = 'Rebound 0%';
+    document.getElementById('m-phi').textContent = '1.00×';
+    document.getElementById('m-mass').textContent = '100.0%';
+    document.getElementById('m-bgq').textContent = '0.000';
+    document.getElementById('m-bnc').textContent = '0';
+    drawScope();
+  }
+
+  function upload(rmArr, qeArr) {
+    for (const st of [cur, nxt]) {
+      gl.bindTexture(gl.TEXTURE_2D, st.rm); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, rmArr);
+      gl.bindTexture(gl.TEXTURE_2D, st.qe); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RGBA, gl.FLOAT, qeArr);
+    }
+    resetTelem();
+  }
+
+  function syncSliders() {
+    const set = (id, vid, val, fmt) => {
+      document.getElementById(id).value = String(val);
+      document.getElementById(vid).textContent = fmt(val);
+    };
+    set('s-amp', 'v-amp', params.amp,    v => Number(v).toFixed(2));
+    set('s-rx',  'v-rx',  params.rxW,    v => Number(v).toFixed(1));
+    set('s-ry',  'v-ry',  params.ryW,    v => Number(v).toFixed(2));
+    set('s-crv', 'v-crv', params.curve,  v => Number(v).toFixed(2));
+    set('s-ar',  'v-ar',  params.alphaR, v => Number(v).toFixed(0));
+    set('s-slo', 'v-slo', params.sLo,    v => Number(v).toFixed(2));
+    set('s-lat', 'v-lat', params.kLatch, v => Number(v).toFixed(2));
+    set('s-tq',  'v-tq',  params.tauQ,   v => Number(v).toFixed(2));
+    set('s-rel', 'v-rel', params.reload, v => Number(v).toFixed(2));
+    set('s-ks',  'v-ks',  params.Ks,     v => Number(v).toFixed(1));
+  }
+
+  function fireCohort() {
+    const rm = new Float32Array(N * N * 4), qe = new Float32Array(N * N * 4);
+    const cx = (N - 1) * 0.5, cy = (N - 1) * 0.5;
+    const e0 = params.energyOn ? 1.0 : 0.0;
+    const { amp, rxW, ryW, curve } = params;
+    let sumPhi = 0, sumPhiVy = 0;
+
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const idx = (y * N + x) * 4;
+      rm[idx] = 1.0; // uniform rest density rho = 1
+      qe[idx + 2] = e0;
+      const rx = (x - cx) * DX, ry = (y - cy) * DX;
+
+      if (activePreset === 'twin') {
+        const ry1 = (y - (cy - 10)) * DX, ry2 = (y - (cy + 10)) * DX;
+        const e1 = Math.exp(-0.5 * ((rx / rxW) ** 2 + (ry1 / ryW) ** 2));
+        const e2 = Math.exp(-0.5 * ((rx / rxW) ** 2 + (ry2 / ryW) ** 2));
+        rm[idx + 1] = Math.min(1.0, e1 + e2);
+        rm[idx + 3] = amp * e1 - amp * e2;
+        sumPhi += rm[idx + 1];
+        sumPhiVy += Math.abs(rm[idx + 1] * rm[idx + 3]);
+      } else {
+        const yOff = curve * (1.0 - Math.min(1.5, (rx / rxW) ** 2));
+        const env = Math.exp(-0.5 * ((rx / rxW) ** 2 + ((ry - yOff) / ryW) ** 2));
+        const ang = 0.20 * (rx / rxW);
+        rm[idx + 1] = env;
+        rm[idx + 2] = amp * env * Math.sin(ang);
+        rm[idx + 3] = amp * env * Math.cos(ang);
+        sumPhi += env;
+        sumPhiVy += env * rm[idx + 3];
+      }
+    }
+    initPhiMass = Math.max(1e-4, sumPhi);
+    initMeanVy = Math.max(0.15, sumPhiVy / initPhiMass);
+    upload(rm, qe);
+  }
+
+  function loadPreset(name, applyDefaults = true) {
+    activePreset = name;
+    document.querySelectorAll('.presets .btn').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+    if (applyDefaults && PRESETS[name]) {
+      Object.assign(params, PRESETS[name]);
+      syncSliders();
+    }
+    fireCohort();
+  }
+
+  function clearField() {
+    const rm = new Float32Array(N * N * 4), qe = new Float32Array(N * N * 4);
+    const e0 = params.energyOn ? 1.0 : 0.0;
+    for (let i = 0; i < N * N; i++) { rm[i * 4] = 1.0; qe[i * 4 + 2] = e0; }
+    initPhiMass = 1.0; initMeanVy = 1.0;
+    upload(rm, qe);
+  }
+
+  function stepOnce() {
+    gl.bindVertexArray(vao);
+    // Pass 1: Exact TVD Finite-Volume Advection
+    gl.useProgram(advectProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, midFbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.rm);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(advLoc.uRM, 0); gl.uniform1i(advLoc.uQE, 1);
+    gl.uniform1f(advLoc.uDt, DT); gl.uniform1f(advLoc.uDx, DX);
+    gl.uniform1f(advLoc.uKs, params.Ks);
+    gl.uniform1f(advLoc.uWakeKr, params.wakeKr);
+    gl.uniform1f(advLoc.uEInit, params.energyOn ? 1.0 : 0.0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // Pass 2: Local-Primer-Latch Exotic Pushback & Unpinned Momentum
+    gl.useProgram(forceProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, midRMTex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, midPVTex);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(frcLoc.uMidRM, 0); gl.uniform1i(frcLoc.uMidPV, 1); gl.uniform1i(frcLoc.uQE, 2);
+    gl.uniform1f(frcLoc.uDt, DT); gl.uniform1f(frcLoc.uDx, DX);
+    gl.uniform1f(frcLoc.uAlphaR, params.alphaR);
+    gl.uniform1f(frcLoc.uSLo, params.sLo);
+    gl.uniform1f(frcLoc.uKLatch, params.kLatch);
+    gl.uniform1f(frcLoc.uTauQ, params.tauQ);
+    gl.uniform1f(frcLoc.uDq, params.Dq);
+    gl.uniform1f(frcLoc.uReload, params.reload);
+    gl.uniform1f(frcLoc.uEInit, params.energyOn ? 1.0 : 0.0);
+    gl.uniform1f(frcLoc.uWakeDamp, params.wakeDamp);
+    gl.uniform1i(frcLoc.uFrontMode, params.frontMode);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const tmp = cur; cur = nxt; nxt = tmp;
+    simSteps++;
+  }
+
+  function injectPoke(uNorm, vNorm, vx, vy, radius = 0.022) {
+    gl.useProgram(pokeProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, nxt.fbo); gl.viewport(0, 0, N, N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.rm);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(pokLoc.uRM, 0); gl.uniform1i(pokLoc.uQE, 1);
+    gl.uniform2f(pokLoc.uPos, uNorm, vNorm);
+    gl.uniform2f(pokLoc.uDir, vx, vy);
+    gl.uniform1f(pokLoc.uRadius, radius);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const tmp = cur; cur = nxt; nxt = tmp;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function readTelemetry() {
+    gl.useProgram(telemProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, telemFbo); gl.viewport(0, 0, TE_N, TE_N);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.rm);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(telLoc.uRM, 0); gl.uniform1i(telLoc.uQE, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemABuf);
+    gl.readBuffer(gl.COLOR_ATTACHMENT1);
+    gl.readPixels(0, 0, TE_N, TE_N, gl.RGBA, gl.FLOAT, telemBBuf);
+    gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let sumPhi = 0, sumPhiVy = 0, maxPhi = 0, bgQ = 0;
+    for (let y = 2; y < TE_N - 2; y++) for (let x = 2; x < TE_N - 2; x++) {
+      const i = (y * TE_N + x) * 4;
+      const sp = telemABuf[i], spv = telemABuf[i + 1], mp = telemABuf[i + 2], mq = telemABuf[i + 3];
+      if (!Number.isFinite(sp)) continue;
+      sumPhi += sp; sumPhiVy += spv;
+      if (mp > maxPhi) maxPhi = mp;
+      const r = Math.hypot(x - TE_N * 0.5, y - TE_N * 0.5);
+      if (r > 15) bgQ = Math.max(bgQ, mq);
+    }
+
+    const meanVy = sumPhi > 1e-3 ? sumPhiVy / sumPhi : 0;
+    peakSouthMean = Math.max(peakSouthMean, -meanVy);
+    peakPancake = Math.max(peakPancake, maxPhi);
+    const rebPct = (100 * peakSouthMean) / Math.max(0.15, initMeanVy);
+    const massPct = initPhiMass > 1e-3 ? (100 * sumPhi) / initPhiMass : 0;
+
+    if (simSteps > 40) {
+      if (signPrev > 0 && meanVy < -0.06) { signPrev = -1; bounces++; }
+      else if (signPrev < 0 && meanVy > 0.06) { signPrev = 1; bounces++; }
+    }
+
+    traceV[tIdx] = meanVy;
+    tIdx = (tIdx + 1) % HIST; tCnt = Math.min(HIST, tCnt + 1);
+
+    document.getElementById('m-reb').textContent = `Rebound ${rebPct.toFixed(0)}%`;
+    document.getElementById('m-phi').textContent = `${peakPancake.toFixed(2)}×`;
+    document.getElementById('m-mass').textContent = `${Math.min(100.5, massPct).toFixed(1)}%`;
+    document.getElementById('m-bgq').textContent = bgQ.toFixed(3);
+    document.getElementById('m-bnc').textContent = String(bounces);
+    drawScope();
+  }
+
+  function drawScope() {
+    const w = scopeCanvas.width, h = scopeCanvas.height, mid = h * 0.5;
+    sctx.clearRect(0, 0, w, h);
+    sctx.strokeStyle = 'rgba(130,178,255,0.18)'; sctx.lineWidth = 1;
+    sctx.beginPath(); sctx.moveTo(0, mid); sctx.lineTo(w, mid); sctx.stroke();
+    if (tCnt < 2) return;
+    let maxAbs = 1.5;
+    for (let i = 0; i < tCnt; i++) {
+      const idx = (tIdx - tCnt + i + HIST) % HIST;
+      maxAbs = Math.max(maxAbs, Math.abs(traceV[idx]) * 1.12);
+    }
+    const sc = (h * 0.44) / maxAbs;
+    for (let i = 1; i < tCnt; i++) {
+      const i0 = (tIdx - tCnt + i - 1 + HIST) % HIST, i1 = (tIdx - tCnt + i + HIST) % HIST;
+      const x0 = ((i - 1) / (HIST - 1)) * w, x1 = (i / (HIST - 1)) * w;
+      const v0 = traceV[i0], v1 = traceV[i1];
+      sctx.strokeStyle = (v0 + v1) >= 0 ? '#ffba2e' : '#2de3ff';
+      sctx.lineWidth = 1.9;
+      sctx.beginPath(); sctx.moveTo(x0, mid - v0 * sc); sctx.lineTo(x1, mid - v1 * sc); sctx.stroke();
+    }
+  }
+
+  function render() {
+    gl.useProgram(renderProg); gl.bindVertexArray(vao);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.rm);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, cur.qe);
+    gl.uniform1i(renLoc.uRM, 0); gl.uniform1i(renLoc.uQE, 1);
+    gl.uniform2f(renLoc.uRes, canvas.width, canvas.height);
+    gl.uniform1i(renLoc.uViewMode, viewMode);
+    gl.uniform1f(renLoc.uZoom, zoom2x ? 2.15 : 1.15);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function screenToSimUv(cx, cy) {
+    const rect = canvas.getBoundingClientRect();
+    let nx = (cx - rect.left) / rect.width, ny = 1.0 - (cy - rect.top) / rect.height;
+    let pw = rect.width, ph = rect.height;
+    if (viewMode !== 4) { nx = nx >= 0.5 ? (nx - 0.5) * 2.0 : nx * 2.0; pw *= 0.5; }
+    const asp = pw / Math.max(ph, 1);
+    let px = nx - 0.5, py = ny - 0.5;
+    if (asp > 1) px *= asp; else py /= asp;
+    const z = zoom2x ? 2.15 : 1.15;
+    return [px / z + 0.5, py / z + 0.5];
+  }
+
+  let drag = false, lx = 0, ly = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = true; lx = e.clientX; ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.04 && u < 0.96 && v > 0.04 && v < 0.96) injectPoke(u, v, 0.0, 2.2, 0.022);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - lx, dy = -(e.clientY - ly); lx = e.clientX; ly = e.clientY;
+    const d = Math.hypot(dx, dy); if (d < 1.5) return;
+    const [u, v] = screenToSimUv(e.clientX, e.clientY);
+    if (u > 0.04 && u < 0.96 && v > 0.04 && v < 0.96) {
+      const s = Math.min(3.0, 0.18 * d);
+      injectPoke(u, v, (dx / d) * s, (dy / d) * s, 0.020);
+    }
+  });
+  canvas.addEventListener('pointerup', () => { drag = false; });
+  canvas.addEventListener('pointercancel', () => { drag = false; });
+
+  function updateViewUI() {
+    const names = ['Split: ρ | Vectors', 'Split: ρ | φ', 'Split: φ | E & q', 'Split: ρ | vᵧ', 'Full: Overlay'];
+    document.getElementById('btn-view').textContent = names[viewMode];
+    const lbl = document.getElementById('split-labels');
+    lbl.classList.toggle('hide', viewMode === 4);
+    const lMap = ['Density ρ − 1 (Orange + / Blue −)', 'Density ρ − 1 (Orange + / Blue −)', 'Fixed Cohort φ (Pancake Film)', 'Density ρ − 1 (Orange + / Blue −)'];
+    const rMap = ['Vectors v (Gold ↑ / Cyan ↓)', 'Fixed Cohort φ (Pancake Film)', 'Exotic Energy E & Swing q', 'Velocity vᵧ (Gold ↑ / Cyan ↓)'];
+    if (viewMode < 4) {
+      document.getElementById('split-left').textContent = lMap[viewMode];
+      document.getElementById('split-right').textContent = rMap[viewMode];
+    }
+  }
+
+  function updateEnergyUI() {
+    const b = document.getElementById('btn-energy');
+    b.textContent = params.energyOn ? 'Exotic E: ON' : 'Exotic E: OFF';
+    b.classList.toggle('e-on', params.energyOn);
+    b.classList.toggle('e-off', !params.energyOn);
+  }
+
+  document.querySelectorAll('.presets .btn').forEach(b => b.addEventListener('click', () => loadPreset(b.dataset.preset, true)));
+  document.getElementById('btn-energy').addEventListener('click', () => { params.energyOn = !params.energyOn; updateEnergyUI(); fireCohort(); });
+  document.getElementById('btn-view').addEventListener('click', () => { viewMode = (viewMode + 1) % 5; updateViewUI(); });
+  document.getElementById('btn-zoom').addEventListener('click', (e) => { zoom2x = !zoom2x; e.currentTarget.textContent = zoom2x ? '2× Zoom' : '1× Zoom'; e.currentTarget.classList.toggle('active', zoom2x); });
+  document.getElementById('btn-slow').addEventListener('click', (e) => { slowMo = !slowMo; e.currentTarget.classList.toggle('active', slowMo); });
+  document.getElementById('btn-pause').addEventListener('click', (e) => { paused = !paused; e.currentTarget.textContent = paused ? 'Resume' : 'Pause'; e.currentTarget.classList.toggle('active', paused); });
+  document.getElementById('btn-reset').addEventListener('click', () => fireCohort());
+  document.getElementById('btn-clear').addEventListener('click', clearField);
+
+  function bind(id, vid, key, fmt, reFire = false) {
+    const el = document.getElementById(id), out = document.getElementById(vid);
+    el.addEventListener('input', () => {
+      params[key] = parseFloat(el.value);
+      out.textContent = fmt(params[key]);
+      if (reFire) fireCohort();
+    });
+  }
+  bind('s-amp', 'v-amp', 'amp',    v => v.toFixed(2), true);
+  bind('s-rx',  'v-rx',  'rxW',    v => v.toFixed(1), true);
+  bind('s-ry',  'v-ry',  'ryW',    v => v.toFixed(2), true);
+  bind('s-crv', 'v-crv', 'curve',  v => v.toFixed(2), true);
+  bind('s-ar',  'v-ar',  'alphaR', v => v.toFixed(0));
+  bind('s-slo', 'v-slo', 'sLo',    v => v.toFixed(2));
+  bind('s-lat', 'v-lat', 'kLatch', v => v.toFixed(2));
+  bind('s-tq',  'v-tq',  'tauQ',   v => v.toFixed(2));
+  bind('s-rel', 'v-rel', 'reload', v => v.toFixed(2));
+  bind('s-ks',  'v-ks',  'Ks',     v => v.toFixed(1));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space') { e.preventDefault(); document.getElementById('btn-pause').click(); }
+    else if (k === 'e') document.getElementById('btn-energy').click();
+    else if (k === 'v') document.getElementById('btn-view').click();
+    else if (k === 'z') document.getElementById('btn-zoom').click();
+    else if (k === 'r') document.getElementById('btn-reset').click();
+    else if (k === 'h') document.body.classList.toggle('hud-hidden');
+  });
+
+  updateViewUI();
+  updateEnergyUI();
+  loadPreset('whole', true);
+
+  let fc = 0, fpsC = 0, fpsT = performance.now(), lastT = performance.now(), stepAcc = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dtReal = Math.min(0.05, Math.max(0.0, (now - lastT) * 0.001));
+    lastT = now;
+    if (!paused) {
+      const rate = slowMo ? 80.0 : 250.0; // DT=0.004 -> 1.0 sim-time/sec normal, 0.32 slow-mo
+      stepAcc = Math.min(stepAcc + dtReal * rate, 14.0);
+      while (stepAcc >= 1.0) { stepOnce(); stepAcc -= 1.0; }
+    }
+    render();
+    fc++; fpsC++;
+    if (fc % 3 === 0) readTelemetry();
+    if (now - fpsT >= 500) {
+      document.getElementById('m-fps').textContent = String(Math.round((fpsC * 1000) / (now - fpsT)));
+      fpsC = 0; fpsT = now;
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

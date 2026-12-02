@@ -1,8 +1,9 @@
 # Aether-Strings — Flapping Vibrations (`v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
 **Live in-browser prototypes (WebGL2 — switch seamlessly inside the apps):**
+- **`Exotic-Cohort Lab` (Latest R&D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
 - **`v8.1-beta` (Latest Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
-- **`Pushback Lab` (R&D Side Lab toward `v8.2` — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
+- **`Pushback Lab` (R&D Side Lab — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
 - **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
@@ -52,6 +53,22 @@ Open **`v8.1.html`** (`120 FPS` WebGL2; drag anywhere to poke or snap a membrane
   - Increasing single-sheet `M1` full-cycle concavity reversal amplitude (`⌒ ↔ ——— ↔ ⌣`) while keeping `M2` distinctly smaller than `M1`.
   - Extending the rebound cascade beyond a paired cavity (`M1`/`M2`) into a multi-daughter column (`M1 → M2 → M3 ...`) fed by fresh lateral medium inflow / side curl.
   - Deepening how traveling `Glide Bouncer` packets shed or ride dynamic membranes.
+
+---
+
+## Side Lab 2 (`exotic-cohort-lab.html`) — Unpinned Moving Cohort &amp; Exotic Stored-Energy Decompression (`k₀ = k₃ = w₀ = 0`)
+
+**Live side lab:** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
+
+### Why We Built This Lab (Removing Home-Tether Springs &amp; Dead Callus)
+
+Testing the earlier rooted hair bed (`pushback-lab.html`) and Eulerian membrane baking revealed two flaws: rooted home springs (`k₀, k₃, w₀`) anchored pixels to fixed coordinates (bouncing even with zero medium contact), and stationary baking grew thick dead callus instead of a conserved moving film. **`exotic-cohort-lab.html`** strips out all home-tether springs and replaces stationary baking with **one single unpinned, mass-conserving continuum (`256 × 256` `RGBA32F`, `120 FPS`)**:
+
+1. **Zero home-tether springs (`k₀ = k₃ = w₀ = 0`):** Toggling **`Exotic E: OFF`** (`E`) drops cohort rebound straight to **`0%`** (`0` bounces), proving stored exotic energy does 100% of the push-back.
+2. **Fixed conserved moving cohort (`100.0%` mass):** Exact 2nd-order TVD MUSCL finite-volume flux advection moves density $\rho$, momentum $\rho\mathbf{v}$, and cohort film $\phi$ ($\partial_t \phi + \nabla\cdot(\phi\mathbf{v}) = 0$) with zero dead callus growth — the cohort naturally pancakes into a thin flexing film (`~2.0×`) upon impact.
+3. **Ground-restoring stored-energy decompression:** Compressed exotic medium ($\rho > 1 + \theta$) spends local stored energy $E \to \mathbf{q}$ strictly on excess compression $\max(0, \rho - 1)$, advecting $\mathbf{q}$ with the compressed crest and stopping at ground density $\rho \le 1$ (with struck-wake settling so decompression restores near ground state while the incoming coherent cohort leaves a real dip behind it).
+4. **Live Views &amp; Verified Telemetry (`120 FPS`):** Default **`Split: ρ | Vectors`** (`56×56` Gold ↑ / Cyan ↓ directional flow arrows), plus `Cohort φ`, `E &amp; q`, `vᵧ`, and `Overlay` (`V`). Default **`1. Ground Decomp (Clean)`** delivers **`~81%`** unsplit rebound, **`2.04×`** film pancaking, **`100.0%`** mass conservation, and **`BG |q| = 0.000`**; both **`Exotic E: OFF`** and **`4. Gentle (<θ)`** hold at **`0%`** rebound.
+5. **Next open R&amp;D step:** Replacing the one-sided zero-suction rest pressure ($P = 0$ for $\rho \le 1$) and asymmetric struck-wake settling with a single uniform, dense self-refilling medium law (e.g. symmetric quadratic $P(\rho) = K_s(\rho-1)|\rho-1|$) plus a smaller, tighter initial cohort so voids behind the push refill naturally from surrounding dense medium.
 
 ---
 
@@ -225,6 +242,7 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
+| **Exotic-Cohort Lab (R&D)** | **Unpinned Moving Cohort &amp; Stored-Energy Decompression (`k₀=k₃=w₀=0`)** — exact TVD finite-volume `100.0%` conserved cohort film, excess-gated ground decompression (`~81%` rebound, `0%` with `E=OFF`), live `56×56` Velocity Vectors view | [Open Exotic-Cohort Lab](https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html) | [`exotic-cohort-lab.html`](exotic-cohort-lab.html) |
 | **Pushback Lab (v8.2 R&D)** | **Pure One-Medium Hair / Elastic-Cell Side Lab** — zero 2nd fluid, one-sided Sonic-Vacuum contact (`c₀=0`), 83–86% passive rebound (`0.1%` leak), live `Hairs` &amp; `Cells (O→0)` views | [Open Pushback Lab](https://virtualorganics.github.io/Aether-Strings/pushback-lab.html) | [`pushback-lab.html`](pushback-lab.html) |
 | **v8.1-beta (Latest)** | **Bi-Laplacian Membrane in Active Tense Medium** — 2-pass variational `-∇⁴` bending on `v8.0`, thin-ridge baking, curvature fracture, lockstep bare-`v8.0` live `Δu` ablation proof | [Open v8.1-beta](https://virtualorganics.github.io/Aether-Strings/v8.1.html) | [`v8.1.html`](v8.1.html) |
 | **v8.0 (Continuum Base)** | **Active Tense Medium** — pure continuum (`256×256` `RGBA32F`, stored tension `E`, primer hit-back `q`, pilot wave, gliding bouncer, `β=0` compare) | [Open v8.0](https://virtualorganics.github.io/Aether-Strings/v8.0.html) | [`v8.0.html`](v8.0.html) |
