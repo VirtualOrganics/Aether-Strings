@@ -1,22 +1,94 @@
-# Aether-Strings — Flapping Vibrations (`v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
+# Aether-Strings — Flapping Vibrations (`v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
 **Live in-browser prototypes (switch or launch directly on GitHub Pages):**
-- **`v9.0` (New Direction — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Curvature-Neutral Interlock Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
+- **`v10.0` (Paradigm Shift — `120 FPS` WebGL2 `wsVcRK` Sub-Cell Reintegration + `s3jXDy` Smooth Mobility + `C¹` Sonic-Vacuum `G(r)` + Watertight Curvature-Equalized Cohort, `k₀ = 0, c₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v10.0.html
+- **`v9.0` (Falsified Continuum Line — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Eulerian `(S, T, N)` Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
 - **`Exotic-Cohort Lab` (R&amp;D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
 - **`v8.1-beta` (Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
 - **`Pushback Lab` (R&amp;D Side Lab — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
 - **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
-This repository explores four milestones across complementary continuum and IB tracks in the same lineage:
-1. **`v9.0` (New Direction — Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort):** breaks cleanly away from fluid/superfluid/pinned-grid analogs toward the exact **`t₀ → t₁ → t₂ → t₃ → t₄ / t'₀`** flexing-arch target in a **super-dense, super-stiff, heavy chaotic sea of microscopic sub-vibrations**, enforcing strict `k₀ = 0` momentum conservation, exact **Fluid-OFF** anti-blob/anti-spring integrity, and **zero gapless acoustic rings** (`ω ≠ c_s k`) via flat-band optical confinement.
-2. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
-3. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
-4. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+This repository explores five milestones across complementary GPU reintegration, continuum, and IB tracks in the same lineage:
+1. **`v10.0` (Paradigm Shift — Shadertoy-Grade GPU `wsVcRK` Reintegration + Watertight Aligned Cohort):** abandons the falsified 1950s-style Eulerian scalar-oscillator PDE line (`v9.0`) in favor of a `384 × 384` `RGBA32F` `120 FPS` multi-pass WebGL2 sub-cell packet reintegration engine inspired by **Michael Moroz &amp; Wyatt's `wsVcRK`**, **Chimel's `s3jXDy` (*Surf + Slam*)**, and **Wyatt's `Ncf3RB` (*Explosion Simulation 3*)** — pairing an exact `C¹` sonic-vacuum jamming/cavitation kernel (`c₀ = 0`, `ΔPy_tot ~ 1e-5`) with an impermeable, free-slip 41-node curvature-equalized cohort (`E(⌒) = E(—) = E(⌣) = 0`).
+2. **`v9.0` (Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort — Falsified on `#2–#4`):** established the `t₀ → t₄ / t'₀` and `Aligned group` diagnostic framework, Fluid-OFF gate, and outer-sea quietness gate (`5.7%`), but proved that local scalar internal oscillators (`m_χ D_t² χ = p`) blink Red↔Blue in place instead of driving inertial `↺ / ↻` tip-bypass transport.
+3. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
+4. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
+5. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
 
 ---
 
-## `v9.0` — New Direction: Passive MSVA Continuum &amp; Curvature-Neutral Interlock Cohort (`t₀ → t₄ / t'₀`)
+## `v10.0` — Paradigm Shift: From Eulerian Continuum PDEs (`v9.0`) to GPU `wsVcRK` Reintegration, Sonic-Vacuum Cavitation &amp; Watertight Aligned Cohorts
+
+**Live interactive diagnostic (`120 FPS` WebGL2 `RGBA32F`):** https://virtualorganics.github.io/Aether-Strings/v10.0.html  
+**Honest Status:** `DIAGNOSTIC BASELINE — FAILED ON CHECKS #3–#4` (Passes Fluid-OFF, Static Rest, Exact `1e-5` Conservation, Speckle-Free Pitch-Black Sea, and Real Red Chapel Implosion; does **not** yet pass `t₃` `⌒ → ⌣` inversion or `t₄ / t'₀` stride).
+
+### Why `v10.0` (Not `v9.1`) — Leaving 1950s Eulerian Continuum PDEs Behind
+
+`v9.0` (and its unpublished `v9.1` cubic-MSVA follow-up) cleanly **falsified** the local scalar-oscillator continuum approach (`m_χ D_t² χ = p`):
+- A local pixel-wise internal oscillator can dodge gapless acoustic rings only by absorbing compression *in place* and blinking Red↔Blue on a uniform clock — killing lateral `↺ / ↻` tip-bypass jets, collapsing `t₂` into a uniform vertical dipole, and leaving the arch nearly rigid (`sagitta 4.78 → 4.44`).
+- Worse, bolting linear Cauchy bulk + Jaumann shear elasticity onto a continuum grid immediately radiates fast P/S wave rings to the domain walls in `~1.5 s` and freezes the arch dead.
+
+`v10.0` replaces the entire `v9.0` CPU/Eulerian PDE solver with a **modern GPU Shadertoy-grade multi-pass sub-cell packet engine** (`384 × 384` `RGBA32F`, `120 FPS`), built through an 8-experiment controlled study dissecting two Shadertoy reference toolboxes:
+- **Chimel's `s3jXDy` (*Surf + Slam*)** (lineage: `wsVcRK` by Michael Moroz &amp; Wyatt `→ sXjSRd → s3jXDy`): conservative `5 × 5` AABB sub-cell packet reintegration, smooth `Buffer A` adaptive medium density/mobility (`red/dense = slow`, `blue/depleted = fast surf`), and local SPH pressure.
+- **Wyatt's `Ncf3RB` (*Explosion Simulation 3*)**: high-Mach nonlinear shock fronts into a pitch-black undisturbed exterior tearing open crisp vacuum cavities behind the push.
+
+### The 8-Experiment Controlled Study (`Exp 1 → Exp 8`)
+
+Instead of bolting guessed terms together in one shot, `v10.0` was derived by isolating one physical/numerical failure mode per experiment and visually auditing every build on a fixed symmetric color scale (`±0.45`):
+
+| Experiment | Isolated Mechanism Tested | Verified Outcome &amp; Bottleneck Exposed |
+| :--- | :--- | :--- |
+| **Exp 1 (`s3jXDy` 3-Buffer `wsVcRK`)** | Moved transport mobility and SPH pressure off raw noisy pixel mass `M₀` onto `s3jXDy`'s smooth `5 × 5` Gaussian + temporal-memory `Buffer A` | **Eliminated 1-px jamming speckle** (`HF RMS: 0.34 → 0.0023`). Isolated ablation (`Mob = 0.45` vs `0.00`) proved `s3jXDy` mobility gives **11× tighter outer-sea containment** (`0.5%` vs `5.5%`) and **5× faster chapel refill**. High `K` formed a real red chapel core, but linear `P'(1) > 0` detached the bow (`64.9%`). |
+| **Exp 2 (Sonic-Vacuum EOS)** | Set `P'(1) = 0` (zero linear sound speed in undisturbed sea) with stiff nonlinear jamming wall `K_jam (r − 1)^2.3` + cavitation drop `P₀` | Produced our **first genuine simultaneous `t₂` quadrupole** (red center crown `+0.12`, flanking blue shoulders `−0.04`, glowing red chapel `+0.07`, pitch-black exterior), **but** zero compressive damping caused dispersive shock-train stripes (`HF RMS = 0.022`) and Richtmyer–Meshkov fingers. |
+| **Exp 3 (Compressive Shock Viscosity `Π_ij`)** | Added exact Newton-3rd-law Monaghan compressive-only shock damping acting **only** on head-on approach `(V_i − V_j)·r < 0` (exact zero shear drag on tip curls) | **Cut speckle 7× (`0.0031`)**, completely erasing stripes and turbulence to yield a velvety smooth **`t₂` quadrupole** (Step 200). **Exposed arch bottleneck:** a passive fluid-dye arch `S` shares one velocity field `V` with the sea, so the tip vortex always peels wingtips downward into jellyfish hooks. |
+| **Exp 4 (Impermeable Free-Slip Cohort)** | Replaced smeared dye `S` with a 41-node impermeable, free-slip inextensible cohort (`k_bend = 0`, SHAKE/RATTLE projection, exact `41 × 1` GPU impulse reduction) | **Completely eliminated jellyfish tip hooks** and built a wide red chapel dome directly under the arch that transferred momentum back into the arch (`Py_arch: 166 → 178`), **but** zero kink regularization let the center crumple into 4-px spaghetti zig-zags. |
+| **Exp 5 (Curvature-Equalization Interlock)** | Added Diagram 2's curvature-equalizing neighbor interlock $`E_{\text{align}} = \tfrac{1}{2}k\sum(\theta_{k+1} - \theta_k)^2`$ (zero energy on *any* smooth circular arc: `⌒`, `—`, or `⌣`) | **Eliminated spaghetti wrinkles** (`Fluid: OFF` holds `Sagitta = +20.0`). Caught two subtle bugs under high rigidity: dividing SPH force by `max(M_i, 0.02)` leaked momentum in vacuum (`Total Py → −10945`), and JS variable shadowing hid `ΔPy_tot` as `0 / 0`. |
+| **Exp 6–7 (Exact `C¹` Sonic-Vacuum `G(r)` + Watertight Barrier)** | Fixed vacuum momentum leak with `M_i M_j` SPH (`G(r) = P_eff/r²`, finite at `r = 0`, `P_eff'(1) = 0`) + static-exact watertight side-preserving reintegration | **Exact machine-precision conservation** (`Total Py = 2430`, `ΔPy_tot = 1e-5`, unshadowed readout), **exact static rest** (`v₀ = 0`: `Sagitta = +20.0`, `Outer Sea = 0.2%`), and **zero outer-sea acoustic ring leak** (`0.1%–1.0%` through Step 180) — **but** gentle `3r² − 2r³` cavitation left an open blue bubble that never imploded red. |
+| **Exp 8 (`v10.0` Release — Steep `β = 8` Cavitation)** | Sharpened only the cavitation drop `G(r) = P₀(1 + 2d) exp(−8 d²)` (`62%` drop already at `r = 0.70`, `93%` at `r = 0.50`, still exact `c₀ = 0` at `r = 1`) | **Collapsed a crisp glowing red chapel core directly against the underside of the watertight arch** + red V-implosion plume underneath (`Speckle = 0.0112`, `ΔPy_tot = 2e-5`, `119 FPS`), **but** the arch stalled at `Sagitta = +15.8` after dumping 98% of its single-shot momentum into the dead sea. |
+
+### The `v10.0` Equations (Exact Conservation, Zero Linear Outer-Sea Sound, Zero Rest Curvature)
+
+1. **Exact `C¹` Sonic-Vacuum Jamming &amp; Steep Cavitation Kernel (`c₀ = 0`, Vacuum-Safe Newton's 3rd Law):**
+   To eliminate both the `1/M_i` vacuum momentum leak and outer-sea linear acoustic rings simultaneously, pairwise SPH acceleration is weighted by neighbor mass $`M_j`$ so the inter-packet force is strictly antisymmetric $`\mathbf{F}_{ij} = M_i M_j (G(r_i) + G(r_j))\,w'(|\mathbf{r}_{ij}|)\,\mathbf{r}_{ij} = -\mathbf{F}_{ji}`$ with effective pressure $`P_{\text{eff}}(r) = r^2 G(r)`$:
+
+   > $`\displaystyle G(r) = \begin{cases} P_0(1 + 2d)\,e^{-\beta d^2}, & r \le 1,\;\; d = 1 - r,\;\; \beta = 8 \\[6pt] \dfrac{P_0 + K_{\text{jam}}(r - 1)^{2.3}}{r^2}, & r > 1 \end{cases}`$
+
+   At equilibrium $`r = 1`$, $`P_{\text{eff}}(1) = P_0`$ and $`P_{\text{eff}}'(1^-) = P_{\text{eff}}'(1^+) = 0`$ (**exact zero linear outer-sea sound speed $`c_0 = 0`$**), while $`G(0)`$ stays strictly finite in pure vacuum and $`P_{\text{eff}}(0.5) = 0.068\,P_0`$ drives rapid chapel collapse. Head-on dispersive ringing is damped solely by compressive-only Monaghan shock viscosity $`\Pi_{ij}`$ ($`(\mathbf{v}_i - \mathbf{v}_j)\cdot\mathbf{r}_{ij} < 0`$, zero tangential drag on tip curls).
+
+2. **Watertight `wsVcRK` Reintegration + `s3jXDy` Smooth `Buffer A` Mobility:**
+   Packets advect conservatively across a `5 × 5` AABB overlap stencil (`dist = 1.15`) using mobility sampled strictly from smooth `Buffer A` (`0.14` jammed brake in red, `2.30` fast surf in blue), with deterministic side-preserving wall projection before distribution so `ΔMass = 0` and zero mass leaks across the arch centerline.
+
+3. **Diagram-2 Curvature-Equalized Impermeable Aligned Cohort ($`E(\frown) = E(\text{---}) = E(\smile) = 0`$):**
+   Instead of a bending spring toward flat ($`\sum \theta_k^2`$, forbidden by the Fluid-OFF gate), adjacent elements in the 41-node inextensible free-slip cohort share turning angles via:
+
+   > $`\displaystyle E_{\text{align}} = \frac{1}{2} K_{\text{align}} \sum_{k=1}^{M-3} (\theta_{k+1} - \theta_k)^2`$
+
+   This exact translation- and rotation-invariant energy is identically zero on **any** smooth circular arc (`⌒`, flat `—`, or inverted `⌣`), holds `Sagitta = +20.0` in Fluid-OFF, prevents 4-pixel Euler spaghetti buckling, and exchanges strictly normal action-reaction impulses (`41 × 1` GPU reduction) with the medium so total momentum $`P_{y,\text{arch}} + P_{y,\text{med}}`$ stays conserved to `~1e-5`.
+
+### `v10.0` Visual Evidence Across the Shift (`Exp 1 → Exp 8`)
+
+- **Exp 1 (`Step 140` — Speckle eliminated `HF RMS = 0.0052`, pitch-black sea `0.2%`, crisp `t₁` red bow + deep blue chapel):**  
+  ![v10 Exp 1 Smooth t1 Bow and Blue Chapel](assets/v10-exp1-smooth-t1.png)
+- **Exp 3 (`Step 200` — Compressive shock viscosity `Π_ij` yields velvety smooth simultaneous `t₂` quadrupole; passive dye `S` exposes jellyfish tip peeling):**  
+  ![v10 Exp 3 Velvety Smooth t2 Quadrupole](assets/v10-exp3-clean-t2.png)
+- **Exp 7 (`Step 360` — Exact `C¹` sonic-vacuum `G(r)`, `ΔPy_tot = 1e-5`, zero outer-sea acoustic rings, zero wrinkles/tip hooks; gentle cavitation leaves open blue bubble):**  
+  ![v10 Exp 7 Exact Sonic Vacuum Watertight Cohort](assets/v10-exp7-sonic-vacuum.png)
+- **Exp 8 / `v10.0` (`Step 260` — Steep `β = 8` cavitation collapses a glowing red chapel core directly against the underside of the arch + red V-plume, `ΔPy_tot = 2e-5`, `119 FPS`; arch still stalls at `Sagitta = +15.8`):**  
+  ![v10.0 Steep Cavitation Red Chapel Core](assets/v10-exp8-cavitation-chapel.png)
+
+### Honest Physical Wall Exposed by `v10.0` — &amp; The 3 Experimental Setups Next (`v10.1`)
+
+With numerical speckle, dispersive stripes, jellyfish hooks, spaghetti buckling, wall leakage, outer-sea acoustic rings, and momentum drift all eliminated, `v10.0` isolated **why** a single-shot push into a **dead `V = 0` passive sea** still fails Checks `#3` (`⌒ → ⌣`) and `#4` (`t₄ / t'₀`):
+1. **Euler arch-thrust + dead-pond drain:** To invert through flat `—` into `⌣`, an inextensible arch (`span = 100 px`, `arc = 110 px`) must widen its tips outward by `+10 px`. In a dead sea (`V = 0`), a heavy arch outruns its chapel while tilted-wing frontal drag squeezes the tips *inward* into a steeper horseshoe (`∩`), whereas a light arch dumps `98%` of its single impulse in ~120 steps (`1215 → 13`) so the red crown walks 35 px ahead before the red chapel implodes.
+2. **Next 3 isolated setups (`v10.1` R&amp;D Lab):**
+   - **Setup 1 — Live Chaotic Micro-Vibrating Sea (`s3jXDy` Agitated Medium):** replace the dead `V = 0` pond with a dense agitated sea of micro-vibrating `wsVcRK` packets (zero net momentum `Σ Py_sea = 0`).
+   - **Setup 2 — High-Rebound Blast/Elastic Medium (`Ncf3RB` Shock-Heat `z` + High-Restitution Crown Bounce):** keep the red crown pinned and rebounding elastically into the center nose while wide cavitation implosion pushes up under the wings.
+   - **Setup 3 — Literal Diagram 2 (`Aligned Group` — 15 Discrete Nested Curved Micro-Elements):** replace the single continuous ribbon with 15 discrete nested curved micro-elements coupled directly through the `wsVcRK` medium.
+
+---
+
+## `v9.0` — Legacy Continuum Milestone: Passive MSVA Continuum &amp; Curvature-Neutral Interlock Cohort (`t₀ → t₄ / t'₀`)
 
 **Live interactive diagnostic:** https://virtualorganics.github.io/Aether-Strings/v9.0.html  
 **Reproducible headless diagnostic (Node.js, zero dependencies):** `node diagnostics/v9.0/run-diagnostic.js`
