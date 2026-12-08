@@ -1,16 +1,102 @@
-# Aether-Strings — Flapping Vibrations (`v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
+# Aether-Strings — Flapping Vibrations (`v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
-**Live in-browser prototypes (WebGL2 — switch seamlessly inside the apps):**
-- **`Exotic-Cohort Lab` (Latest R&D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
-- **`v8.1-beta` (Latest Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
-- **`Pushback Lab` (R&D Side Lab — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
+**Live in-browser prototypes (switch or launch directly on GitHub Pages):**
+- **`v9.0` (New Direction — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Curvature-Neutral Interlock Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
+- **`Exotic-Cohort Lab` (R&amp;D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
+- **`v8.1-beta` (Pure-Continuum Beta — Bi-Laplacian Elastic Membrane in Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.1.html
+- **`Pushback Lab` (R&amp;D Side Lab — Pure One-Medium Hair / Elastic-Cell Flex-Back):** https://virtualorganics.github.io/Aether-Strings/pushback-lab.html
 - **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
-This repository explores three milestones across two complementary WebGL2 tracks in the same lineage:
-1. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
-2. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
-3. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+This repository explores four milestones across complementary continuum and IB tracks in the same lineage:
+1. **`v9.0` (New Direction — Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort):** breaks cleanly away from fluid/superfluid/pinned-grid analogs toward the exact **`t₀ → t₁ → t₂ → t₃ → t₄ / t'₀`** flexing-arch target in a **super-dense, super-stiff, heavy chaotic sea of microscopic sub-vibrations**, enforcing strict `k₀ = 0` momentum conservation, exact **Fluid-OFF** anti-blob/anti-spring integrity, and **zero gapless acoustic rings** (`ω ≠ c_s k`) via flat-band optical confinement.
+2. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
+3. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
+4. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+
+---
+
+## `v9.0` — New Direction: Passive MSVA Continuum &amp; Curvature-Neutral Interlock Cohort (`t₀ → t₄ / t'₀`)
+
+**Live interactive diagnostic:** https://virtualorganics.github.io/Aether-Strings/v9.0.html  
+**Reproducible headless diagnostic (Node.js, zero dependencies):** `node diagnostics/v9.0/run-diagnostic.js`
+
+### The Physical Picture &amp; Target Cycle (`t₀ → t₄ / t'₀`)
+
+`v9.0` marks a clean architectural reset driven by two reference diagrams of the exact physics we are trying to capture — **not** an earthly water tank, gas, superfluid, melting liquid droplet, concrete putty, coarse marbles, or a foreign steel beam bolted onto a fluid:
+
+![Target Flexing-Arch Cycle t0 to t4/t'0](assets/v9-t0-t4-cycle.png)
+
+![Aligned Group — Nested, Interlocked Curved Sub-Vibrations](assets/v9-aligned-group.png)
+
+The medium is modeled as a **super-dense, super-stiff, heavy, normally random/chaotic sea of microscopic sub-vibrations**, from which a coherent **`Aligned group`** (nested, interlocked curved sub-vibrations tightly packed together) emerges as an **impermeable, deflecting, flexing membrane-arch**:
+
+- **`t₀`:** A uniform aligned group emerges running forward into the chaotic medium, creating an arch-shaped dent (`⌒`) hugged by three tight **red** compression zones (left shoulder, center crown, right shoulder) while the outer sea stays **pitch-dark and dead quiet**.
+- **`t₁`:** Front compression pushes back and seeks escape routes around both open tips (`↺` / `↻`). Because the aligned group moved forward and packed more tightly than the chaotic sea, a low-pressure **blue** chapel opens directly underneath the arch.
+- **`t₂` (Quadrupole Split):** Shoulder compression drains around both open tips and collides in the center underneath the arch — flipping the chapel **RED** and draining the left/right shoulders **BLUE**, while the center crown still holds a **RED** cap feeding the side escape routes.
+- **`t₃` (Pressure-Driven Inversion `⌒ → ⌣`):** With center-red capping the crown and the newly pressurized red chapel pushing from below, the flexible outer wings accelerate upward into the two blue shoulder pockets — inverting the arch **strictly past flat into a genuine `⌣` cup** (tips strictly ahead of center) and compressing two new red lobes above the rising tips, driven purely by the medium's pressure field (zero internal bending spring or surface-tension collapse).
+- **`t₄ / t'₀` (Forward Stride `⌣ → ⌒`):** Those new tip lobes escape back around the outer wings (leaving rear-tip blue pockets) and reinforce the central red push underneath, punching the center crown forward (`⌣ → ⌒`) to recreate the 3-lobe `t₀` arch **strictly further forward than `t₀`**, intact as one coherent unit with strictly conserved total momentum.
+
+### Why Standard Continuum &amp; Fluid Models Were Falsified (Dead Ends Ruled Out)
+
+Before designing `v9.0`, standard fluid, superfluid, and soft-matter formulations were systematically tested and ruled out — and can be summarized by one exact mathematical barrier (**the Acoustic-Ring vs. Long-Range-Wash No-Go Theorem**):
+
+- **Compressible Euler / Navier–Stokes / Linear Elasticity / Cosserat / Phase-Field Crystal:** any uniform single-field continuum with finite static bulk stiffness $`K > 0`$ necessarily carries a gapless linear acoustic branch $`\omega(k) = c_s k`$, radiating detached concentric red/blue rings across the entire domain.
+- **2D Gross–Pitaevskii (GP) / NLS / Madelung Superfluids:** via the Madelung transform, GP is a compressible fluid that radiates Bogoliubov acoustic rings, quantizes tip flow into detached blue point-vortex dots, and melts open arches into blobs/teardrops via isotropic $`|\nabla\psi|^2`$ liquid surface tension.
+- **Standard Chorin Incompressible Water:** eliminates sound rings ($`c_s \to \infty`$), but replaces them with an unscreened elliptic Poisson pressure ($`-\nabla^2 p = \text{source}`$, screen-wide algebraic washes) and zero stored compressive energy in the chapel.
+- **Conservative Sonic Vacuum ($`p \propto |\delta\rho|^{n-1}\delta\rho`$):** removes linear sound ($`\omega_{\text{lin}} = 0`$), but finite-amplitude red lobes still detach nonlinear shock rings decaying even slower ($`R^{-1/(n+1)}`$) than linear 2D sound ($`R^{-1/2}`$).
+- **Maxwell / Telegrapher, Saramito / Bingham Putty, Rooted Pixel Springs ($`k_0 > 0`$), Fixed-Axis Kernels &amp; Bolted Solid Wires:** either radiate high-$`k`$ rings, freeze permanent dents, break translational/momentum conservation, or self-flip `⌒ → ⌣` in **Fluid-OFF** without the sea.
+
+### The `v9.0` Model: Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort
+
+`v9.0` introduces two genuinely non-fluid building blocks inside one strictly momentum-conserving ($`k_0 = 0`$, parity-even) continuum:
+
+1. **Micromorphic Sub-Vibrational Accommodation (MSVA) Outer Sea:**
+   Every continuum element carries conserved packing density $`\rho`$, conserved momentum $`\mathbf{j} = \rho\mathbf{v}`$, and an **internal scalar sub-vibrational accommodation coordinate** $`\chi(\mathbf{x}, t)`$ with micro-inertia $`m_\chi`$. Macroscopic coherent stress $`p`$ (red/blue) arises **only** when local packing $`\epsilon = (\rho - \rho_{\text{eq}}(S))/\rho_0`$ is driven out of equilibrium with the internal sub-vibrational state $`\chi`$:
+
+   > $`\displaystyle \partial_t \rho + \nabla\cdot(\rho\mathbf{v}) = 0, \qquad \partial_t(\rho\mathbf{v}) + \nabla\cdot\Big(\rho\mathbf{v}\otimes\mathbf{v} + p\,\mathbf{I} - \nu_B(\nabla\cdot\mathbf{v})\mathbf{I} - \nu_S\nabla\mathbf{v} - \boldsymbol{\sigma}_{\text{arch}}\Big) = \mathbf{0}`$
+
+   > $`\displaystyle m_\chi D_t^2 \chi = K_1(\epsilon - \chi), \qquad p = K_1(\epsilon - \chi), \qquad \omega_0 = \sqrt{\frac{K_1}{m_\chi}}`$
+
+   Linearizing the undisturbed outer sea ($`S = 0`$, $`s = -i\omega`$) yields **no gapless linear acoustic branch $`\omega = c_s k`$**:
+
+   > $`\displaystyle s\Big[(s + \nu_B k^2)(s^2 + \omega_0^2) + K_1 k^2 s\Big] = 0, \qquad \omega_\perp(k) = -i\nu_S k^2`$
+
+   The static bulk modulus is strictly zero ($`\omega_1(k) \equiv 0`$), long-wavelength $`p`$ is suppressed as $`k^4`$, and in the **flat-band optical confinement regime** ($`\nu_B \omega_0 \gtrsim 3\text{–}5\, K_1`$, with tiny shear viscosity $`\nu_S \ll \nu_B`$), the real optical frequency stays flat across all $`k \in [0, \infty)`$, crushing group velocity $`v_g(k) \to 0`$ and keeping the undisturbed outer sea **pitch-dark with zero detached concentric rings**.
+
+2. **Curvature-Neutral Eulerian Interlock Cohort (`S, T, N`):**
+   Directly representing the nested, interlocked curved sub-vibrations of the `Aligned group` purely as advected Eulerian fields of the same medium — coherence fraction $`S \in [0, 1]`$ (with tighter equilibrium packing $`\rho_{\text{eq}}(S) = \rho_0(1 + \alpha_\rho S)`$ and suppressed internal breathing $`m_\chi(S)`$) plus upper-convected tangential ($`\mathbf{T}`$) and normal ($`\mathbf{N}`$) interlock stretch vectors:
+
+   > $`\displaystyle \boldsymbol{\sigma}_{\text{arch}} = S\left[Y_\parallel(|\mathbf{T}| - 1)\frac{\mathbf{T}\otimes\mathbf{T}}{|\mathbf{T}|} + Y_\perp(|\mathbf{N}| - 1)\frac{\mathbf{N}\otimes\mathbf{N}}{|\mathbf{N}|}\right]`$
+
+   Because there is **no isotropic $`|\nabla S|^2`$ surface tension**, **no shear-locking $`(\mathbf{T}\cdot\mathbf{N})^2`$ term**, **no curvature $`\kappa^2`$ spring**, and **no global-axis torque**, every smooth curve (`⌒`, flat, `⌣`) with $`|\mathbf{T}| = |\mathbf{N}| = 1`$ is an exact zero-energy, zero-torque equilibrium.
+
+### `v9.0` Honest Diagnostic Audit (Fixed-Scale Visual Truth &amp; Ablations)
+
+`v9.0.html` is deliberately bannered **`FAILED DIAGNOSTIC — DO NOT TREAT AS PASS`** because it verifies two foundational pillars while exposing one clear, pinpointed failure mode on Checks `#2–#4`:
+
+| Hard Criterion | `v9.0` Result | Verified Quantitative &amp; Visual Evidence (`128×128` SSP-RK2, Fixed Scale `±0.20`) |
+| :--- | :---: | :--- |
+| **Fluid-OFF Ablation (Gate 3)** | **PASS** | Static sagitta exact `4.78 → 4.78`; translating (+17 cells) `4.78 → 4.64`, `E_arch = 0.00`, zero blobbing, zero flattening, zero self-flip (`massErr ~ 2e-15`, `pyErr ~ 3e-15`) |
+| **Outer-Sea Quietness (Gate 2 / Check #1A)** | **PASS** | `νB = 0` control radiates giant rings (`outerMax|p| = 132.8%`); flat-band `νB = 24–40` crushes outer sea (`r > 2.3L`) to **`5.7%–6.5%`** (**~42:1 peak-to-outer contrast**, pitch-dark outer sea, zero detached rings) |
+| **`t₂` Quadrupole Split (Check #2)** | **FAIL** | Entire front face flips blue simultaneously (`crown = −0.096`, `shoulders = −0.089`, `chapel = +0.063`) instead of **red crown + blue shoulders + red chapel** |
+| **`t₃` Wing-Driven `⌒ → ⌣` Inversion (Check #3)** | **FAIL** | Arch never flattens or inverts (`sagitta: +4.78 → min +4.34 → +5.12`) |
+| **`t₄` Forward Stride `⌣ → ⌒` (Check #4)** | **FAIL** | Only a damped `~4–6` cell drift without inversion stride |
+
+**Fixed-scale visual-truth comparison (`t₀ → t₄` left-to-right):**
+
+- **Fluid-OFF Ablation (`PASS` — intact `⌒` arch glides +17 cells with zero blobbing or self-flattening):**  
+  ![v9.0 Fluid-OFF Uniform Translation](assets/v9-diag-fluid-off.png)
+- **`νB = 0` Control (unconfined Klein–Gordon optical rings across the entire sea):**  
+  ![v9.0 nuB=0 Control Rings](assets/v9-diag-nuB0-rings.png)
+- **`νB = 24` Flat-Band MSVA (`PASS` pitch-dark outer sea; `FAIL` Checks `#2–#4` — uniform dipole bounce instead of quadrupole + wing flip):**  
+  ![v9.0 nuB=24 Flat-Band Diagnostic](assets/v9-diag-nuB24-flatband.png)
+
+### Root Cause &amp; Next R&amp;D Step (`v9.1` Target)
+
+The diagnostic cleanly isolated **why** Checks `#2–#4` failed: applying constant longitudinal bulk viscosity (`νB = 20–40`) **uniformly right on top of the arch** burned **~70% of initial kinetic energy** in the first 5 time units (`KE: 50.2 → 14.2`), starving the inertial `↺ / ↻` shoulder-to-tip-to-chapel return flow and leaving a uniform vertical `ω₀` dipole bounce instead of a quadrupole split.
+
+**Next direction (`v9.1`):** Keep the verified Fluid-OFF `(S, T, N)` cohort and zero-acoustic-branch MSVA outer sea, and test **coherence/amplitude-gated flat-band confinement** — keeping the undisturbed chaotic outer sea in the high-`νB` non-radiating flat-band regime (preserving Gate 2 and pitch-dark quietness identically) while keeping near-field bulk dissipation near zero around the arch so shoulder compression diverts inertially around both open tips (`↺ / ↻`) to build the `t₂` quadrupole and drive the `t₃` `⌒ → ⌣` inversion.
 
 ---
 
@@ -244,7 +330,7 @@ Starting with **`v7.1`**, the baseline unit shifted from earlier `cos(πu)` cloc
 
 ---
 
-## Development History (`v5.1` to `Exotic-Cohort Lab`)
+## Development History (`v5.1` to `v9.0`)
 
 All milestone and intermediate experimental builds are archived so behavior and assumptions can be inspected directly in the browser:
 
@@ -259,6 +345,7 @@ All milestone and intermediate experimental builds are archived so behavior and 
 9. **`v8.1-beta` (`v8.1.html`):** Embedded a 2-pass variational Bi-Laplacian (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`) cohesive membrane inside `v8.0` with scale-invariant thin-ridge compression baking, tangential curvature fracture (`kBreak`), deformed world-space rendering (`Red ⌒ ↔ White — ↔ Cyan ⌣`), and a lockstep bare-`v8.0` control twin (`View: Ablation`) proving real `~32–49%` continuum physics changes at `120 FPS`.
 10. **`Pushback Lab` (`pushback-lab.html` — Side Lab 1):** Isolated the single-medium pushback problem by removing membranes, `+β q v` alternation, and any 2nd acoustic fluid; demonstrated **83–86% purely passive rebound** with **0.1% forward leakage** via a rooted one-medium hair/elastic-cell bed with one-sided Sonic-Vacuum contact (`c₀ = 0`), plus live **`Hairs`** and **`Cells (O → 0)`** views.
 11. **`Exotic-Cohort Lab` (`exotic-cohort-lab.html` — Side Lab 2):** Removed all rooted home-tether springs (`k₀ = k₃ = w₀ = 0`) and stationary callus baking; introduced an exact TVD finite-volume conserved moving cohort (`100.0%` mass, `~2.0×` film pancaking), excess-gated ground-restoring stored-energy decompression (`~81%` unsplit rebound, `0%` with `Exotic E: OFF`), and a live `56 × 56` Velocity Vectors split view.
+12. **`v9.0` (`v9.0.html` + `diagnostics/v9.0/`):** New passive, strictly momentum-conserving (`k₀ = 0`) **Micromorphic Sub-Vibrational Accommodation (MSVA)** continuum + **Curvature-Neutral Eulerian Interlock Cohort `(S, T, N)`** targeting the `t₀ → t₄ / t'₀` flexing-arch cycle without fluid/superfluid/pinned-spring analogs. Verified exact **Fluid-OFF** preservation and **flat-band optical outer-sea quietness** (`~42:1` peak-to-outer contrast, zero detached rings), while honestly flagging Check `#2–#4` failure due to uniform `νB` bulk energy drain as the exact target for `v9.1`.
 
 ---
 
@@ -278,6 +365,7 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
+| **v9.0 (New Direction)** | **Passive MSVA Continuum &amp; Curvature-Neutral `(S,T,N)` Interlock Cohort (`k₀=0`)** — zero gapless acoustic branch, verified Fluid-OFF &amp; flat-band pitch-dark outer sea (`~42:1`), live `νB/ω₀/K₁/v₀/Y` sliders + `Fluid-OFF` toggle *(bannered diagnostic: Checks `#2–#4` open for `v9.1`)* | [Open v9.0](https://virtualorganics.github.io/Aether-Strings/v9.0.html) | [`v9.0.html`](v9.0.html) |
 | **Exotic-Cohort Lab (R&D)** | **Unpinned Moving Cohort &amp; Stored-Energy Decompression (`k₀=k₃=w₀=0`)** — exact TVD finite-volume `100.0%` conserved cohort film, excess-gated ground decompression (`~81%` rebound, `0%` with `E=OFF`), live `56×56` Velocity Vectors view | [Open Exotic-Cohort Lab](https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html) | [`exotic-cohort-lab.html`](exotic-cohort-lab.html) |
 | **Pushback Lab (v8.2 R&D)** | **Pure One-Medium Hair / Elastic-Cell Side Lab** — zero 2nd fluid, one-sided Sonic-Vacuum contact (`c₀=0`), 83–86% passive rebound (`0.1%` leak), live `Hairs` &amp; `Cells (O→0)` views | [Open Pushback Lab](https://virtualorganics.github.io/Aether-Strings/pushback-lab.html) | [`pushback-lab.html`](pushback-lab.html) |
 | **v8.1-beta (Latest)** | **Bi-Laplacian Membrane in Active Tense Medium** — 2-pass variational `-∇⁴` bending on `v8.0`, thin-ridge baking, curvature fracture, lockstep bare-`v8.0` live `Δu` ablation proof | [Open v8.1-beta](https://virtualorganics.github.io/Aether-Strings/v8.1.html) | [`v8.1.html`](v8.1.html) |
@@ -311,5 +399,5 @@ Then open `http://localhost:8793/`.
 
 Released under the [MIT License](LICENSE).
 
-> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations &amp; Active Tense Continuum (`v8.1-beta` / `v8.0` / `v7.8` WebGL2 Sandboxes)*, 2026.  
+> **Michel Van de gaer (VirtualOrganics)** — *Aether-Strings: Flapping Vibrations &amp; Exotic Continuum (`v9.0` MSVA / `v8.1-beta` / `v8.0` / `v7.8`)*, 2026.  
 > https://github.com/VirtualOrganics/Aether-Strings

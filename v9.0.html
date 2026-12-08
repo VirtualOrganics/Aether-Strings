@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aether-Strings v9.0 — MSVA Continuum Lab (Live Diagnostic)</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --panel: #12161f;
+    --border: #242b38;
+    --text: #e6ebf2;
+    --muted: #8b96a8;
+    --fail-bg: #451015;
+    --fail-border: #e5484d;
+    --fail-text: #ff999c;
+    --accent: #4c8dff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .banner {
+    background: var(--fail-bg);
+    border-bottom: 2px solid var(--fail-border);
+    color: var(--fail-text);
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .banner span.detail {
+    font-weight: 500;
+    font-size: 12px;
+    color: #ffd1d3;
+  }
+  .main {
+    display: flex;
+    flex: 1;
+    gap: 16px;
+    padding: 14px 16px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stage-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  canvas {
+    width: min(560px, 92vw);
+    height: min(560px, 92vw);
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    image-rendering: auto;
+    display: block;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    width: 100%;
+    justify-content: space-between;
+  }
+  .colorbar {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #1c87ff 0%, #000000 50%, #ff1c12 100%);
+    border: 1px solid var(--border);
+  }
+  .sidebar {
+    width: 300px;
+    max-width: 92vw;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .subtitle {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #1b2230;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  button:hover { background: #252f42; }
+  button.primary { background: #1f4b99; border-color: #3b74d9; }
+  button.primary:hover { background: #275cb8; }
+  button.fluid-off {
+    background: #3d2c10;
+    border-color: #d99b26;
+    color: #ffd98a;
+  }
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .slider-head .val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #9ec5ff;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .telemetry {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 11.5px;
+  }
+  .metric {
+    background: #0d1017;
+    border: 1px solid #1c2230;
+    border-radius: 5px;
+    padding: 6px 8px;
+  }
+  .metric .k {
+    color: var(--muted);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric .v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    margin-top: 2px;
+    color: var(--text);
+  }
+  .metric .v.pass { color: #53d769; }
+  .metric .v.fail { color: #ff6b70; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <span>FAILED DIAGNOSTIC — DO NOT TREAT AS PASS</span>
+    <span class="detail">Passed: Fluid-OFF &amp; Outer-Sea Quietness (Flat-Band) | Failed: Check #2 (t₂ quadrupole), Check #3 (t₃ ⌒→⌣ inversion), Check #4 (t₄ stride)</span>
+  </div>
+
+  <div class="main">
+    <div class="stage-wrap">
+      <canvas id="simCanvas" width="128" height="128"></canvas>
+      <div class="legend">
+        <span>−0.25 (Blue)</span>
+        <div class="colorbar"></div>
+        <span>+0.25 (Red) · Fixed Symmetric Scale</span>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div>
+        <h1>MSVA Continuum Live Test</h1>
+        <p class="subtitle">Passive Micromorphic Sub-Vibrational Accommodation + Curvature-Neutral Eulerian Interlock Cohort (S, T, N). Exact k₀ = 0 momentum conservation.</p>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnPause" class="primary">Pause</button>
+        <button id="btnReset">Reset</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnFluidToggle">Fluid: ON (Coupled)</button>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-group">
+          <div class="slider-head"><span>Flat-Band Bulk νB</span><span class="val" id="valNuB">24.0</span></div>
+          <input id="slNuB" type="range" min="0" max="40" step="1" value="24" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Sub-Vib Resonance ω₀</span><span class="val" id="valOmega0">0.25</span></div>
+          <input id="slOmega0" type="range" min="0.08" max="0.50" step="0.01" value="0.25" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Modulus K₁</span><span class="val" id="valK1">2.00</span></div>
+          <input id="slK1" type="range" min="0.5" max="4.5" step="0.1" value="2.0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Initial Impulse v₀</span><span class="val" id="valV0">0.75</span></div>
+          <input id="slV0" type="range" min="0.0" max="1.1" step="0.05" value="0.75" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Cohort Interlock Y</span><span class="val" id="valY">3.5</span></div>
+          <input id="slY" type="range" min="0.5" max="8.0" step="0.25" value="3.5" />
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="metric"><div class="k">Time t</div><div class="v" id="mTime">0.00</div></div>
+        <div class="metric"><div class="k">Sagitta (⌒&gt;0 / ⌣&lt;0)</div><div class="v" id="mSag">+4.78</div></div>
+        <div class="metric"><div class="k">Conserved Py</div><div class="v pass" id="mPy">0.00</div></div>
+        <div class="metric"><div class="k">ΔPy / Py₀</div><div class="v pass" id="mPyErr">0.0e+0</div></div>
+        <div class="metric"><div class="k">KE / E_tot</div><div class="v" id="mEnergy">0 / 0</div></div>
+        <div class="metric"><div class="k">Outer Sea max|p|</div><div class="v" id="mOuter">0.0%</div></div>
+        <div class="metric"><div class="k">Crown / Chapel</div><div class="v" id="mZones">0 / 0</div></div>
+        <div class="metric"><div class="k">Forward Stride</div><div class="v" id="mStride">+0.00</div></div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+// Shared 2D Passive Micromorphic Sub-Vibrational Accommodation (MSVA) Continuum Solver
+// + Curvature-Neutral Eulerian Interlock Cohort (S, T, N)
+// Strictly momentum-conserving (k0 = 0), parity-even, zero surface tension, zero bending spring.
+// Time integration: 2nd-order SSP-RK2 (Heun) for hyperbolic/elastic stability + conservative RKL/subcycled bulk viscosity.
+
+const DEFAULT_PARAMS = {
+  N: 128,
+  rho0: 1.0,
+  alphaRho: 1.2,      // tighter packing inertia inside aligned group: rho_eq = rho0 * (1 + alphaRho * S)
+  K1: 2.0,            // sub-vibrational stress modulus: p = K1 * (eps - chi)
+  omega0: 0.25,       // local sub-vibrational natural frequency (sqrt(K1 / m_chi))
+  betaS: 0.92,        // accommodation suppression inside interlocked cohort (0 <= betaS < 1)
+  nuB: 16.0,          // longitudinal bulk viscosity (flat-band optical confinement, 0 damping on curl)
+  nuS: 0.02,          // tiny shear viscosity (keeps tip curls alive)
+  Ypar: 3.5,          // tangential interlock stiffness along T (|T| = 1 equilibrium)
+  Yperp: 3.5,         // normal packing stiffness along N (|N| = 1 equilibrium)
+  v0: 0.70,           // initial forward impulse of the aligned group
+  archHalfW: 16.0,    // half-width L of the arch in grid cells
+  archSagitta: 7.0,   // initial upward arch curvature (y_center - y_tips > 0 => ⌒)
+  archThick: 4.0,     // finite thickness of the aligned group
+  fluidOn: true,      // Fluid-OFF ablation toggle (false => p = 0, nuB = 0, nuS = 0)
+  dt: 0.04,
+};
+
+function mcLimiter(dm, dp) {
+  if (dm * dp <= 0) return 0;
+  const c = 0.5 * (dm + dp);
+  const a = 2.0 * dm;
+  const b = 2.0 * dp;
+  const s = c > 0 ? 1 : -1;
+  return s * Math.min(Math.abs(a), Math.abs(b), Math.abs(c));
+}
+
+function catmullRom(p0, p1, p2, p3, t) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return 0.5 * (
+    (2 * p1) +
+    (-p0 + p2) * t +
+    (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+    (-p0 + 3 * p1 - 3 * p2 + p3) * t3
+  );
+}
+
+function sampleBicubicClamped(arr, N, x, y) {
+  let wx = x % N; if (wx < 0) wx += N;
+  if (wx >= N) wx = 0;
+  let wy = y % N; if (wy < 0) wy += N;
+  if (wy >= N) wy = 0;
+  const ix = Math.floor(wx);
+  const iy = Math.floor(wy);
+  const fx = wx - ix;
+  const fy = wy - iy;
+
+  const xm1 = (ix - 1 + N) % N;
+  const x0 = ix;
+  const x1 = (ix + 1) % N;
+  const x2 = (ix + 2) % N;
+
+  let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+  let minV = Infinity, maxV = -Infinity;
+
+  for (let j = -1; j <= 2; j++) {
+    const yy = (iy + j + N) % N;
+    const row = yy * N;
+    const v0 = arr[row + xm1];
+    const v1 = arr[row + x0];
+    const v2 = arr[row + x1];
+    const v3 = arr[row + x2];
+    if (j === 0 || j === 1) {
+      if (v1 < minV) minV = v1;
+      if (v1 > maxV) maxV = v1;
+      if (v2 < minV) minV = v2;
+      if (v2 > maxV) maxV = v2;
+    }
+    const val = catmullRom(v0, v1, v2, v3, fx);
+    if (j === -1) c0 = val;
+    else if (j === 0) c1 = val;
+    else if (j === 1) c2 = val;
+    else c3 = val;
+  }
+  const out = catmullRom(c0, c1, c2, c3, fy);
+  if (out < minV) return minV;
+  if (out > maxV) return maxV;
+  return out;
+}
+
+class MSVASolver {
+  constructor(userParams = {}) {
+    this.p = { ...DEFAULT_PARAMS, ...userParams };
+    const N = this.p.N;
+    this.N = N;
+    const size = N * N;
+
+    // Primary state
+    this.rho = new Float64Array(size);
+    this.jx = new Float64Array(size);
+    this.jy = new Float64Array(size);
+    this.chi = new Float64Array(size);
+    this.w = new Float64Array(size);
+    this.S = new Float64Array(size);
+    this.Tx = new Float64Array(size);
+    this.Ty = new Float64Array(size);
+    this.Nx = new Float64Array(size);
+    this.Ny = new Float64Array(size);
+
+    // RK2 stage-0 backups
+    this.rho0Arr = new Float64Array(size);
+    this.jx0Arr = new Float64Array(size);
+    this.jy0Arr = new Float64Array(size);
+    this.chi0Arr = new Float64Array(size);
+    this.w0Arr = new Float64Array(size);
+    this.S0Arr = new Float64Array(size);
+    this.Tx0Arr = new Float64Array(size);
+    this.Ty0Arr = new Float64Array(size);
+    this.Nx0Arr = new Float64Array(size);
+    this.Ny0Arr = new Float64Array(size);
+
+    // Derived & flux scratch
+    this.vx = new Float64Array(size);
+    this.vy = new Float64Array(size);
+    this.press = new Float64Array(size);
+    this.divV = new Float64Array(size); // vertex-centered div(v) at (i+1/2, j+1/2)
+    this.sxx = new Float64Array(size);
+    this.sxy = new Float64Array(size);
+    this.syy = new Float64Array(size);
+
+    this.F_rho = new Float64Array(size);
+    this.F_jx = new Float64Array(size);
+    this.F_jy = new Float64Array(size);
+    this.G_rho = new Float64Array(size);
+    this.G_jx = new Float64Array(size);
+    this.G_jy = new Float64Array(size);
+
+    this.STmp = new Float64Array(size);
+    this.TxTmp = new Float64Array(size);
+    this.TyTmp = new Float64Array(size);
+    this.NxTmp = new Float64Array(size);
+    this.NyTmp = new Float64Array(size);
+    this.chiTmp = new Float64Array(size);
+    this.wTmp = new Float64Array(size);
+
+    this.time = 0;
+    this.stepCount = 0;
+    this.unstable = false;
+    this.initArch();
+  }
+
+  initArch() {
+    const N = this.N;
+    const { rho0, alphaRho, v0, archHalfW, archSagitta, archThick } = this.p;
+    const cx = N * 0.5;
+    const cy = N * 0.40;
+    this.initCy = cy;
+
+    const samples = 400;
+    const xs = new Float64Array(samples + 1);
+    const ys = new Float64Array(samples + 1);
+    const txs = new Float64Array(samples + 1);
+    const tys = new Float64Array(samples + 1);
+    for (let k = 0; k <= samples; k++) {
+      const u = -1 + (2 * k) / samples;
+      xs[k] = cx + archHalfW * u;
+      ys[k] = cy + archSagitta * (1 - u * u);
+      const dxdu = archHalfW;
+      const dydu = -2 * archSagitta * u;
+      const len = Math.hypot(dxdu, dydu);
+      txs[k] = dxdu / len;
+      tys[k] = dydu / len;
+    }
+
+    const halfT = archThick * 0.5;
+    const edgeW = 1.4;
+
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const idx = j * N + i;
+        let bestD2 = Infinity;
+        let bestK = 0;
+        for (let k = 0; k <= samples; k++) {
+          const dx = i - xs[k];
+          const dy = j - ys[k];
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            bestK = k;
+          }
+        }
+        const d = Math.sqrt(bestD2);
+        const sVal = 0.5 * (1 - Math.tanh((d - halfT) / edgeW));
+        const S = sVal < 1e-6 ? 0 : (sVal > 1 - 1e-6 ? 1 : sVal);
+
+        const tx = txs[bestK];
+        const ty = tys[bestK];
+        const nx = -ty;
+        const ny = tx;
+
+        this.S[idx] = S;
+        this.Tx[idx] = tx;
+        this.Ty[idx] = ty;
+        this.Nx[idx] = nx;
+        this.Ny[idx] = ny;
+
+        const rhoEq = rho0 * (1 + alphaRho * S);
+        this.rho[idx] = rhoEq;
+        const vyInit = v0 * S;
+        this.jx[idx] = 0;
+        this.jy[idx] = rhoEq * vyInit;
+
+        this.chi[idx] = 0;
+        this.w[idx] = 0;
+      }
+    }
+
+    this.time = 0;
+    this.stepCount = 0;
+    this.unstable = false;
+    this.computeDerived();
+    this.initialMass = this.totalMass();
+    const mom = this.totalMomentum();
+    this.initialPx = mom.px;
+    this.initialPy = mom.py;
+  }
+
+  computeDerived() {
+    const N = this.N;
+    const { rho0, alphaRho, K1, Ypar, Yperp, fluidOn } = this.p;
+    const size = N * N;
+
+    for (let idx = 0; idx < size; idx++) {
+      const r = this.rho[idx];
+      if (!Number.isFinite(r) || r <= 0.02) {
+        this.unstable = true;
+      }
+      const invR = 1.0 / Math.max(r, 0.05);
+      this.vx[idx] = this.jx[idx] * invR;
+      this.vy[idx] = this.jy[idx] * invR;
+
+      const s = this.S[idx];
+      const rhoEq = rho0 * (1 + alphaRho * s);
+      const eps = (r - rhoEq) / rho0;
+      this.press[idx] = fluidOn ? K1 * (eps - this.chi[idx]) : 0.0;
+
+      // Curvature-neutral diagonal interlock stress (zero shear-locking, zero surface tension)
+      if (s > 1e-5) {
+        const tx = this.Tx[idx], ty = this.Ty[idx];
+        const nx = this.Nx[idx], ny = this.Ny[idx];
+        const tLen = Math.hypot(tx, ty) + 1e-12;
+        const nLen = Math.hypot(nx, ny) + 1e-12;
+        const fT = s * Ypar * (tLen - 1.0) / (tLen * tLen);
+        const fN = s * Yperp * (nLen - 1.0) / (nLen * nLen);
+        this.sxx[idx] = fT * tx * tx + fN * nx * nx;
+        this.sxy[idx] = fT * tx * ty + fN * nx * ny;
+        this.syy[idx] = fT * ty * ty + fN * ny * ny;
+      } else {
+        this.sxx[idx] = 0;
+        this.sxy[idx] = 0;
+        this.syy[idx] = 0;
+      }
+    }
+  }
+
+  // Single conservative Euler stage for hyperbolic + elastic + pressure + shear viscosity + (S,T,N,chi,w)
+  eulerStage(dt) {
+    const N = this.N;
+    const size = N * N;
+    const { rho0, alphaRho, omega0, betaS, nuS, fluidOn } = this.p;
+
+    this.computeDerived();
+    if (this.unstable) return;
+
+    const F_rho = this.F_rho, F_jx = this.F_jx, F_jy = this.F_jy;
+    const G_rho = this.G_rho, G_jx = this.G_jx, G_jy = this.G_jy;
+    const rho = this.rho, jx = this.jx, jy = this.jy;
+    const vx = this.vx, vy = this.vy, press = this.press;
+    const sxx = this.sxx, sxy = this.sxy, syy = this.syy;
+
+    const cWave = fluidOn ? Math.sqrt(this.p.K1 / rho0) : 0.0;
+    const cArch = Math.sqrt(Math.max(this.p.Ypar, this.p.Yperp) / rho0);
+
+    // X-faces
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      for (let i = 0; i < N; i++) {
+        const im = (i - 1 + N) % N;
+        const ip = (i + 1) % N;
+        const ip2 = (i + 2) % N;
+        const idxL = row + i;
+        const idxR = row + ip;
+
+        const rhoL = Math.max(0.05, rho[idxL] + 0.5 * mcLimiter(rho[idxL] - rho[row + im], rho[idxR] - rho[idxL]));
+        const rhoR = Math.max(0.05, rho[idxR] - 0.5 * mcLimiter(rho[idxR] - rho[idxL], rho[row + ip2] - rho[idxR]));
+        const jxL = jx[idxL] + 0.5 * mcLimiter(jx[idxL] - jx[row + im], jx[idxR] - jx[idxL]);
+        const jxR = jx[idxR] - 0.5 * mcLimiter(jx[idxR] - jx[idxL], jx[row + ip2] - jx[idxR]);
+        const jyL = jy[idxL] + 0.5 * mcLimiter(jy[idxL] - jy[row + im], jy[idxR] - jy[idxL]);
+        const jyR = jy[idxR] - 0.5 * mcLimiter(jy[idxR] - jy[idxL], jy[row + ip2] - jy[idxR]);
+
+        const vxL = jxL / rhoL, vxR = jxR / rhoR;
+        const vyL = jyL / rhoL, vyR = jyR / rhoR;
+
+        const sLoc = Math.max(this.S[idxL], this.S[idxR]);
+        const sMax = Math.max(Math.abs(vxL), Math.abs(vxR)) + cWave + cArch * sLoc;
+        const diss = 0.5 * sMax;
+
+        // Pressure & stress reconstructed cleanly at face
+        const pL = press[idxL] + 0.5 * mcLimiter(press[idxL] - press[row + im], press[idxR] - press[idxL]);
+        const pR = press[idxR] - 0.5 * mcLimiter(press[idxR] - press[idxL], press[row + ip2] - press[idxR]);
+
+        F_rho[idxL] = 0.5 * (jxL + jxR) - diss * (rhoR - rhoL);
+
+        const pFace = 0.5 * (pL + pR);
+        const sxxFace = 0.5 * (sxx[idxL] + sxx[idxR]);
+        const sxyFace = 0.5 * (sxy[idxL] + sxy[idxR]);
+        const viscX = fluidOn ? nuS * (vx[idxR] - vx[idxL]) : 0.0;
+        const viscY = fluidOn ? nuS * (vy[idxR] - vy[idxL]) : 0.0;
+
+        F_jx[idxL] = 0.5 * (jxL * vxL + jxR * vxR) - diss * (jxR - jxL) + pFace - sxxFace - viscX;
+        F_jy[idxL] = 0.5 * (jyL * vxL + jyR * vxR) - diss * (jyR - jyL) - sxyFace - viscY;
+      }
+    }
+
+    // Y-faces
+    for (let j = 0; j < N; j++) {
+      const jm = ((j - 1 + N) % N) * N;
+      const row = j * N;
+      const jp = ((j + 1) % N) * N;
+      const jp2 = ((j + 2) % N) * N;
+      for (let i = 0; i < N; i++) {
+        const idxL = row + i;
+        const idxR = jp + i;
+
+        const rhoL = Math.max(0.05, rho[idxL] + 0.5 * mcLimiter(rho[idxL] - rho[jm + i], rho[idxR] - rho[idxL]));
+        const rhoR = Math.max(0.05, rho[idxR] - 0.5 * mcLimiter(rho[idxR] - rho[idxL], rho[jp2 + i] - rho[idxR]));
+        const jxL = jx[idxL] + 0.5 * mcLimiter(jx[idxL] - jx[jm + i], jx[idxR] - jx[idxL]);
+        const jxR = jx[idxR] - 0.5 * mcLimiter(jx[idxR] - jx[idxL], jx[jp2 + i] - jx[idxR]);
+        const jyL = jy[idxL] + 0.5 * mcLimiter(jy[idxL] - jy[jm + i], jy[idxR] - jy[idxL]);
+        const jyR = jy[idxR] - 0.5 * mcLimiter(jy[idxR] - jy[idxL], jy[jp2 + i] - jy[idxR]);
+
+        const vxL = jxL / rhoL, vxR = jxR / rhoR;
+        const vyL = jyL / rhoL, vyR = jyR / rhoR;
+
+        const sLoc = Math.max(this.S[idxL], this.S[idxR]);
+        const sMax = Math.max(Math.abs(vyL), Math.abs(vyR)) + cWave + cArch * sLoc;
+        const diss = 0.5 * sMax;
+
+        const pL = press[idxL] + 0.5 * mcLimiter(press[idxL] - press[jm + i], press[idxR] - press[idxL]);
+        const pR = press[idxR] - 0.5 * mcLimiter(press[idxR] - press[idxL], press[jp2 + i] - press[idxR]);
+
+        G_rho[idxL] = 0.5 * (jyL + jyR) - diss * (rhoR - rhoL);
+
+        const pFace = 0.5 * (pL + pR);
+        const sxyFace = 0.5 * (sxy[idxL] + sxy[idxR]);
+        const syyFace = 0.5 * (syy[idxL] + syy[idxR]);
+        const viscX = fluidOn ? nuS * (vx[idxR] - vx[idxL]) : 0.0;
+        const viscY = fluidOn ? nuS * (vy[idxR] - vy[idxL]) : 0.0;
+
+        G_jx[idxL] = 0.5 * (jxL * vyL + jxR * vyR) - diss * (jxR - jxL) - sxyFace - viscX;
+        G_jy[idxL] = 0.5 * (jyL * vyL + jyR * vyR) - diss * (jyR - jyL) + pFace - syyFace - viscY;
+      }
+    }
+
+    // Save current velocity for advection of S, T, N, chi, w
+    const omega0Sq = omega0 * omega0;
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      const jp = ((j + 1) % N) * N;
+      const jm = ((j - 1 + N) % N) * N;
+      for (let i = 0; i < N; i++) {
+        const idx = row + i;
+        const ip = (i + 1) % N;
+        const im = (i - 1 + N) % N;
+
+        const xDep = i - dt * vx[idx];
+        const yDep = j - dt * vy[idx];
+
+        const sAdv = sampleBicubicClamped(this.S, N, xDep, yDep);
+        const txAdv = sampleBicubicClamped(this.Tx, N, xDep, yDep);
+        const tyAdv = sampleBicubicClamped(this.Ty, N, xDep, yDep);
+        const nxAdv = sampleBicubicClamped(this.Nx, N, xDep, yDep);
+        const nyAdv = sampleBicubicClamped(this.Ny, N, xDep, yDep);
+
+        const dvxdx = 0.5 * (vx[row + ip] - vx[row + im]);
+        const dvxdy = 0.5 * (vx[jp + i] - vx[jm + i]);
+        const dvydx = 0.5 * (vy[row + ip] - vy[row + im]);
+        const dvydy = 0.5 * (vy[jp + i] - vy[jm + i]);
+
+        this.STmp[idx] = Math.max(0, Math.min(1, sAdv));
+        // Clamp extreme stretch only as numerical guard (never triggered in normal physics)
+        this.TxTmp[idx] = txAdv + dt * (txAdv * dvxdx + tyAdv * dvxdy);
+        this.TyTmp[idx] = tyAdv + dt * (txAdv * dvydx + tyAdv * dvydy);
+        this.NxTmp[idx] = nxAdv + dt * (nxAdv * dvxdx + nyAdv * dvxdy);
+        this.NyTmp[idx] = nyAdv + dt * (nxAdv * dvydx + nyAdv * dvydy);
+
+        if (fluidOn) {
+          const chiAdv = sampleBicubicClamped(this.chi, N, xDep, yDep);
+          const wAdv = sampleBicubicClamped(this.w, N, xDep, yDep);
+          const rhoEq = rho0 * (1 + alphaRho * this.S[idx]);
+          const eps = (rho[idx] - rhoEq) / rho0;
+          const mob = 1.0 - betaS * this.S[idx];
+          this.chiTmp[idx] = chiAdv + dt * wAdv;
+          this.wTmp[idx] = wAdv + dt * omega0Sq * mob * (eps - chiAdv);
+        } else {
+          this.chiTmp[idx] = 0;
+          this.wTmp[idx] = 0;
+        }
+      }
+    }
+
+    // Apply conservative updates to rho, jx, jy
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      const jm = ((j - 1 + N) % N) * N;
+      for (let i = 0; i < N; i++) {
+        const im = (i - 1 + N) % N;
+        const idx = row + i;
+        rho[idx] -= dt * ((F_rho[idx] - F_rho[row + im]) + (G_rho[idx] - G_rho[jm + i]));
+        jx[idx] -= dt * ((F_jx[idx] - F_jx[row + im]) + (G_jx[idx] - G_jx[jm + i]));
+        jy[idx] -= dt * ((F_jy[idx] - F_jy[row + im]) + (G_jy[idx] - G_jy[jm + i]));
+      }
+    }
+
+    this.S.set(this.STmp);
+    this.Tx.set(this.TxTmp);
+    this.Ty.set(this.TyTmp);
+    this.Nx.set(this.NxTmp);
+    this.Ny.set(this.NyTmp);
+    this.chi.set(this.chiTmp);
+    this.w.set(this.wTmp);
+  }
+
+  // Compact vertex-centered conservative bulk viscosity: dj/dt = +grad(nuB * div(v))
+  // Exact telescoping conservation of total momentum!
+  applyBulkViscosity(dt) {
+    const { nuB, fluidOn } = this.p;
+    if (!fluidOn || nuB <= 0) return;
+
+    const N = this.N;
+    const size = N * N;
+    const rho = this.rho, jx = this.jx, jy = this.jy;
+    const vx = this.vx, vy = this.vy, divV = this.divV;
+
+    // Max eigenvalue of vertex-centered grad(div) on 2D grid is 2.0/dx^2 -> dtSub * nuB * 2 < 0.8 => dtSub * nuB < 0.38
+    const nSub = Math.max(1, Math.ceil((nuB * dt) / 0.28));
+    const dtSub = dt / nSub;
+    const coef = dtSub * nuB * 0.5;
+
+    for (let sub = 0; sub < nSub; sub++) {
+      for (let idx = 0; idx < size; idx++) {
+        const invR = 1.0 / Math.max(rho[idx], 0.05);
+        vx[idx] = jx[idx] * invR;
+        vy[idx] = jy[idx] * invR;
+      }
+
+      // Compute div(v) at cell corner (i+1/2, j+1/2), stored at index j*N + i
+      for (let j = 0; j < N; j++) {
+        const row = j * N;
+        const jp = ((j + 1) % N) * N;
+        for (let i = 0; i < N; i++) {
+          const ip = (i + 1) % N;
+          const dvx = 0.5 * ((vx[row + ip] - vx[row + i]) + (vx[jp + ip] - vx[jp + i]));
+          const dvy = 0.5 * ((vy[jp + i] - vy[row + i]) + (vy[jp + ip] - vy[row + ip]));
+          divV[row + i] = dvx + dvy;
+        }
+      }
+
+      // Conservative update: at cell (i,j), x-flux at (i+1/2,j) is 0.5*(divV[i,j] + divV[i,j-1]),
+      // y-flux at (i,j+1/2) is 0.5*(divV[i,j] + divV[i-1,j]). Exact divergence!
+      for (let j = 0; j < N; j++) {
+        const row = j * N;
+        const jm = ((j - 1 + N) % N) * N;
+        for (let i = 0; i < N; i++) {
+          const im = (i - 1 + N) % N;
+          const dNE = divV[row + i];
+          const dSE = divV[jm + i];
+          const dNW = divV[row + im];
+          const dSW = divV[jm + im];
+          const idx = row + i;
+          jx[idx] += coef * ((dNE + dSE) - (dNW + dSW));
+          jy[idx] += coef * ((dNE + dNW) - (dSE + dSW));
+        }
+      }
+    }
+  }
+
+  step(dtOverride) {
+    if (this.unstable) return;
+    const dt = dtOverride ?? this.p.dt;
+    const size = this.N * this.N;
+
+    // Strang-split half bulk viscosity
+    this.applyBulkViscosity(0.5 * dt);
+
+    // SSP-RK2 (Heun): u* = E(u0, dt); u** = E(u*, dt); u1 = 0.5*(u0 + u**)
+    this.rho0Arr.set(this.rho);
+    this.jx0Arr.set(this.jx);
+    this.jy0Arr.set(this.jy);
+    this.chi0Arr.set(this.chi);
+    this.w0Arr.set(this.w);
+    this.S0Arr.set(this.S);
+    this.Tx0Arr.set(this.Tx);
+    this.Ty0Arr.set(this.Ty);
+    this.Nx0Arr.set(this.Nx);
+    this.Ny0Arr.set(this.Ny);
+
+    this.eulerStage(dt);
+    if (this.unstable) return;
+    this.eulerStage(dt);
+    if (this.unstable) return;
+
+    for (let i = 0; i < size; i++) {
+      this.rho[i] = 0.5 * (this.rho0Arr[i] + this.rho[i]);
+      this.jx[i] = 0.5 * (this.jx0Arr[i] + this.jx[i]);
+      this.jy[i] = 0.5 * (this.jy0Arr[i] + this.jy[i]);
+      this.chi[i] = 0.5 * (this.chi0Arr[i] + this.chi[i]);
+      this.w[i] = 0.5 * (this.w0Arr[i] + this.w[i]);
+      this.S[i] = 0.5 * (this.S0Arr[i] + this.S[i]);
+      this.Tx[i] = 0.5 * (this.Tx0Arr[i] + this.Tx[i]);
+      this.Ty[i] = 0.5 * (this.Ty0Arr[i] + this.Ty[i]);
+      this.Nx[i] = 0.5 * (this.Nx0Arr[i] + this.Nx[i]);
+      this.Ny[i] = 0.5 * (this.Ny0Arr[i] + this.Ny[i]);
+    }
+
+    // Strang-split second half bulk viscosity
+    this.applyBulkViscosity(0.5 * dt);
+
+    this.time += dt;
+    this.stepCount++;
+    this.computeDerived();
+  }
+
+  totalMass() {
+    let m = 0;
+    const rho = this.rho;
+    for (let i = 0; i < rho.length; i++) m += rho[i];
+    return m;
+  }
+
+  totalMomentum() {
+    let px = 0, py = 0;
+    const jx = this.jx, jy = this.jy;
+    for (let i = 0; i < jx.length; i++) {
+      px += jx[i];
+      py += jy[i];
+    }
+    return { px, py };
+  }
+
+  diagnostics() {
+    const N = this.N;
+    const { rho0, alphaRho, K1, omega0, betaS, Ypar, Yperp, archHalfW, fluidOn } = this.p;
+    let mass = 0, px = 0, py = 0;
+    let ke = 0, ep = 0, echi = 0, earch = 0;
+    let sSum = 0, sxSum = 0, sySum = 0, sMax = 0;
+
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      for (let i = 0; i < N; i++) {
+        const idx = row + i;
+        const r = this.rho[idx];
+        const vx = this.vx[idx], vy = this.vy[idx];
+        const s = this.S[idx];
+        mass += r;
+        px += this.jx[idx];
+        py += this.jy[idx];
+        ke += 0.5 * r * (vx * vx + vy * vy);
+
+        if (fluidOn) {
+          const rhoEq = rho0 * (1 + alphaRho * s);
+          const eps = (r - rhoEq) / rho0;
+          ep += 0.5 * K1 * (eps - this.chi[idx]) ** 2;
+          const mChi = (K1 / (omega0 * omega0)) / Math.max(1 - betaS * s, 0.05);
+          echi += 0.5 * mChi * this.w[idx] ** 2;
+        }
+
+        if (s > 1e-5) {
+          const tLen = Math.hypot(this.Tx[idx], this.Ty[idx]);
+          const nLen = Math.hypot(this.Nx[idx], this.Ny[idx]);
+          earch += 0.5 * s * (Ypar * (tLen - 1) ** 2 + Yperp * (nLen - 1) ** 2);
+          sSum += s;
+          sxSum += s * i;
+          sySum += s * j;
+          if (s > sMax) sMax = s;
+        }
+      }
+    }
+
+    const cx = sSum > 0 ? sxSum / sSum : N * 0.5;
+    const cy = sSum > 0 ? sySum / sSum : N * 0.5;
+
+    let centerY = 0, centerW = 0;
+    let tipY = 0, tipW = 0;
+    let minX = N, maxX = 0;
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      for (let i = 0; i < N; i++) {
+        const s = this.S[row + i];
+        if (s > 0.25) {
+          if (i < minX) minX = i;
+          if (i > maxX) maxX = i;
+          const dx = Math.abs(i - cx);
+          if (dx < archHalfW * 0.28) {
+            centerY += s * j;
+            centerW += s;
+          } else if (dx > archHalfW * 0.60) {
+            tipY += s * j;
+            tipW += s;
+          }
+        }
+      }
+    }
+    const yCenter = centerW > 0 ? centerY / centerW : cy;
+    const yTips = tipW > 0 ? tipY / tipW : cy;
+    const sagitta = yCenter - yTips; // > 0 => ⌒, < 0 => ⌣
+
+    const rOuter = 2.3 * archHalfW;
+    const rOuter2 = rOuter * rOuter;
+    let outerMaxP = 0, outerSumP2 = 0, outerCount = 0;
+    let peakP = 0;
+    for (let j = 0; j < N; j++) {
+      const row = j * N;
+      for (let i = 0; i < N; i++) {
+        const pAbs = Math.abs(this.press[row + i]);
+        if (pAbs > peakP) peakP = pAbs;
+        const dx = i - cx;
+        const dy = j - cy;
+        if (dx * dx + dy * dy > rOuter2) {
+          if (pAbs > outerMaxP) outerMaxP = pAbs;
+          outerSumP2 += pAbs * pAbs;
+          outerCount++;
+        }
+      }
+    }
+    const outerRmsP = outerCount > 0 ? Math.sqrt(outerSumP2 / outerCount) : 0;
+
+    const sampleBox = (x0, y0, rad) => {
+      let sum = 0, cnt = 0;
+      const ix0 = Math.round(x0), iy0 = Math.round(y0), r = Math.round(rad);
+      for (let dj = -r; dj <= r; dj++) {
+        const jj = (iy0 + dj + N) % N;
+        for (let di = -r; di <= r; di++) {
+          const ii = (ix0 + di + N) % N;
+          sum += this.press[jj * N + ii];
+          cnt++;
+        }
+      }
+      return cnt > 0 ? sum / cnt : 0;
+    };
+
+    const pCrown = sampleBox(cx, yCenter + 6, 3);
+    const pChapel = sampleBox(cx, Math.min(yCenter, yTips) - 6, 3);
+    const pLeftShoulder = sampleBox(cx - archHalfW * 0.78, yTips + 5, 3);
+    const pRightShoulder = sampleBox(cx + archHalfW * 0.78, yTips + 5, 3);
+    const pShoulders = 0.5 * (pLeftShoulder + pRightShoulder);
+
+    return {
+      time: this.time,
+      unstable: this.unstable,
+      mass,
+      massErr: Math.abs(mass - this.initialMass) / this.initialMass,
+      px,
+      py,
+      pyErr: Math.abs(py - this.initialPy) / (Math.abs(this.initialPy) + 1e-12),
+      ke,
+      ep,
+      echi,
+      earch,
+      etot: ke + ep + echi + earch,
+      cx,
+      cy,
+      yCenter,
+      yTips,
+      sagitta,
+      archWidth: maxX >= minX ? maxX - minX : 0,
+      sArea: sSum,
+      sMax,
+      peakP,
+      outerMaxP,
+      outerRmsP,
+      pCrown,
+      pShoulders,
+      pChapel,
+    };
+  }
+}
+
+
+const FIXED_P_SCALE = 0.25;
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+const slNuB = document.getElementById('slNuB');
+const slOmega0 = document.getElementById('slOmega0');
+const slK1 = document.getElementById('slK1');
+const slV0 = document.getElementById('slV0');
+const slY = document.getElementById('slY');
+
+const valNuB = document.getElementById('valNuB');
+const valOmega0 = document.getElementById('valOmega0');
+const valK1 = document.getElementById('valK1');
+const valV0 = document.getElementById('valV0');
+const valY = document.getElementById('valY');
+
+const btnPause = document.getElementById('btnPause');
+const btnReset = document.getElementById('btnReset');
+const btnFluidToggle = document.getElementById('btnFluidToggle');
+
+const mTime = document.getElementById('mTime');
+const mSag = document.getElementById('mSag');
+const mPy = document.getElementById('mPy');
+const mPyErr = document.getElementById('mPyErr');
+const mEnergy = document.getElementById('mEnergy');
+const mOuter = document.getElementById('mOuter');
+const mZones = document.getElementById('mZones');
+const mStride = document.getElementById('mStride');
+
+let fluidOn = true;
+let paused = false;
+let sim = null;
+let yCenter0 = 0;
+let imgData = null;
+
+function readParams() {
+  const Y = parseFloat(slY.value);
+  return {
+    N: 128,
+    K1: parseFloat(slK1.value),
+    omega0: parseFloat(slOmega0.value),
+    nuB: parseFloat(slNuB.value),
+    nuS: 0.015,
+    Ypar: Y,
+    Yperp: Y,
+    v0: parseFloat(slV0.value),
+    fluidOn,
+    dt: 0.04,
+  };
+}
+
+function resetSim() {
+  sim = new MSVASolver(readParams());
+  if (!fluidOn && sim.p.v0 > 0) {
+    // Co-moving Fluid-OFF translation check (uniform velocity, zero medium coupling)
+    for (let i = 0; i < sim.N * sim.N; i++) {
+      sim.jx[i] = 0;
+      sim.jy[i] = sim.rho[i] * sim.p.v0;
+    }
+    sim.computeDerived();
+    const m = sim.totalMomentum();
+    sim.initialPx = m.px;
+    sim.initialPy = m.py;
+  }
+  const d0 = sim.diagnostics();
+  yCenter0 = d0.yCenter;
+  canvas.width = sim.N;
+  canvas.height = sim.N;
+  imgData = ctx.createImageData(sim.N, sim.N);
+  render();
+  updateTelemetry(d0);
+}
+
+function render() {
+  const N = sim.N;
+  const data = imgData.data;
+  const press = sim.press;
+  const S = sim.S;
+
+  for (let j = 0; j < N; j++) {
+    const physJ = N - 1 - j;
+    const rowP = physJ * N;
+    const rowO = j * N;
+    for (let i = 0; i < N; i++) {
+      const idx = rowP + i;
+      const pNorm = Math.max(-1, Math.min(1, press[idx] / FIXED_P_SCALE));
+      const s = S[idx];
+
+      let r = 0, g = 0, b = 0;
+      if (pNorm > 0) {
+        const a = Math.pow(pNorm, 0.85);
+        r = (255 * a) | 0;
+        g = (28 * a * a) | 0;
+        b = (18 * a * a) | 0;
+      } else if (pNorm < 0) {
+        const a = Math.pow(-pNorm, 0.85);
+        r = (28 * a * a) | 0;
+        g = (135 * a) | 0;
+        b = (255 * a) | 0;
+      }
+
+      if (s > 0.08) {
+        const alpha = Math.min(1, s * 1.15);
+        r = (r * (1 - alpha) + 232 * alpha) | 0;
+        g = (g * (1 - alpha) + 236 * alpha) | 0;
+        b = (b * (1 - alpha) + 242 * alpha) | 0;
+      }
+
+      const o = (rowO + i) * 4;
+      data[o] = r;
+      data[o + 1] = g;
+      data[o + 2] = b;
+      data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function updateTelemetry(d) {
+  mTime.textContent = d.time.toFixed(2);
+  mSag.textContent = (d.sagitta >= 0 ? '+' : '') + d.sagitta.toFixed(2);
+  mSag.className = 'v ' + (d.sagitta < -0.5 ? 'pass' : '');
+  mPy.textContent = d.py.toFixed(1);
+  mPyErr.textContent = d.pyErr.toExponential(1);
+  mEnergy.textContent = `${d.ke.toFixed(1)} / ${d.etot.toFixed(1)}`;
+  const outPct = 100 * d.outerMaxP / FIXED_P_SCALE;
+  mOuter.textContent = `${outPct.toFixed(1)}%`;
+  mOuter.className = 'v ' + (outPct < 10 ? 'pass' : 'fail');
+  mZones.textContent = `${d.pCrown >= 0 ? '+' : ''}${d.pCrown.toFixed(2)} / ${d.pChapel >= 0 ? '+' : ''}${d.pChapel.toFixed(2)}`;
+  const adv = d.yCenter - yCenter0;
+  mStride.textContent = (adv >= 0 ? '+' : '') + adv.toFixed(2);
+}
+
+function syncLabels() {
+  valNuB.textContent = parseFloat(slNuB.value).toFixed(1);
+  valOmega0.textContent = parseFloat(slOmega0.value).toFixed(2);
+  valK1.textContent = parseFloat(slK1.value).toFixed(2);
+  valV0.textContent = parseFloat(slV0.value).toFixed(2);
+  valY.textContent = parseFloat(slY.value).toFixed(2);
+}
+
+for (const sl of [slNuB, slOmega0, slK1, slY]) {
+  sl.addEventListener('input', () => {
+    syncLabels();
+    const p = readParams();
+    sim.p.nuB = p.nuB;
+    sim.p.omega0 = p.omega0;
+    sim.p.K1 = p.K1;
+    sim.p.Ypar = p.Ypar;
+    sim.p.Yperp = p.Yperp;
+  });
+}
+slV0.addEventListener('input', () => {
+  syncLabels();
+  resetSim();
+});
+
+btnPause.addEventListener('click', () => {
+  paused = !paused;
+  btnPause.textContent = paused ? 'Resume' : 'Pause';
+});
+
+btnReset.addEventListener('click', () => {
+  resetSim();
+});
+
+btnFluidToggle.addEventListener('click', () => {
+  fluidOn = !fluidOn;
+  btnFluidToggle.textContent = fluidOn ? 'Fluid: ON (Coupled)' : 'Fluid: OFF (Ablation)';
+  btnFluidToggle.className = fluidOn ? '' : 'fluid-off';
+  resetSim();
+});
+
+let frameCounter = 0;
+function loop() {
+  if (!paused && sim && !sim.unstable) {
+    // 2 simulation substeps per animation frame for smooth real-time viewing
+    sim.step();
+    sim.step();
+    render();
+    frameCounter++;
+    if (frameCounter % 4 === 0) {
+      updateTelemetry(sim.diagnostics());
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+syncLabels();
+resetSim();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
