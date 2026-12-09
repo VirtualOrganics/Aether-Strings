@@ -153,8 +153,8 @@
           <input id="slKc" type="range" min="0.00" max="5.00" step="0.10" value="0.00" />
         </div>
         <div class="slider-group">
-          <div class="slider-head"><span>Arch Inertia Scale</span><span class="val" id="valMass">1.00×</span></div>
-          <input id="slMass" type="range" min="0.25" max="3.00" step="0.05" value="1.00" />
+          <div class="slider-head"><span>Arch Inertia Scale</span><span class="val" id="valMass">2.80×</span></div>
+          <input id="slMass" type="range" min="0.25" max="5.00" step="0.05" value="2.80" />
         </div>
         <div class="slider-group">
           <div class="slider-head"><span>Initial Speed v₀</span><span class="val" id="valV0">1.15</span></div>
@@ -203,10 +203,10 @@
     },
     {
       id: 1, name: 'O2: Deep Kelvin Wake',
-      c: 1.35, ld: 4.75, Kc: 2.10, massScale: 1.00, v0: 1.15,
+      c: 1.35, ld: 4.75, Kc: 0.00, massScale: 2.80, v0: 1.15,
       nu: 0.008, dt: 0.09, substeps: 3, deltaScale: 0.50,
-      desc: 'O2 Deep-Water Dispersive Kelvin Wake + Concrete Wall: exact conservative Helmholtz-Boussinesq stress (1−ℓ²∇²)Φ=gη + |η|^1.8 wall, default compact scale 0.35×.',
-      hint: '<b>O2 Kelvin + Wall (v11.0 Default):</b> Compact 0.35× arch with ℓ_d=4.75 dispersion + K_c=2.10 concrete wall builds flanking blue shoulders and a centered red rear chapel core.'
+      desc: 'O2 Deep-Water Dispersive Kelvin Wake: exact conservative Helmholtz-Boussinesq stress (1−ℓ²∇²)Φ=gη, compact 0.35× arch with high arch inertia (2.80×).',
+      hint: '<b>O2 Kelvin Wake (v11.0 Default):</b> Compact 0.35× arch with ℓ_d=4.75 dispersion, K_c=0.00, and 2.80× arch inertia.'
     },
     {
       id: 2, name: 'O3: Concrete Nonlinear',
