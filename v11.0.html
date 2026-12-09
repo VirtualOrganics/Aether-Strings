@@ -132,7 +132,8 @@
         <button id="btnView" class="ctrl">View: Height R/B</button>
       </div>
       <div class="btn-row">
-        <button id="btnFluid" class="ctrl">Medium: ON (Coupled)</button>
+        <button id="btnInput" class="ctrl">Input: Hollow Arch</button>
+        <button id="btnFluid" class="ctrl">Medium: ON</button>
       </div>
 
       <div class="sliders">
@@ -151,6 +152,10 @@
         <div class="slider-group">
           <div class="slider-head"><span>Concrete Wall K_c (|η|^1.8)</span><span class="val" id="valKc">0.00</span></div>
           <input id="slKc" type="range" min="0.00" max="5.00" step="0.10" value="0.00" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Weak-Wave Damp (Far)</span><span class="val" id="valWdamp">0.35</span></div>
+          <input id="slWdamp" type="range" min="0.00" max="1.20" step="0.05" value="0.35" />
         </div>
         <div class="slider-group">
           <div class="slider-head"><span>Arch Inertia Scale</span><span class="val" id="valMass">2.80×</span></div>
@@ -196,39 +201,42 @@
   const OPTIONS = [
     {
       id: 0, name: 'O1: Shallow Depth (Fr>1)',
-      c: 0.45, ld: 0.0, Kc: 0.0, massScale: 1.00, v0: 1.15,
+      c: 0.45, ld: 0.0, Kc: 0.0, wdamp: 0.00, massScale: 1.00, v0: 1.15,
       nu: 0.015, dt: 0.09, substeps: 3, deltaScale: 0.55,
       desc: 'O1 Shallow-Water 3D-Depth (Saint-Venant, Fr = V/c > 1): incompressible bulk + finite depth H=1. Wave speed c=√(gH) < V prevents any wave from outrunning the bow.',
-      hint: '<b>O1 Shallow Supercritical:</b> Try raising <b>Wave Speed c</b> past v₀ (Fr&lt;1) to see wild forward waves return, or toggle <b>Body: Boat (Const V)</b> + <b>View: Shaded Water</b>.'
+      hint: '<b>O1 Shallow Supercritical:</b> Try raising <b>Wave Speed c</b> past v₀ (Fr&lt;1) to see wild forward waves return, or toggle <b>Input: Bell Bulge (Med)</b> / <b>Filled Bulge</b>.'
     },
     {
       id: 1, name: 'O2: Deep Kelvin Wake',
-      c: 1.35, ld: 4.75, Kc: 0.00, massScale: 2.80, v0: 1.15,
+      c: 1.35, ld: 4.75, Kc: 0.00, wdamp: 0.35, massScale: 2.80, v0: 1.15,
       nu: 0.008, dt: 0.09, substeps: 3, deltaScale: 0.50,
-      desc: 'O2 Deep-Water Dispersive Kelvin Wake: exact conservative Helmholtz-Boussinesq stress (1−ℓ²∇²)Φ=gη, compact 0.35× arch with high arch inertia (2.80×).',
-      hint: '<b>O2 Kelvin Wake (v11.0 Default):</b> Compact 0.35× arch with ℓ_d=4.75 dispersion, K_c=0.00, and 2.80× arch inertia.'
+      desc: 'O2 Deep-Water Dispersive Kelvin Wake: exact conservative Helmholtz-Boussinesq stress (1−ℓ²∇²)Φ=gη, compact 0.35× scale, 2.80× inertia, amplitude-gated weak-wave damping.',
+      hint: '<b>O2 Kelvin Wake (v11 Default):</b> Adjust <b>Weak-Wave Damp</b> (0.00–1.20) to quiet spreading far-field ripples while keeping the near arch/chapel sharp, or switch <b>Input</b> to Bell Bulge.'
     },
     {
       id: 2, name: 'O3: Concrete Nonlinear',
-      c: 0.00, ld: 0.0, Kc: 3.20, massScale: 1.00, v0: 0.85,
+      c: 0.00, ld: 0.0, Kc: 3.20, wdamp: 0.20, massScale: 1.00, v0: 0.85,
       nu: 0.008, dt: 0.08, substeps: 3, deltaScale: 0.25,
       desc: 'O3 Concrete-Hard Nonlinear (c₀ = 0 at rest): zero linear outer-sea sound speed + stiff reversible |η|^1.8 restoring wall. Zero precursor waves even if the arch stops dead.',
       hint: '<b>O3 Concrete Nonlinear:</b> Purely nonlinear restoring potential W(η)∝|η|^2.8 — zero linear wave speed in quiet dark sea, high KE↔PE storage.'
     },
     {
       id: 3, name: 'O4: Hybrid Depth+Wall',
-      c: 0.30, ld: 3.0, Kc: 1.80, massScale: 0.80, v0: 1.05,
+      c: 0.30, ld: 3.0, Kc: 1.80, wdamp: 0.25, massScale: 0.80, v0: 1.05,
       nu: 0.008, dt: 0.08, substeps: 3, deltaScale: 0.35,
       desc: 'O4 Concrete-Depth Hybrid: slow supercritical depth wave (Fr≈3.5) + finite-depth dispersion + stiff nonlinear restoring wall paired with a responsive flexible arch.',
       hint: '<b>O4 Hybrid:</b> Combines supercritical bow containment, Kelvin transverse dispersion, and nonlinear concrete push-back with strictly passive E_tot ≤ 100%.'
     }
   ];
 
+  // Input modes: 0 = Hollow Arch (41-node curve), 1 = Bell Bulge (Pure Medium initial push, zero wire), 2 = Filled Bulge (coherent dome body)
+  const INPUT_LABELS = ['Input: Hollow Arch', 'Input: Bell Bulge (Med)', 'Input: Filled Bulge'];
   // Body modes: 0 = Free Flexible Arch (passive), 1 = Rigid Passive Arch, 2 = Const-Speed Boat (Fr calibration control)
   const BODY_LABELS = ['Body: Free Arch', 'Body: Rigid Arch', 'Body: Boat (Const V)'];
   const VIEW_LABELS = ['View: Height R/B', 'View: Shaded Water', 'View: Speed |v|'];
 
   let currentOpt = 1;
+  let inputMode = 0;
   let bodyMode = 0;
   let viewMode = 0;
   let mediumOn = true;
@@ -251,15 +259,31 @@
   const fyAlign = new Float32Array(M_NODES);
   let restSegLen = 2.6;
   let archStartCy = N * 0.25;
+  // Filled Bulge state (used for inputMode 1 & 2)
+  let bulgeX = N * 0.5, bulgeY = N * 0.22, bulgeVx = 0.0, bulgeVy = 1.15;
 
   function activeOpt() { return OPTIONS[currentOpt]; }
   function curHalfW() { return BASE_HALF_W * parseFloat(slScale.value); }
   function curSagitta0() { return BASE_SAGITTA * parseFloat(slScale.value); }
+  function curDomeH() { return curSagitta0() * 1.15; }
   function curTotalMass() { return BASE_ARCH_MASS * parseFloat(slMass.value) * parseFloat(slScale.value); }
+
+  function packBulgeColumnNodes() {
+    const hw = curHalfW(), hD = curDomeH();
+    for (let k = 0; k < M_NODES; k++) {
+      const u = -1.0 + 2.0 * (k / N_SEGS);
+      const topH = hD * Math.cos(Math.PI * 0.5 * u);
+      nodeUniform[k * 4 + 0] = bulgeX + u * hw;
+      nodeUniform[k * 4 + 1] = bulgeY + 0.5 * topH;
+      nodeUniform[k * 4 + 2] = bulgeVx;
+      nodeUniform[k * 4 + 3] = bulgeVy;
+    }
+  }
 
   function initArch(v0) {
     const cx = N * 0.5;
     const yTip = N * 0.22;
+    bulgeX = cx; bulgeY = yTip; bulgeVx = 0.0; bulgeVy = v0;
     const hw = curHalfW(), sag = curSagitta0();
     const R = (hw * hw + sag * sag) / (2.0 * sag);
     const yCirc = yTip + sag - R;
@@ -273,8 +297,9 @@
       nodeVy[k] = v0;
     }
     restSegLen = Math.hypot(nodeX[1] - nodeX[0], nodeY[1] - nodeY[0]);
-    archStartCy = getCenter().cy;
-    packNodeUniform();
+    archStartCy = (inputMode === 0) ? getCenter().cy : (bulgeY + 0.4 * curDomeH());
+    if (inputMode === 2) packBulgeColumnNodes();
+    else packNodeUniform();
   }
 
   function packNodeUniform() {
@@ -298,17 +323,21 @@
   }
 
   function getCenter() {
+    if (inputMode !== 0) return { cx: bulgeX, cy: bulgeY + 0.4 * curDomeH() };
     let sx = 0, sy = 0;
     for (let k = 0; k < M_NODES; k++) { sx += nodeX[k]; sy += nodeY[k]; }
     return { cx: sx / M_NODES, cy: sy / M_NODES };
   }
 
   function getSagitta() {
+    if (inputMode !== 0) return curDomeH();
     const mid = (M_NODES - 1) >> 1;
     return nodeY[mid] - 0.5 * (nodeY[0] + nodeY[M_NODES - 1]);
   }
 
   function getArchPy() {
+    if (inputMode === 1) return 0.0;
+    if (inputMode === 2) return curTotalMass() * bulgeVy;
     const mNode = curTotalMass() / M_NODES;
     let py = 0;
     for (let k = 0; k < M_NODES; k++) py += mNode * nodeVy[k];
@@ -316,6 +345,8 @@
   }
 
   function getArchKe() {
+    if (inputMode === 1) return 0.0;
+    if (inputMode === 2) return 0.5 * curTotalMass() * (bulgeVx * bulgeVx + bulgeVy * bulgeVy);
     const mNode = curTotalMass() / M_NODES;
     let ke = 0;
     for (let k = 0; k < M_NODES; k++) ke += 0.5 * mNode * (nodeVx[k] * nodeVx[k] + nodeVy[k] * nodeVy[k]);
@@ -358,7 +389,32 @@
   }
 
   function advanceArch(impBuf, coupled, dt, v0) {
+    // Input mode 1: Pure Medium Bell Bulge (zero foreign body)
+    if (inputMode === 1) return;
+
     const totM = curTotalMass();
+
+    // Input mode 2: Filled Bulge Body (solid bell dome silhouette)
+    if (inputMode === 2) {
+      if (bodyMode === 2) {
+        bulgeVx = 0.0; bulgeVy = v0;
+        bulgeY += v0 * dt;
+      } else {
+        if (coupled) {
+          let jxSum = 0, jySum = 0;
+          for (let k = 0; k < M_NODES; k++) { jxSum += impBuf[k * 4 + 0]; jySum += impBuf[k * 4 + 1]; }
+          bulgeVx += jxSum / totM;
+          bulgeVy += jySum / totM;
+        }
+        bulgeX += bulgeVx * dt;
+        bulgeY += bulgeVy * dt;
+      }
+      if (bulgeX < 0) bulgeX += N; else if (bulgeX >= N) bulgeX -= N;
+      if (bulgeY < 0) { bulgeY += N; archStartCy += N; } else if (bulgeY >= N) { bulgeY -= N; archStartCy -= N; }
+      packBulgeColumnNodes();
+      return;
+    }
+
     const mNode = totM / M_NODES;
 
     // Mode 2: Constant-Speed Boat (Fr calibration control)
@@ -507,6 +563,32 @@
     float a = abs(h - 1.0);
     return (a < 1e-5) ? 0.0 : (h * Kc * NL_P * pow(a, NL_P - 1.0));
   }
+
+  // Filled Bell Bulge geometry: flat baseline at y = b.y, bell dome top = b.w * cos(pi/2 * (x - b.x)/b.z)
+  // b = vec4(cx, yBase, hw, hDome)
+  vec2 unwrapBulge(vec2 p, vec4 b) {
+    vec2 d = p - vec2(b.x, b.y + 0.5 * b.w);
+    if (d.x > 0.5 * N_F) p.x -= N_F; else if (d.x < -0.5 * N_F) p.x += N_F;
+    if (d.y > 0.5 * N_F) p.y -= N_F; else if (d.y < -0.5 * N_F) p.y += N_F;
+    return p;
+  }
+  float bulgeMask(vec2 pRaw, vec4 b) {
+    vec2 p = unwrapBulge(pRaw, b);
+    float u = (p.x - b.x) / max(b.z, 1e-4);
+    if (abs(u) >= 1.15) return 0.0;
+    float uClamped = clamp(abs(u), 0.0, 1.0);
+    float topH = b.w * cos(1.5707963 * uClamped);
+    float dy = p.y - b.y;
+    float mX = 1.0 - smoothstep(b.z - 0.8, b.z + 0.8, abs(p.x - b.x));
+    float mBot = smoothstep(-0.9, 0.9, dy);
+    float mTop = 1.0 - smoothstep(topH - 0.9, topH + 0.9, dy);
+    return mX * mBot * mTop;
+  }
+  float bulgeBellVel(vec2 pRaw, vec4 b) {
+    vec2 p = unwrapBulge(pRaw, b);
+    float u = clamp(abs((p.x - b.x) / max(b.z, 1e-4)), 0.0, 1.0);
+    return 0.35 + 0.65 * cos(1.5707963 * u);
+  }
   `;
 
   const ARCH_QUERY = `
@@ -567,10 +649,19 @@
   `;
 
   const FS_INIT = COMMON + `
+  uniform int uInputMode;
+  uniform vec4 uBulge;
+  uniform float uV0, uFluidOn;
   layout(location = 0) out vec4 outU;
   layout(location = 1) out vec4 outPhi;
   void main() {
-    outU = vec4(1.0, 0.0, 0.0, 0.0);
+    vec2 pos = floor(gl_FragCoord.xy) + 0.5;
+    float qy = 0.0;
+    if (uInputMode == 1 && uFluidOn > 0.5) {
+      float m = bulgeMask(pos, uBulge);
+      qy = uV0 * bulgeBellVel(pos, uBulge) * m;
+    }
+    outU = vec4(1.0, 0.0, qy, 0.0);
     outPhi = vec4(0.0);
   }`;
 
@@ -605,7 +696,7 @@
   // Stage = 0: U1 = U0 + dt * L(U0); Stage = 1: Unew = 0.5*U0 + 0.5*(U1 + dt * L(U1)) (SSP-RK2!)
   const FS_FV_STEP = COMMON + `
   uniform sampler2D uU0, uU, uPhi;
-  uniform float uDt, uG, uLd, uKc, uNu;
+  uniform float uDt, uG, uLd, uKc, uNu, uWeakDamp, uDeltaScale;
   uniform int uStage;
   uniform vec4 uMouse;
   out vec4 outU;
@@ -661,10 +752,14 @@
       fqx += 0.5 * (nlPress(L.x, uKc) + nlPress(R.x, uKc));
     }
 
-    // Small physical momentum viscosity (zero mass diffusion)
+    // Momentum-conserving viscosity + amplitude-gated weak-wave damping (zero mass diffusion, ΔPy=0, ΔE≤0)
     float hF = 0.5 * (pL.x + pR.x);
-    fqx -= uNu * hF * (pR.y - pL.y);
-    fqy -= uNu * hF * (pR.z - pL.z);
+    float etaF = 0.5 * (abs(pL.x - 1.0) + abs(pR.x - 1.0));
+    float etaCoh = 0.28 * uDeltaScale;
+    float weakGate = exp(-(etaF * etaF) / max(etaCoh * etaCoh, 1e-6));
+    float nuEff = uNu + uWeakDamp * weakGate;
+    fqx -= nuEff * hF * (pR.y - pL.y);
+    fqy -= nuEff * hF * (pR.z - pL.z);
 
     return vec3(fh, fqx, fqy);
   }
@@ -713,8 +808,12 @@
     }
 
     float hF = 0.5 * (pS.x + pN.x);
-    gqx -= uNu * hF * (pN.y - pS.y);
-    gqy -= uNu * hF * (pN.z - pS.z);
+    float etaF = 0.5 * (abs(pS.x - 1.0) + abs(pN.x - 1.0));
+    float etaCoh = 0.28 * uDeltaScale;
+    float weakGate = exp(-(etaF * etaF) / max(etaCoh * etaCoh, 1e-6));
+    float nuEff = uNu + uWeakDamp * weakGate;
+    gqx -= nuEff * hF * (pN.y - pS.y);
+    gqy -= nuEff * hF * (pN.z - pS.z);
 
     return vec3(gh, gqx, gqy);
   }
@@ -746,9 +845,12 @@
     outU = vec4(uNext, 0.0);
   }`;
 
-  // Strictly Passive Two-Way Free-Slip Normal Velocity Exchange (exact ΔPy=0, ΔE_tot ≤ 0!)
+  // Strictly Passive Two-Way Coupling (Hollow Arch free-slip OR Filled Bulge dome)
   const FS_COUPLE = COMMON + ARCH_QUERY + `
   uniform sampler2D uU;
+  uniform int uInputMode;
+  uniform vec4 uBulge;
+  uniform vec2 uBulgeVel;
   uniform float uFluidOn, uAlpha;
   layout(location = 0) out vec4 outU;
   layout(location = 1) out vec4 outImp;
@@ -758,13 +860,27 @@
     vec4 u = fetch(uU, ip);
     outU = u;
     outImp = vec4(0.0, 0.0, -1.0, 0.0);
-    if (uFluidOn < 0.5) return;
+    if (uFluidOn < 0.5 || uInputMode == 1) return;
+
+    float hCell = max(u.x, H_MIN);
+    vec2 vCell = u.yz / hCell;
+
+    if (uInputMode == 2) {
+      float m = bulgeMask(pos + 0.5, uBulge);
+      if (m <= 1e-4) return;
+      vec2 pUn = unwrapBulge(pos + 0.5, uBulge);
+      float uCoord = clamp((pUn.x - uBulge.x) / max(uBulge.z, 1e-4), -1.0, 1.0);
+      int colBin = int(clamp(floor((uCoord * 0.5 + 0.5) * float(N_SEGS) + 0.5), 0.0, float(N_SEGS)));
+      vec2 dV = (uAlpha * m) * (uBulgeVel - vCell);
+      vec2 J = hCell * dV;
+      outU = vec4(hCell, u.yz + J, 0.0);
+      outImp = vec4(J, float(colBin), 0.0);
+      return;
+    }
 
     ArchHit h = queryArch(pos + 0.5);
     if (h.seg < 0 || h.dist >= ARCH_R) return;
 
-    float hCell = max(u.x, H_MIN);
-    vec2 vCell = u.yz / hCell;
     vec2 outN = (h.isTipCap && h.dist > 1e-3) ? (h.vecFromQ / h.dist) : h.segN;
     float wc = smoothstep(ARCH_R, 0.35, h.dist);
 
@@ -779,6 +895,7 @@
 
   const FS_REDUCE_ARCH = COMMON + `
   uniform sampler2D uImp;
+  uniform int uInputMode;
   uniform vec4 uNodes[${M_NODES}];
   out vec4 fragColor;
   void main() {
@@ -786,6 +903,17 @@
     vec2 nodePos = uNodes[k].xy;
     ivec2 center = ivec2(floor(nodePos + 0.5));
     vec2 sumJ = vec2(0.0);
+    if (uInputMode == 2) {
+      for (int j = -26; j <= 26; j++) {
+        for (int i = -4; i <= 4; i++) {
+          vec4 imp = fetch(uImp, center + ivec2(i, j));
+          int bin = int(floor(imp.z + 0.5));
+          if (bin == k) sumJ -= imp.xy;
+        }
+      }
+      fragColor = vec4(sumJ, 0.0, 0.0);
+      return;
+    }
     for (int j = -14; j <= 14; j++) {
       for (int i = -14; i <= 14; i++) {
         vec4 imp = fetch(uImp, center + ivec2(i, j));
@@ -834,7 +962,8 @@
 
   const FS_DISPLAY = COMMON + ARCH_QUERY + `
   uniform sampler2D uU;
-  uniform int uView;
+  uniform int uView, uInputMode;
+  uniform vec4 uBulge;
   uniform float uDeltaScale, uFluidOn;
   uniform vec2 uCanvasSize;
   out vec4 fragColor;
@@ -873,12 +1002,22 @@
       col = vec3(max(d, 0.0) * 0.65, spd * 0.85, max(-d, 0.0) * 0.65 + spd * 0.25);
     }
 
-    ArchHit ah = queryArch(pos);
-    if (ah.seg >= 0 && ah.dist < 2.6) {
-      float core = smoothstep(2.6, 1.1, ah.dist);
-      float edge = smoothstep(2.6, 2.0, ah.dist) * (1.0 - smoothstep(1.3, 0.7, ah.dist));
-      col = mix(col, vec3(0.95, 0.97, 1.0), core * 0.94);
-      col = mix(col, vec3(0.25, 0.30, 0.38), edge * 0.6);
+    if (uInputMode == 0) {
+      ArchHit ah = queryArch(pos);
+      if (ah.seg >= 0 && ah.dist < 2.6) {
+        float core = smoothstep(2.6, 1.1, ah.dist);
+        float edge = smoothstep(2.6, 2.0, ah.dist) * (1.0 - smoothstep(1.3, 0.7, ah.dist));
+        col = mix(col, vec3(0.95, 0.97, 1.0), core * 0.94);
+        col = mix(col, vec3(0.25, 0.30, 0.38), edge * 0.6);
+      }
+    } else if (uInputMode == 2) {
+      float m = bulgeMask(pos, uBulge);
+      if (m > 0.01) {
+        float mIn = bulgeMask(pos, vec4(uBulge.x, uBulge.y + 1.2, max(uBulge.z - 1.4, 0.5), max(uBulge.w - 2.2, 0.5)));
+        float rim = clamp(m - mIn, 0.0, 1.0);
+        col = mix(col, vec3(0.14, 0.17, 0.24), m * 0.72);
+        col = mix(col, vec3(0.94, 0.96, 1.0), rim * 0.92);
+      }
     }
     fragColor = vec4(col, 1.0);
   }`;
@@ -978,12 +1117,14 @@
   const slC = document.getElementById('slC');
   const slLd = document.getElementById('slLd');
   const slKc = document.getElementById('slKc');
+  const slWdamp = document.getElementById('slWdamp');
   const slMass = document.getElementById('slMass');
   const slV0 = document.getElementById('slV0');
   const valScale = document.getElementById('valScale');
   const valC = document.getElementById('valC');
   const valLd = document.getElementById('valLd');
   const valKc = document.getElementById('valKc');
+  const valWdamp = document.getElementById('valWdamp');
   const valMass = document.getElementById('valMass');
   const valV0 = document.getElementById('valV0');
 
@@ -992,6 +1133,7 @@
   const btnStep = document.getElementById('btnStep');
   const btnBody = document.getElementById('btnBody');
   const btnView = document.getElementById('btnView');
+  const btnInput = document.getElementById('btnInput');
   const btnFluid = document.getElementById('btnFluid');
 
   const mFps = document.getElementById('mFps');
@@ -1016,6 +1158,7 @@
       c, g: c * c,
       ld: parseFloat(slLd.value),
       Kc: parseFloat(slKc.value),
+      wdamp: parseFloat(slWdamp.value),
       massScale: parseFloat(slMass.value),
       v0: parseFloat(slV0.value),
       nu: o.nu,
@@ -1031,6 +1174,7 @@
     valC.textContent = p.c.toFixed(2);
     valLd.textContent = p.ld.toFixed(2);
     valKc.textContent = p.Kc.toFixed(2);
+    valWdamp.textContent = p.wdamp.toFixed(2);
     valMass.textContent = p.massScale.toFixed(2) + '×';
     valV0.textContent = p.v0.toFixed(2);
     const fr = (p.c > 0.01) ? (p.v0 / p.c) : Infinity;
@@ -1070,6 +1214,8 @@
       gl.uniform1f(gl.getUniformLocation(progFV, 'uLd'), p.ld);
       gl.uniform1f(gl.getUniformLocation(progFV, 'uKc'), p.Kc);
       gl.uniform1f(gl.getUniformLocation(progFV, 'uNu'), p.nu);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uWeakDamp'), p.wdamp);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uDeltaScale'), p.deltaScale);
       gl.uniform1i(gl.getUniformLocation(progFV, 'uStage'), 0);
       gl.uniform4f(gl.getUniformLocation(progFV, 'uMouse'), mouseState[0], mouseState[1], mouseState[2], mouseState[3]);
       drawQuad();
@@ -1086,25 +1232,35 @@
       gl.uniform4f(gl.getUniformLocation(progFV, 'uMouse'), 0, 0, 0, 0);
       drawQuad();
 
-      // Strictly passive free-slip two-way normal velocity coupling -> writes U[0] + texImp
+      // Strictly passive two-way coupling -> writes U[0] + texImp
       const bbox = getBBox();
+      const domeArea = (4.0 / Math.PI) * curHalfW() * curDomeH();
+      const alphaUse = (inputMode === 2)
+        ? Math.min(0.45, 0.85 / (1.0 + domeArea / Math.max(curTotalMass(), 1.0)))
+        : 0.45;
       gl.bindFramebuffer(gl.FRAMEBUFFER, fboCouple);
       gl.viewport(0, 0, N, N);
       gl.useProgram(progCouple);
       bindTex(progCouple, 'uU', 0, texU[1]);
       bindArchUniforms(progCouple, bbox);
+      gl.uniform1i(gl.getUniformLocation(progCouple, 'uInputMode'), inputMode);
+      gl.uniform4f(gl.getUniformLocation(progCouple, 'uBulge'), bulgeX, bulgeY, curHalfW(), curDomeH());
+      gl.uniform2f(gl.getUniformLocation(progCouple, 'uBulgeVel'), bulgeVx, bulgeVy);
       gl.uniform1f(gl.getUniformLocation(progCouple, 'uFluidOn'), 1.0);
-      gl.uniform1f(gl.getUniformLocation(progCouple, 'uAlpha'), 0.45);
+      gl.uniform1f(gl.getUniformLocation(progCouple, 'uAlpha'), alphaUse);
       drawQuad();
 
-      // Exact 41x1 GPU impulse reduction
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fboArchImp);
-      gl.viewport(0, 0, M_NODES, 1);
-      gl.useProgram(progReduce);
-      bindTex(progReduce, 'uImp', 0, texImp);
-      gl.uniform4fv(gl.getUniformLocation(progReduce, 'uNodes'), nodeUniform);
-      drawQuad();
-      gl.readPixels(0, 0, M_NODES, 1, gl.RGBA, gl.FLOAT, archImpBuf);
+      if (inputMode !== 1) {
+        // Exact 41x1 GPU impulse reduction
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboArchImp);
+        gl.viewport(0, 0, M_NODES, 1);
+        gl.useProgram(progReduce);
+        bindTex(progReduce, 'uImp', 0, texImp);
+        gl.uniform1i(gl.getUniformLocation(progReduce, 'uInputMode'), inputMode);
+        gl.uniform4fv(gl.getUniformLocation(progReduce, 'uNodes'), nodeUniform);
+        drawQuad();
+        gl.readPixels(0, 0, M_NODES, 1, gl.RGBA, gl.FLOAT, archImpBuf);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 
@@ -1120,6 +1276,10 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboInit);
     gl.viewport(0, 0, N, N);
     gl.useProgram(progInit);
+    gl.uniform1i(gl.getUniformLocation(progInit, 'uInputMode'), inputMode);
+    gl.uniform4f(gl.getUniformLocation(progInit, 'uBulge'), bulgeX, bulgeY, curHalfW(), curDomeH());
+    gl.uniform1f(gl.getUniformLocation(progInit, 'uV0'), p.v0);
+    gl.uniform1f(gl.getUniformLocation(progInit, 'uFluidOn'), mediumOn ? 1.0 : 0.0);
     drawQuad();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     simStep = 0;
@@ -1137,6 +1297,7 @@
     slC.value = o.c;
     slLd.value = o.ld;
     slKc.value = o.Kc;
+    slWdamp.value = o.wdamp;
     slMass.value = o.massScale;
     slV0.value = o.v0;
     optDesc.textContent = o.desc;
@@ -1156,6 +1317,8 @@
     bindTex(progDisplay, 'uU', 0, texU[0]);
     bindArchUniforms(progDisplay, bbox);
     gl.uniform1i(gl.getUniformLocation(progDisplay, 'uView'), viewMode);
+    gl.uniform1i(gl.getUniformLocation(progDisplay, 'uInputMode'), inputMode);
+    gl.uniform4f(gl.getUniformLocation(progDisplay, 'uBulge'), bulgeX, bulgeY, curHalfW(), curDomeH());
     gl.uniform1f(gl.getUniformLocation(progDisplay, 'uDeltaScale'), p.deltaScale);
     gl.uniform1f(gl.getUniformLocation(progDisplay, 'uFluidOn'), mediumOn ? 1.0 : 0.0);
     gl.uniform2f(gl.getUniformLocation(progDisplay, 'uCanvasSize'), canvas.width, canvas.height);
@@ -1203,7 +1366,8 @@
 
     const com = getCenter();
     const mid = (M_NODES - 1) >> 1;
-    const yC = nodeY[mid], yT = 0.5 * (nodeY[0] + nodeY[M_NODES - 1]);
+    const yC = (inputMode === 0) ? nodeY[mid] : (bulgeY + curDomeH());
+    const yT = (inputMode === 0) ? (0.5 * (nodeY[0] + nodeY[M_NODES - 1])) : bulgeY;
     const yTop = Math.max(yC, yT);
     const sag = getSagitta();
     const hw = curHalfW();
@@ -1243,16 +1407,18 @@
         if (v > chapelMax) chapelMax = v;
       }
     }
-    const pShld = 0.5 * (sampleEta(nodeX[5], nodeY[5] + offY) + sampleEta(nodeX[M_NODES - 6], nodeY[M_NODES - 6] + offY));
+    const pShld = (inputMode === 0)
+      ? (0.5 * (sampleEta(nodeX[5], nodeY[5] + offY) + sampleEta(nodeX[M_NODES - 6], nodeY[M_NODES - 6] + offY)))
+      : (0.5 * (sampleEta(com.cx - 0.75 * hw, yT + offY) + sampleEta(com.cx + 0.75 * hw, yT + offY)));
 
     mFps.textContent = `${Math.round(fpsSmoothed)} / ${simStep}`;
     const aheadPct = 100 * aheadMax / p.deltaScale;
     mAhead.textContent = `${aheadPct.toFixed(1)}%`;
     mAhead.className = 'v ' + (aheadPct < 3.0 ? 'pass' : (aheadPct < 15.0 ? 'warn' : 'fail'));
-    mSag.textContent = (sag >= 0 ? '+' : '') + sag.toFixed(1);
-    mSag.className = 'v ' + (sag < -1.0 ? 'pass' : '');
+    mSag.textContent = (inputMode === 1) ? '— (pure med)' : ((sag >= 0 ? '+' : '') + sag.toFixed(1));
+    mSag.className = 'v ' + ((inputMode === 0 && sag < -1.0) ? 'pass' : '');
 
-    if (bodyMode === 2) {
+    if (bodyMode === 2 && inputMode !== 1) {
       mMom.textContent = `DRIVEN (${pyMed.toFixed(0)} med)`;
       mMom.className = 'v warn';
       mErrEl.textContent = `${massErr.toExponential(0)} / boat`;
@@ -1295,7 +1461,7 @@
   slScale.addEventListener('input', () => { syncLabels(); resetSim(); });
   slMass.addEventListener('input', () => { syncLabels(); resetSim(); });
   slV0.addEventListener('input', () => { syncLabels(); resetSim(); });
-  for (const sl of [slC, slLd, slKc]) sl.addEventListener('input', syncLabels);
+  for (const sl of [slC, slLd, slKc, slWdamp]) sl.addEventListener('input', syncLabels);
 
   btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? 'Resume' : 'Pause'; });
   btnReset.addEventListener('click', () => { paused = false; btnPause.textContent = 'Pause'; resetSim(); });
@@ -1317,9 +1483,16 @@
     btnView.className = 'ctrl' + (viewMode > 0 ? ' active-view' : '');
     renderDisplay();
   });
+  btnInput.addEventListener('click', () => {
+    inputMode = (inputMode + 1) % 3;
+    btnInput.textContent = INPUT_LABELS[inputMode];
+    btnInput.className = 'ctrl' + (inputMode > 0 ? ' active-view' : '');
+    paused = false; btnPause.textContent = 'Pause';
+    resetSim();
+  });
   btnFluid.addEventListener('click', () => {
     mediumOn = !mediumOn;
-    btnFluid.textContent = mediumOn ? 'Medium: ON (Coupled)' : 'Medium: OFF (Ablation)';
+    btnFluid.textContent = mediumOn ? 'Medium: ON' : 'Medium: OFF';
     btnFluid.className = mediumOn ? 'ctrl' : 'ctrl fluid-off';
     paused = false; btnPause.textContent = 'Pause';
     resetSim();
