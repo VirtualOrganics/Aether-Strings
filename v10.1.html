@@ -42,6 +42,10 @@
   button.ctrl.primary { background: #1e4a96; border-color: #3b74d9; }
   button.ctrl.fluid-off { background: #3d2c10; border-color: #d99b26; color: #ffd98a; }
   button.ctrl.active-view { background: #1a3566; border-color: #4c8dff; color: #eef4ff; }
+  .switch-block { border-top: 1px solid var(--border); padding-top: 5px; display: flex; flex-direction: column; gap: 4px; }
+  .switch-head { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  button.ctrl.hack-off { background: #131924; border-color: #2a3447; color: #8c9db8; font-size: 9.6px; padding: 4px 4px; }
+  button.ctrl.hack-on { background: #4a191c; border-color: #e5484d; color: #ffc2c4; font-size: 9.6px; padding: 4px 4px; }
   .sliders { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
   .slider-group { display: flex; flex-direction: column; gap: 1px; }
   .slider-head { display: flex; justify-content: space-between; font-size: 10.2px; }
@@ -59,7 +63,7 @@
 <body>
   <div class="banner">
     <span>FAILED DIAGNOSTIC — DO NOT TREAT AS PASS</span>
-    <span class="detail" id="bannerDetail">v10.1 Lab: Arc Scale Slider + 5 Setups (S0–S4) · Passive Collision-Only Contact (Zero dPeff/Z Energy Pumps) + Live KE_tot Monitor</span>
+    <span class="detail" id="bannerDetail">v10.1 Lab: Arc Scale + 5 Setups (S0–S4) · ON/OFF Switches for dPeff Push / S2 Z-Heat / Wall Shove + Live KE_tot Monitor</span>
   </div>
 
   <div class="workspace">
@@ -84,7 +88,7 @@
         <button class="setup-btn featured active" id="btnS4">S4: Ultra-Dense Jammed (Tight-Strain)<span>Tight-strain ±10% · Heavy yield-locked sea · Skin-tight push-back</span></button>
         <button class="setup-btn" id="btnS0">S0: v10.0 Base<span>Dead sea · ±45%</span></button>
         <button class="setup-btn" id="btnS1">S1: Chaotic Sea<span>s3jXDy agitated sea</span></button>
-        <button class="setup-btn" id="btnS2">S2: Low-Damp Rebound<span>Low shock-visc · zero Z</span></button>
+        <button class="setup-btn" id="btnS2">S2: Blast / Rebound<span>Toggle S2 Z-Heat ON/OFF</span></button>
         <button class="setup-btn" id="btnS3">S3: Aligned 15<span>Diagram-2 nested arcs</span></button>
       </div>
 
@@ -96,6 +100,14 @@
       <div class="btn-row">
         <button id="btnFluid" class="ctrl">Fluid: ON (Coupled)</button>
         <button id="btnView" class="ctrl">View: Pressure</button>
+      </div>
+      <div class="switch-block">
+        <div class="switch-head">Non-Conservative Pumps (Toggle Live)</div>
+        <div class="btn-row">
+          <button id="btnDPeff" class="ctrl hack-off" title="Toggle unconditional dPeff > 0 arch impulse push">dPeff Push: OFF</button>
+          <button id="btnZHeat" class="ctrl hack-off" title="Toggle S2 free contact Z-heat injection">S2 Z-Heat: OFF</button>
+          <button id="btnWShove" class="ctrl hack-off" title="Toggle targetClear=1.05 wall shove skin pile-up">Wall Shove: OFF</button>
+        </div>
       </div>
 
       <div class="sliders">
@@ -168,12 +180,12 @@
       hint: '<b>S1 Chaotic Sea:</b> Balanced ±v_th micro-vibrations in 4×4 blocks (exact zero net momentum).'
     },
     {
-      id: 2, name: 'S2: Low-Damp Rebound',
-      Kjam: 4.00, P0: 0.65, aux: 0.40, v0: 1.35,
+      id: 2, name: 'S2: Blast / Rebound',
+      Kjam: 4.00, P0: 0.65, aux: 0.80, v0: 1.35,
       deltaScale: 0.45, dt: 0.24, substeps: 2, archMass: 1100.0, cavBeta: 8.0, mob: 0.80,
       kjamLabel: 'Rigid Jam Wall K_jam', p0Label: 'Cavitation Implosion P₀', auxLabel: 'Shock Visc Π_ij',
-      desc: 'S2 Low-Damp Rebound: passive low-dissipation sonic-vacuum rebound (zero free Z heat injection, zero dPeff thruster, pure collision contact).',
-      hint: '<b>S2 Low-Damp Rebound:</b> Purely passive (no Z heat pump, no dPeff pump) — KE_tot stays bounded ≤ 100% of KE₀.'
+      desc: 'S2 Blast / Rebound: passive low-damp rebound with switches OFF, or Ncf3RB contact Z-heat blast when S2 Z-Heat is toggled ON.',
+      hint: '<b>S2 Blast / Rebound:</b> Toggle <b>S2 Z-Heat</b> &amp; <b>dPeff Push</b> ON/OFF above and watch the live <b>KE_tot / KE₀</b> meter.'
     },
     {
       id: 3, name: 'S3: Aligned 15',
@@ -792,7 +804,7 @@
 
   const FS_REINTEGRATE = COMMON + ARCH_QUERY + `
   uniform sampler2D uP0, uP1, uBufA;
-  uniform float uDt, uMob, uDeltaScale, uFluidOn;
+  uniform float uDt, uMob, uDeltaScale, uFluidOn, uEnableWallShove;
   layout(location = 0) out vec4 outP0;
   layout(location = 1) out vec4 outP1;
   void main() {
@@ -829,8 +841,20 @@
           if (h0.idx >= 0 && h0.dist < 5.0) {
             ArchHit h1 = queryArch(X1);
             if (h1.idx >= 0 && !h1.isTipCap) {
-              // Strictly crossing-only watertight barrier (never artificially shoves packets outward to pile up density!)
-              if (h0.signedDist * h1.signedDist < 0.0) {
+              if (uEnableWallShove > 0.5) {
+                // Legacy targetClear=1.05 wall shove (piles density onto arch skin, feeds dPeff pump)
+                float s0 = (h0.signedDist >= 0.0) ? 1.0 : -1.0;
+                float signed0 = h0.signedDist * s0;
+                float signed1 = h1.signedDist * s0;
+                float targetClear = min(1.05, max(0.35, signed0));
+                if (signed1 < targetClear) {
+                  X1 += (targetClear - signed1) * (s0 * h1.segN);
+                  vec2 netD = X1 - tpos;
+                  float ndL = length(netD);
+                  if (ndL > 1.55) X1 = tpos + netD * (1.55 / ndL);
+                }
+              } else if (h0.signedDist * h1.signedDist < 0.0) {
+                // Strictly crossing-only watertight barrier (never artificially shoves packets outward!)
                 float s0 = (h0.signedDist >= 0.0) ? 1.0 : -1.0;
                 float signed1 = h1.signedDist * s0;
                 X1 += (0.25 - signed1) * (s0 * h1.segN);
@@ -865,7 +889,7 @@
 
   const FS_SIMULATE = COMMON + ARCH_QUERY + `
   uniform sampler2D uP0, uP1, uBufA;
-  uniform float uDt, uKjam, uP0_cav, uCavBeta, uAux, uDeltaScale, uFluidOn;
+  uniform float uDt, uKjam, uP0_cav, uCavBeta, uAux, uDeltaScale, uFluidOn, uEnablePeffPump, uEnableZHeat;
   uniform vec4 uMouse;
   layout(location = 0) out vec4 outP0;
   layout(location = 1) out vec4 outP1;
@@ -919,9 +943,10 @@
     float sideI = bAi.w;
 
     bool isDenseS4 = (uSetup == 4);
-    float heatK = 0.0;
-    float shockVisc = (uSetup == 1) ? 0.22 : ((uSetup == 2) ? clamp(uAux, 0.15, 1.80) : (isDenseS4 ? 1.35 : 0.90));
-    float avgVisc = (uSetup == 1 || uSetup == 2) ? 0.00 : 0.08;
+    bool zHeatOn = (uEnableZHeat > 0.5 && uSetup == 2);
+    float heatK = zHeatOn ? (0.24 * uAux) : 0.0;
+    float shockVisc = (uSetup == 1) ? 0.22 : ((uSetup == 2) ? (zHeatOn ? 0.72 : clamp(uAux, 0.15, 1.80)) : (isDenseS4 ? 1.35 : 0.90));
+    float avgVisc = (uSetup == 1 || (uSetup == 2 && !zHeatOn)) ? 0.00 : 0.08;
 
     // For S4 (Ultra-Dense Jammed): heavy Bingham pairwise shear-locking!
     // Low-stress outer sea stays LOCKED RIGID (high pairwise lock); high-stress layer right around arch/tips unjams!
@@ -988,6 +1013,10 @@
     }
 
     float Znew = 0.0;
+    if (zHeatOn) {
+      Znew = clamp((Zi + 0.55 * compRate * uDt) * 0.965, 0.0, 5.0);
+      if (rAi < 0.85) Znew *= 0.82;
+    }
 
     if (length(uMouse.zw) > 1e-4) {
       vec2 d = pos - uMouse.xy;
@@ -1008,9 +1037,18 @@
 
       float wc = smoothstep(contactR, 0.4, h.dist);
       float vIn = dot(h.vArch - Vnew, outN);
-      // Strictly passive collision-only normal impulse (ZERO unconditional dPeff thruster, ZERO free Z heat injection!)
-      float restCoeff = isDenseS4 ? 0.65 : 0.85;
-      float jScalar = (vIn > 0.0) ? (restCoeff * wc * vIn) : 0.0;
+      float restCoeff = (uSetup == 2 && zHeatOn) ? 0.80 : (isDenseS4 ? 0.65 : 0.85);
+      float jScalar = 0.0;
+      if (vIn > 0.0) {
+        jScalar += restCoeff * wc * vIn;
+        if (zHeatOn) Znew = min(4.0, Znew + 0.55 * wc * vIn);
+      }
+      if (uEnablePeffPump > 0.5) {
+        float dPeff = sonicVacuumPeff(rAi, zAi, uKjam, uP0_cav, uCavBeta, heatK, isDenseS4) - uP0_cav;
+        if (dPeff > 0.0 && !h.isTipCap) {
+          jScalar += (isDenseS4 ? 0.65 : 0.75) * wc * dPeff * uDt;
+        }
+      }
 
       if (jScalar > 0.0) {
         float dvMag = min(jScalar, 2.0);
@@ -1321,6 +1359,9 @@
   const btnStep = document.getElementById('btnStep');
   const btnFluid = document.getElementById('btnFluid');
   const btnView = document.getElementById('btnView');
+  const btnDPeff = document.getElementById('btnDPeff');
+  const btnZHeat = document.getElementById('btnZHeat');
+  const btnWShove = document.getElementById('btnWShove');
 
   const mFps = document.getElementById('mFps');
   const mSag = document.getElementById('mSag');
@@ -1333,7 +1374,20 @@
   const mShld = document.getElementById('mShld');
 
   let fluidOn = true, paused = false, viewMode = 0, simStep = 0;
+  let enablePeffPump = false, enableZHeat = false, enableWallShove = false;
   let initMass = null, initPyTot = null, initKeTot = null;
+
+  function syncSwitchButtons() {
+    btnDPeff.textContent = enablePeffPump ? 'dPeff Push: ON' : 'dPeff Push: OFF';
+    btnDPeff.className = 'ctrl ' + (enablePeffPump ? 'hack-on' : 'hack-off');
+    btnZHeat.textContent = enableZHeat ? 'S2 Z-Heat: ON' : 'S2 Z-Heat: OFF';
+    btnZHeat.className = 'ctrl ' + (enableZHeat ? 'hack-on' : 'hack-off');
+    btnWShove.textContent = enableWallShove ? 'Wall Shove: ON' : 'Wall Shove: OFF';
+    btnWShove.className = 'ctrl ' + (enableWallShove ? 'hack-on' : 'hack-off');
+    if (currentSetup === 2) {
+      lblAux.textContent = enableZHeat ? 'Shock-Heat z Gain' : 'Shock Visc Π_ij';
+    }
+  }
   let mouseState = [0, 0, 0, 0], dragging = false, lastMouse = [0, 0];
 
   function params() {
@@ -1378,6 +1432,7 @@
     setupHint.innerHTML = s.hint;
     legNeg.textContent = `−${s.deltaScale.toFixed(2)} (Depleted)`;
     legPos.textContent = `+${s.deltaScale.toFixed(2)} (Compressed) · Fixed Symmetric Scale`;
+    syncSwitchButtons();
     syncLabels();
     resetSim();
   }
@@ -1410,6 +1465,7 @@
       gl.uniform1f(gl.getUniformLocation(progReint, 'uMob'), p.mob);
       gl.uniform1f(gl.getUniformLocation(progReint, 'uDeltaScale'), p.deltaScale);
       gl.uniform1f(gl.getUniformLocation(progReint, 'uFluidOn'), 1.0);
+      gl.uniform1f(gl.getUniformLocation(progReint, 'uEnableWallShove'), enableWallShove ? 1.0 : 0.0);
       drawQuad();
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, fboBufA[1]);
@@ -1438,6 +1494,8 @@
       gl.uniform1f(gl.getUniformLocation(progSim, 'uAux'), p.aux);
       gl.uniform1f(gl.getUniformLocation(progSim, 'uDeltaScale'), p.deltaScale);
       gl.uniform1f(gl.getUniformLocation(progSim, 'uFluidOn'), 1.0);
+      gl.uniform1f(gl.getUniformLocation(progSim, 'uEnablePeffPump'), enablePeffPump ? 1.0 : 0.0);
+      gl.uniform1f(gl.getUniformLocation(progSim, 'uEnableZHeat'), enableZHeat ? 1.0 : 0.0);
       gl.uniform4f(gl.getUniformLocation(progSim, 'uMouse'), mouseState[0], mouseState[1], mouseState[2], mouseState[3]);
       drawQuad();
 
@@ -1634,6 +1692,9 @@
     btnView.className = viewMode === 1 ? 'ctrl active-view' : 'ctrl';
     renderDisplay();
   });
+  btnDPeff.addEventListener('click', () => { enablePeffPump = !enablePeffPump; syncSwitchButtons(); });
+  btnZHeat.addEventListener('click', () => { enableZHeat = !enableZHeat; syncSwitchButtons(); });
+  btnWShove.addEventListener('click', () => { enableWallShove = !enableWallShove; syncSwitchButtons(); });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); btnPause.click(); }
     else if (e.key === 'r' || e.key === 'R') resetSim();

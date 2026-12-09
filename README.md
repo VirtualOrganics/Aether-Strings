@@ -1,7 +1,7 @@
 # Aether-Strings — Flapping Vibrations (`v10.1` Multi-Setup Lab, `v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
 **Live in-browser prototypes (switch or launch directly on GitHub Pages):**
-- **`v10.1` (Small Update — 5-Setup Study Lab `S0–S4`, `Arc Scale` Slider, Strictly Passive Collision Contact &amp; Live `KE_tot / KE₀` Monitor):** https://virtualorganics.github.io/Aether-Strings/v10.1.html
+- **`v10.1` (Small Update — 5-Setup Study Lab `S0–S4`, `Arc Scale` Slider, Live ON/OFF Switches for Non-Conservative Pumps &amp; `KE_tot / KE₀` Monitor):** https://virtualorganics.github.io/Aether-Strings/v10.1.html
 - **`v10.0` (Paradigm Shift — `120 FPS` WebGL2 `wsVcRK` Sub-Cell Reintegration + `s3jXDy` Smooth Mobility + `C¹` Sonic-Vacuum `G(r)` + Watertight Curvature-Equalized Cohort, `k₀ = 0, c₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v10.0.html
 - **`v9.0` (Falsified Continuum Line — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Eulerian `(S, T, N)` Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
 - **`Exotic-Cohort Lab` (R&amp;D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
@@ -78,16 +78,15 @@ Instead of bolting guessed terms together in one shot, `v10.0` was derived by is
 - **Exp 8 / `v10.0` (`Step 260` — Steep `β = 8` cavitation collapses a glowing red chapel core directly against the underside of the arch + red V-plume, `ΔPy_tot = 2e-5`, `119 FPS`; arch still stalls at `Sagitta = +15.8`):**  
   ![v10.0 Steep Cavitation Red Chapel Core](assets/v10-exp8-cavitation-chapel.png)
 
-### `v10.1` Small Update — `Arc Scale` Slider, 5-Setup Study Lab (`S0–S4`) &amp; Removal of Energy Pumps
+### `v10.1` Small Update — `Arc Scale` Slider, 5-Setup Study Lab (`S0–S4`) &amp; Live ON/OFF Pump Switches
 
 **Live lab (`120 FPS` WebGL2 `RGBA32F`):** https://virtualorganics.github.io/Aether-Strings/v10.1.html  
-**Honest Status:** `FAILED DIAGNOSTIC — DO NOT TREAT AS PASS` (All setups `S0–S4` stay strictly passive on energy and exact on momentum, but none achieve `t₃` `⌒ → ⌣` inversion or `t₄ / t'₀` stride.)
+**Honest Status:** `FAILED DIAGNOSTIC — DO NOT TREAT AS PASS` (All setups `S0–S4` stay strictly passive with the pump switches OFF, but none achieve `t₃` `⌒ → ⌣` inversion or `t₄ / t'₀` stride.)
 
-- **New controls &amp; 5 isolated setups (`v10.1.html`):** added an **`Arc Scale` slider (`0.35×–1.65×`)** and five selectable setups on top of the `v10.0` engine — **S0 (`v10.0` Base)**, **S1 (`Chaotic Sea`, `s3jXDy`-style agitated medium with `Σ Py_sea = 0`)**, **S2 (`Low-Damp Rebound`)**, **S3 (`Aligned 15` — literal Diagram-2 15 nested curved crescents)**, and **S4 (`Ultra-Dense Jammed` — tight-strain `±10%` confinement + Bingham pairwise shear-locking)**.
-- **Removal of non-conservative energy pumps &amp; explicit-Euler fix (applied to both `v10.0.html` and `v10.1.html`):**
-  - Removed the unconditional `dPeff > 0` arch impulse push (`FS_SIMULATE`), `S2`'s free contact `Z` heat injection, and `FS_REINTEGRATE`'s `targetClear` skin pile-up — leaving strictly passive collision-only normal impulse (`vIn > 0`) and crossing-only wall reflection.
-  - Fixed a `10×` scaling error in `v10.1`'s curvature-equalization stiffness (`0.085 → 0.006`, well inside the `D³ᵀD³` explicit-Euler stability bound `64 × 0.006 = 0.38 ≪ 4.0`).
-  - Added a live **`KE_tot / KE₀`** kinetic energy meter (flags red if `> 102%`). Browser verification across `S0`, `S2`, `S3`, `S4`, `Arc Scale` (`0.65× / 1.00× / 1.35×`), and cleaned `v10.0.html` confirms strictly bounded passive decay (`KE_tot / KE₀ = 14%–33%` through Steps 60–240, never `> 100%`) alongside exact momentum conservation (`ΔPy_tot = 4e-7–2e-5`).
+- **New controls &amp; 5 isolated setups (`v10.1.html`):** added an **`Arc Scale` slider (`0.35×–1.65×`)** and five selectable setups on top of the `v10.0` engine — **S0 (`v10.0` Base)**, **S1 (`Chaotic Sea`, `s3jXDy`-style agitated medium with `Σ Py_sea = 0`)**, **S2 (`Blast / Rebound`)**, **S3 (`Aligned 15` — literal Diagram-2 15 nested curved crescents)**, and **S4 (`Ultra-Dense Jammed` — tight-strain `±10%` confinement + Bingham pairwise shear-locking)**.
+- **Live ON/OFF switches for non-conservative mechanisms + `KE_tot / KE₀` monitor (`v10.1.html`):**
+  - Added three explicit live toggle switches — **`dPeff Push`** (unconditional `dPeff > 0` arch impulse push), **`S2 Z-Heat`** (free contact `Z` heat injection on `S2`), and **`Wall Shove`** (`targetClear = 1.05` skin pile-up in `FS_REINTEGRATE`) — all **OFF by default** so the simulation runs strictly passive unless toggled ON, while letting you compare both regimes side-by-side against the live **`KE_tot / KE₀`** meter (flags red above `102%`).
+  - Removed those non-conservative pushes permanently from `v10.0.html` as well, and fixed a `10×` explicit-Euler `kAlign` scaling error (`0.085 → 0.006`, keeping `64 × 0.006 = 0.38 ≪ 4.0`). With all switches OFF, `KE_tot / KE₀` decays passively (`14%–33%`, never `> 100%`) alongside `ΔPy_tot = 4e-7–2e-5`.
 - **Core physical limitation exposed:** even with tight-strain jamming and shear-locking (`S4`), every `v10.0` / `v10.1` setup is still a **fluid-packet advection (`wsVcRK`) solver** underneath rather than an ultra-dense, million-times-heavier solid-like displacement/stress medium. Addressing that requires leaving fluid advection behind in a future direction.
 
 ---
