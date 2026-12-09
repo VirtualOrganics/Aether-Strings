@@ -44,8 +44,9 @@
   button.ctrl.active-view { background: #1a3566; border-color: #4c8dff; color: #eef4ff; }
   .switch-block { border-top: 1px solid var(--border); padding-top: 5px; display: flex; flex-direction: column; gap: 4px; }
   .switch-head { font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-  button.ctrl.hack-off { background: #131924; border-color: #2a3447; color: #8c9db8; font-size: 9.6px; padding: 4px 4px; }
-  button.ctrl.hack-on { background: #4a191c; border-color: #e5484d; color: #ffc2c4; font-size: 9.6px; padding: 4px 4px; }
+  .switch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  button.ctrl.hack-off { background: #131924; border-color: #2a3447; color: #8c9db8; font-size: 9.6px; padding: 4px 5px; }
+  button.ctrl.hack-on { background: #4a191c; border-color: #e5484d; color: #ffc2c4; font-size: 9.6px; padding: 4px 5px; }
   .sliders { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
   .slider-group { display: flex; flex-direction: column; gap: 1px; }
   .slider-head { display: flex; justify-content: space-between; font-size: 10.2px; }
@@ -102,11 +103,12 @@
         <button id="btnView" class="ctrl">View: Pressure</button>
       </div>
       <div class="switch-block">
-        <div class="switch-head">Non-Conservative Pumps (Toggle Live)</div>
-        <div class="btn-row">
-          <button id="btnDPeff" class="ctrl hack-off" title="Toggle unconditional dPeff > 0 arch impulse push">dPeff Push: OFF</button>
-          <button id="btnZHeat" class="ctrl hack-off" title="Toggle S2 free contact Z-heat injection">S2 Z-Heat: OFF</button>
-          <button id="btnWShove" class="ctrl hack-off" title="Toggle targetClear=1.05 wall shove skin pile-up">Wall Shove: OFF</button>
+        <div class="switch-head">Pumps &amp; Bug Switches (Auto-Reset)</div>
+        <div class="switch-grid">
+          <button id="btnDPeff" class="ctrl hack-off" title="Toggle unconditional dPeff > 0 arch impulse push (auto-resets)">dPeff Push: OFF</button>
+          <button id="btnZHeat" class="ctrl hack-off" title="Toggle S2 free contact Z-heat injection (S2 only, auto-resets)">S2 Z-Heat: OFF</button>
+          <button id="btnWShove" class="ctrl hack-off" title="Toggle targetClear=1.05 wall shove skin pile-up (auto-resets)">Wall Shove: OFF</button>
+          <button id="btnKAlign" class="ctrl hack-off" title="Toggle unstable kAlign=0.085 explicit-Euler blow-up (694,000% KE explosion, auto-resets)">kAlign Bug: OFF</button>
         </div>
       </div>
 
@@ -371,8 +373,8 @@
   function addCurvatureEqualizationForces(dtSub, mNode) {
     fxAlign.fill(0);
     fyAlign.fill(0);
-    // Strictly inside D^6 explicit stability limit (64 * 0.006 = 0.38 << 4.0) => zero energy explosion at every Arc Scale!
-    const kAlign = 0.006 * mNode * (restSegLen * restSegLen) / (dtSub * dtSub);
+    // OFF = strictly inside D^6 explicit stability limit (64 * 0.006 = 0.38 << 4.0); ON = old unstable 0.085 blow-up!
+    const kAlign = (enableKAlignBug ? 0.085 : 0.006) * mNode * (restSegLen * restSegLen) / (dtSub * dtSub);
     for (let k = 1; k <= M_NODES - 2; k++) {
       const e0x = nodeX[k] - nodeX[k - 1], e0y = nodeY[k] - nodeY[k - 1];
       const e1x = nodeX[k + 1] - nodeX[k], e1y = nodeY[k + 1] - nodeY[k];
@@ -534,7 +536,7 @@
         fx[k]     -= scale * (p0x + p1x); fy[k]     -= scale * (p0y + p1y);
         fx[k + 1] += scale * p1x;         fy[k + 1] += scale * p1y;
       };
-      const kEq15 = 0.006 * elMass * (elRestDist * elRestDist) / (dtSub * dtSub);
+      const kEq15 = (enableKAlignBug ? 0.05 : 0.006) * elMass * (elRestDist * elRestDist) / (dtSub * dtSub);
       for (let e = 1; e < E_COUNT - 2; e++) {
         const diff = th[e + 1] - th[e];
         if (Math.abs(diff) > 1e-12) {
@@ -1362,6 +1364,7 @@
   const btnDPeff = document.getElementById('btnDPeff');
   const btnZHeat = document.getElementById('btnZHeat');
   const btnWShove = document.getElementById('btnWShove');
+  const btnKAlign = document.getElementById('btnKAlign');
 
   const mFps = document.getElementById('mFps');
   const mSag = document.getElementById('mSag');
@@ -1374,7 +1377,7 @@
   const mShld = document.getElementById('mShld');
 
   let fluidOn = true, paused = false, viewMode = 0, simStep = 0;
-  let enablePeffPump = false, enableZHeat = false, enableWallShove = false;
+  let enablePeffPump = false, enableZHeat = false, enableWallShove = false, enableKAlignBug = false;
   let initMass = null, initPyTot = null, initKeTot = null;
 
   function syncSwitchButtons() {
@@ -1384,6 +1387,8 @@
     btnZHeat.className = 'ctrl ' + (enableZHeat ? 'hack-on' : 'hack-off');
     btnWShove.textContent = enableWallShove ? 'Wall Shove: ON' : 'Wall Shove: OFF';
     btnWShove.className = 'ctrl ' + (enableWallShove ? 'hack-on' : 'hack-off');
+    btnKAlign.textContent = enableKAlignBug ? 'kAlign Bug: ON' : 'kAlign Bug: OFF';
+    btnKAlign.className = 'ctrl ' + (enableKAlignBug ? 'hack-on' : 'hack-off');
     if (currentSetup === 2) {
       lblAux.textContent = enableZHeat ? 'Shock-Heat z Gain' : 'Shock Visc Π_ij';
     }
@@ -1692,9 +1697,10 @@
     btnView.className = viewMode === 1 ? 'ctrl active-view' : 'ctrl';
     renderDisplay();
   });
-  btnDPeff.addEventListener('click', () => { enablePeffPump = !enablePeffPump; syncSwitchButtons(); });
-  btnZHeat.addEventListener('click', () => { enableZHeat = !enableZHeat; syncSwitchButtons(); });
-  btnWShove.addEventListener('click', () => { enableWallShove = !enableWallShove; syncSwitchButtons(); });
+  btnDPeff.addEventListener('click', () => { enablePeffPump = !enablePeffPump; syncSwitchButtons(); resetSim(); });
+  btnZHeat.addEventListener('click', () => { enableZHeat = !enableZHeat; syncSwitchButtons(); resetSim(); });
+  btnWShove.addEventListener('click', () => { enableWallShove = !enableWallShove; syncSwitchButtons(); resetSim(); });
+  btnKAlign.addEventListener('click', () => { enableKAlignBug = !enableKAlignBug; syncSwitchButtons(); resetSim(); });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); btnPause.click(); }
     else if (e.key === 'r' || e.key === 'R') resetSim();
