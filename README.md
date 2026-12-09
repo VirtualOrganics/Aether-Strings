@@ -1,7 +1,8 @@
-# Aether-Strings — Flapping Vibrations (`v11.0` Supercritical 3D-Depth Lab, `v10.1` Multi-Setup Lab, `v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
+# Aether-Strings — Flapping Vibrations (`v11.1` Final Depth-Wave Update, `v11.0` Supercritical 3D-Depth Lab, `v10.1` Multi-Setup Lab, `v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
 **Live in-browser prototypes (switch or launch directly on GitHub Pages):**
-- **`v11.0` (Latest — Supercritical 3D-Depth / Dispersive Kelvin Wake / Concrete-Hard Nonlinear Multi-Option Lab, Exact Conservative MUSCL-FV + Korteweg Stress, Strictly Passive `E_tot = KE + PE`):** https://virtualorganics.github.io/Aether-Strings/v11.0.html
+- **`v11.1` (Final Depth-Track Update — `O1–O4`, `Hollow Arch / Bell Bulge (Med) / Filled Bulge` Inputs, Amplitude-Gated `Weak-Wave Damp`, `Arc Scale 0.01×–1.65×`, Strictly Passive `E_tot = KE + PE`):** https://virtualorganics.github.io/Aether-Strings/v11.1.html
+- **`v11.0` (Supercritical 3D-Depth / Dispersive Kelvin Wake / Concrete-Hard Nonlinear Multi-Option Lab, Exact Conservative MUSCL-FV + Korteweg Stress):** https://virtualorganics.github.io/Aether-Strings/v11.0.html
 - **`v10.1` (Multi-Setup `wsVcRK` Lab `S0–S4`, `Arc Scale` Slider, Auto-Reset ON/OFF Pump &amp; `kAlign` Bug Switches, Live `KE_tot / KE₀` Monitor):** https://virtualorganics.github.io/Aether-Strings/v10.1.html
 - **`v10.0` (Paradigm Shift — `120 FPS` WebGL2 `wsVcRK` Sub-Cell Reintegration + `s3jXDy` Smooth Mobility + `C¹` Sonic-Vacuum `G(r)` + Watertight Curvature-Equalized Cohort, `k₀ = 0, c₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v10.0.html
 - **`v9.0` (Falsified Continuum Line — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Eulerian `(S, T, N)` Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
@@ -56,6 +57,21 @@ A boat on real water avoids both traps because of **3D depth ($`h = H + \eta`$)*
   ![v11.0 O2 Default Compact Kelvin Chapel](assets/v11-o2-kelvin-chapel.png)
 - **`O1: Shallow Depth` (`Fr = 2.56` Supercritical, Step `471` — crisp red bow + tip curls `↺ / ↻` + blue chapel, `0.0%` outer sea, `ΔMass = 1e-8`, `ΔPy_tot = 3e-7`, `E_tot = 40%` passive):**  
   ![v11.0 O1 Supercritical Bow and Tip Curls](assets/v11-o1-supercritical-bow.png)
+
+### `v11.1` Final Update — Bell/Filled Bulge Inputs, Weak-Wave Damping &amp; Closing the Water-Wave Analogy Track
+
+**Live archived snapshot:** https://virtualorganics.github.io/Aether-Strings/v11.1.html  
+**Honest Status:** `CLOSED DIAGNOSTIC TRACK — CHANGING DIRECTIONS`
+
+- **Additions in `v11.1`:**
+  - Updated `O2` default to `Arc Scale = 0.35×`, `c = 1.35`, `ℓ_d = 4.75`, `K_c = 0.00`, **`Arch Inertia = 2.80×`** (slider headroom up to `5.00×`), `v₀ = 1.15`.
+  - Added **`Weak-Wave Damp (Far)`** (`0.00–1.20`, default `0.35` on `O2`): amplitude-gated momentum-conserving viscosity `∇·(ν_eff(|η|) h ∇v)` that damps spreading weak ripples while keeping the high-amplitude near-field crisp (`ΔPy_tot ~ 1e-8–1e-9`, `E_tot ≤ 100%`).
+  - Added 3 **`Input`** shapes: **`Hollow Arch`** (41-node curve), **`Bell Bulge (Med)`** (pure single-medium filled bell-curve push with zero foreign body), and **`Filled Bulge`** (coherent filled D-dome body, verified to `ΔPy_tot = 3e-9` at `0.35×` and `8e-9` at `1.00×`).
+  - Extended **`Arc Scale`** down to **`0.01×`** (`step = 0.01`) with scale-adaptive draw/coupling thickness and a strict passive stability guard (`E_tot ≤ 100%`, zero NaN even at `0.01×` + `0.25×` minimum inertia).
+- **`v11.1` (`O2` + `Input: Filled Bulge`, `0.35×`, `Weak-Wave Damp = 0.35`, Step `318` — `ΔMass = 7e-8`, `ΔPy_tot = 3e-9`, `E_tot = 64%` passive):**  
+  ![v11.1 Filled Bulge and Weak-Wave Damp](assets/v11.1-filled-bulge-wdamp.png)
+- **Why this track is being closed (`v11.1` Verdict):**
+  `O1–O4` are 2D shallow-water / Helmholtz-Boussinesq water-wave equations (`(1 − ℓ_d² ∇²) Φ = g η`) interacting with a foreign discrete arch or dome — **not** a first-principles physical law for a super-dense chaotic medium responding to an injected dent. Removing the foreign body (`Input: Bell Bulge (Med)`) confirms that the water-wave equations alone just disperse an ordinary ripple rather than sustaining a coherent flexing arch. Closing the `v11` depth/water-wave track here to pivot to a fresh, medium-first direction.
 
 ---
 
@@ -480,7 +496,8 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
-| **v11.0 (Latest)** | **Supercritical 3D-Depth, Dispersive Kelvin Wake &amp; Concrete-Hard Multi-Option Lab (`O1–O4`)** — exact conservative MUSCL-FV + Helmholtz-Boussinesq Korteweg stress + `|η|^1.8` wall, default `O2` compact `0.35×` chapel core, `Fr > 1` boat-wake control, `Shaded Water` view, `ΔMass ~ 1e-8`, `ΔPy_tot ~ 1e-7`, strictly passive `E_tot = KE+PE ≤ 100%` | [Open v11.0](https://virtualorganics.github.io/Aether-Strings/v11.0.html) | [`v11.0.html`](v11.0.html) |
+| **v11.1 (Final Depth Update)** | **Final Depth/Wake Update (`O1–O4`)** — adds `Bell Bulge (Med)` &amp; `Filled Bulge` inputs, amplitude-gated `Weak-Wave Damp`, `Arc Scale 0.01×–1.65×`, `2.80×` default inertia (`ΔPy_tot ~ 1e-8–1e-9`, strictly passive); closes water-wave analogy track | [Open v11.1](https://virtualorganics.github.io/Aether-Strings/v11.1.html) | [`v11.1.html`](v11.1.html) |
+| **v11.0 (Depth/Wake)** | **Supercritical 3D-Depth, Dispersive Kelvin Wake &amp; Concrete-Hard Multi-Option Lab (`O1–O4`)** — exact conservative MUSCL-FV + Helmholtz-Boussinesq Korteweg stress + `|η|^1.8` wall, `Fr > 1` boat-wake control, `Shaded Water` view, `ΔMass ~ 1e-8`, `ΔPy_tot ~ 1e-7`, strictly passive `E_tot = KE+PE ≤ 100%` | [Open v11.0](https://virtualorganics.github.io/Aether-Strings/v11.0.html) | [`v11.0.html`](v11.0.html) |
 | **v10.1 (Study Lab)** | **5-Setup `wsVcRK` Lab (`S0–S4`) + `Arc Scale` + Auto-Reset ON/OFF Switches** — adds `dPeff Push`, `S2 Z-Heat`, `Wall Shove`, and `kAlign Bug` switches + live `KE_tot / KE₀` monitor | [Open v10.1](https://virtualorganics.github.io/Aether-Strings/v10.1.html) | [`v10.1.html`](v10.1.html) |
 | **v10.0 (Reintegration)** | **GPU `wsVcRK` Sub-Cell Reintegration + `C¹` Sonic-Vacuum `G(r)` + Watertight Aligned Cohort** — `384×384` `120 FPS` WebGL2, `ΔPy_tot ~ 1e-5`, passive `KE_tot ≤ 100%` | [Open v10.0](https://virtualorganics.github.io/Aether-Strings/v10.0.html) | [`v10.0.html`](v10.0.html) |
 | **v9.0 (Legacy Continuum)** | **Passive MSVA Continuum &amp; Curvature-Neutral `(S,T,N)` Interlock Cohort (`k₀=0`)** — zero gapless acoustic branch, verified Fluid-OFF &amp; flat-band pitch-dark outer sea (`~42:1`), live `νB/ω₀/K₁/v₀/Y` sliders + `Fluid-OFF` toggle *(bannered diagnostic: Checks `#2–#4` open for `v9.1`)* | [Open v9.0](https://virtualorganics.github.io/Aether-Strings/v9.0.html) | [`v9.0.html`](v9.0.html) |
