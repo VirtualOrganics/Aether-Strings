@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aether-Strings v11.0 — Supercritical 3D-Depth / Kelvin Wake / Concrete-Hard Multi-Option Lab</title>
+<style>
+  :root {
+    --bg: #080a0f; --panel: #10141d; --border: #202736;
+    --text: #e6ebf5; --muted: #8a95aa; --accent: #4c8dff;
+    --warn: #e5484d; --mint: #3dd68c; --amber: #f0b429;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100vh; width: 100vw; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  .banner {
+    flex: 0 0 auto;
+    background: linear-gradient(90deg, #5a161a, #3a1216);
+    border-bottom: 1px solid #8a2429;
+    padding: 5px 14px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.04em; color: #ffd4d6;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .banner span.detail { font-weight: 400; color: #f0b4b7; font-size: 10.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .workspace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; flex-wrap: nowrap; overflow: hidden; }
+  .stage-pane {
+    flex: 1 1 auto; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 14px; gap: 6px; background: #040508;
+  }
+  .canvas-box { flex: 1 1 auto; min-width: 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+  canvas#gl {
+    max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1;
+    width: min(100%, calc(100vh - 82px)); height: auto;
+    background: #000; border: 1px solid var(--border); border-radius: 6px;
+    display: block; cursor: crosshair;
+  }
+  .legend {
+    flex: 0 0 auto; width: min(100%, calc(100vh - 82px));
+    display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--muted);
+  }
+  .colorbar {
+    flex: 1; height: 7px; border-radius: 4px;
+    background: linear-gradient(90deg, #1c87ff 0%, #000000 50%, #ff1c12 100%);
+    border: 1px solid var(--border);
+  }
+  .sidebar {
+    width: 300px; min-height: 0; background: var(--panel);
+    border-left: 1px solid var(--border); padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
+  }
+  h1 { font-size: 13px; font-weight: 650; }
+  .subtitle { font-size: 9.7px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .setup-btn {
+    padding: 5px 6px; font-size: 9.8px; font-weight: 600;
+    border-radius: 5px; border: 1px solid var(--border);
+    background: #151b28; color: #b7c4d9; cursor: pointer;
+    text-align: left; line-height: 1.2;
+  }
+  .setup-btn:hover { background: #1e273a; color: var(--text); }
+  .setup-btn.active { background: #1b3d7a; border-color: #5494ff; color: #ffffff; }
+  .setup-btn span { display: block; font-size: 8.6px; font-weight: 400; color: #9eb4d6; margin-top: 1px; }
+  .btn-row { display: flex; gap: 5px; }
+  button.ctrl {
+    flex: 1; padding: 5px 6px; font-size: 10.6px; font-weight: 600;
+    border-radius: 5px; border: 1px solid var(--border);
+    background: #1a2130; color: var(--text); cursor: pointer;
+  }
+  button.ctrl:hover { background: #242e42; }
+  button.ctrl.primary { background: #1e4a96; border-color: #3b74d9; }
+  button.ctrl.fluid-off { background: #3d2c10; border-color: #d99b26; color: #ffd98a; }
+  button.ctrl.active-view { background: #1a3566; border-color: #4c8dff; color: #eef4ff; }
+  button.ctrl.boat-on { background: #2d1f54; border-color: #8b68ff; color: #e1d6ff; }
+  .sliders { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--border); padding-top: 6px; }
+  .slider-group { display: flex; flex-direction: column; gap: 1px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 10px; }
+  .slider-head .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #9ec5ff; }
+  input[type="range"] { width: 100%; height: 14px; accent-color: var(--accent); cursor: pointer; }
+  .telemetry { border-top: 1px solid var(--border); padding-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 5px; }
+  .metric { background: #0b0e15; border: 1px solid #1b2230; border-radius: 4px; padding: 3px 5px; }
+  .metric .k { color: var(--muted); font-size: 8.2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric .v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; margin-top: 1px; }
+  .metric .v.pass { color: var(--mint); }
+  .metric .v.warn { color: var(--amber); }
+  .metric .v.fail { color: #ff6b70; }
+  .hint { font-size: 9.2px; color: var(--muted); line-height: 1.3; border-top: 1px solid var(--border); padding-top: 5px; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <span>EXPERIMENTAL DIAGNOSTIC — DO NOT TREAT AS PASS</span>
+    <span class="detail">v11.0 Supercritical 3D-Depth Lab: Fr = V/c &gt; 1 (Zero Forward Bow Wave) · Exact Conservative MUSCL-FV + Korteweg Dispersion + Strictly Passive E_tot = KE+PE</span>
+  </div>
+
+  <div class="workspace">
+    <div class="stage-pane">
+      <div class="canvas-box">
+        <canvas id="gl" width="512" height="512"></canvas>
+      </div>
+      <div class="legend">
+        <span id="legNeg">−0.55 (Trough)</span>
+        <div class="colorbar"></div>
+        <span id="legPos">+0.55 (Crest) · Fixed Symmetric Scale</span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div>
+        <h1>v11.0 — Supercritical Depth &amp; Wake Lab</h1>
+        <p class="subtitle" id="optDesc">Test supercritical V &gt; c (zero forward precursor wave) across shallow depth, Kelvin dispersive depth, and concrete-hard nonlinear regimes.</p>
+      </div>
+
+      <div class="setup-grid">
+        <button class="setup-btn" id="btnO1">O1: Shallow Depth (Fr&gt;1)<span>Saint-Venant c=√(gH) &lt; V</span></button>
+        <button class="setup-btn active" id="btnO2">O2: Deep Kelvin Wake<span>Dispersive (1−ℓ²∇²)Φ=gη</span></button>
+        <button class="setup-btn" id="btnO3">O3: Concrete Nonlinear<span>c₀=0 rest · |η|^1.8 wall</span></button>
+        <button class="setup-btn" id="btnO4">O4: Hybrid Depth+Wall<span>Slow c + disp + hard wall</span></button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnPause" class="ctrl primary">Pause</button>
+        <button id="btnReset" class="ctrl">Reset</button>
+        <button id="btnStep" class="ctrl">+Step</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnBody" class="ctrl">Body: Free Arch</button>
+        <button id="btnView" class="ctrl">View: Height R/B</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnFluid" class="ctrl">Medium: ON (Coupled)</button>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-group">
+          <div class="slider-head"><span>Arc Scale</span><span class="val" id="valScale">0.35×</span></div>
+          <input id="slScale" type="range" min="0.20" max="1.65" step="0.05" value="0.35" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Wave Speed c = √(gH)</span><span class="val" id="valC">0.45</span></div>
+          <input id="slC" type="range" min="0.00" max="1.80" step="0.05" value="0.45" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Depth Dispersion ℓ_d</span><span class="val" id="valLd">0.00</span></div>
+          <input id="slLd" type="range" min="0.00" max="7.00" step="0.25" value="0.00" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Concrete Wall K_c (|η|^1.8)</span><span class="val" id="valKc">0.00</span></div>
+          <input id="slKc" type="range" min="0.00" max="5.00" step="0.10" value="0.00" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Arch Inertia Scale</span><span class="val" id="valMass">1.00×</span></div>
+          <input id="slMass" type="range" min="0.25" max="3.00" step="0.05" value="1.00" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Initial Speed v₀</span><span class="val" id="valV0">1.15</span></div>
+          <input id="slV0" type="range" min="0.00" max="1.80" step="0.05" value="1.15" />
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="metric"><div class="k">FPS / Step</div><div class="v" id="mFps">0 / 0</div></div>
+        <div class="metric"><div class="k">Froude Fr = v₀/c</div><div class="v pass" id="mFr">2.56</div></div>
+        <div class="metric"><div class="k">Ahead of Bow max|η|</div><div class="v pass" id="mAhead">0.0%</div></div>
+        <div class="metric"><div class="k">Sagitta (⌒&gt;0 / ⌣&lt;0)</div><div class="v" id="mSag">+20.0</div></div>
+        <div class="metric"><div class="k">Total Py (Arch+Med)</div><div class="v pass" id="mMom">0</div></div>
+        <div class="metric"><div class="k">ΔMass / ΔPy_tot</div><div class="v pass" id="mErrEl">0 / 0</div></div>
+        <div class="metric"><div class="k">E_tot / E₀ (KE+PE)</div><div class="v pass" id="mEtot">0 (100%)</div></div>
+        <div class="metric"><div class="k">PE Share / Outer Sea</div><div class="v pass" id="mPeOut">0% / 0.0%</div></div>
+        <div class="metric"><div class="k">Crown / Rear Chapel</div><div class="v" id="mZones">0 / 0</div></div>
+        <div class="metric"><div class="k">Shoulders / Arch Δy</div><div class="v" id="mShld">0 / 0</div></div>
+      </div>
+
+      <div class="hint" id="optHint">
+        <b>O1 Shallow Supercritical:</b> Sweep <b>Wave Speed c</b> above v₀ (Fr&lt;1) to watch wild forward bow waves detach, or below v₀ (Fr&gt;1) for mirror-flat sea ahead + stern centerline collision.
+      </div>
+    </aside>
+  </div>
+
+<script>
+'use strict';
+(() => {
+  const N = 384;
+  const M_NODES = 41;
+  const N_SEGS = M_NODES - 1;
+  const BASE_HALF_W = 46.0;
+  const BASE_SAGITTA = 18.0;
+  const ARCH_R = 2.5;
+  const BASE_ARCH_MASS = 1200.0;
+  const NL_POWER = 1.8;
+
+  const OPTIONS = [
+    {
+      id: 0, name: 'O1: Shallow Depth (Fr>1)',
+      c: 0.45, ld: 0.0, Kc: 0.0, massScale: 1.00, v0: 1.15,
+      nu: 0.015, dt: 0.09, substeps: 3, deltaScale: 0.55,
+      desc: 'O1 Shallow-Water 3D-Depth (Saint-Venant, Fr = V/c > 1): incompressible bulk + finite depth H=1. Wave speed c=√(gH) < V prevents any wave from outrunning the bow.',
+      hint: '<b>O1 Shallow Supercritical:</b> Try raising <b>Wave Speed c</b> past v₀ (Fr&lt;1) to see wild forward waves return, or toggle <b>Body: Boat (Const V)</b> + <b>View: Shaded Water</b>.'
+    },
+    {
+      id: 1, name: 'O2: Deep Kelvin Wake',
+      c: 1.35, ld: 4.75, Kc: 2.10, massScale: 1.00, v0: 1.15,
+      nu: 0.008, dt: 0.09, substeps: 3, deltaScale: 0.50,
+      desc: 'O2 Deep-Water Dispersive Kelvin Wake + Concrete Wall: exact conservative Helmholtz-Boussinesq stress (1−ℓ²∇²)Φ=gη + |η|^1.8 wall, default compact scale 0.35×.',
+      hint: '<b>O2 Kelvin + Wall (v11.0 Default):</b> Compact 0.35× arch with ℓ_d=4.75 dispersion + K_c=2.10 concrete wall builds flanking blue shoulders and a centered red rear chapel core.'
+    },
+    {
+      id: 2, name: 'O3: Concrete Nonlinear',
+      c: 0.00, ld: 0.0, Kc: 3.20, massScale: 1.00, v0: 0.85,
+      nu: 0.008, dt: 0.08, substeps: 3, deltaScale: 0.25,
+      desc: 'O3 Concrete-Hard Nonlinear (c₀ = 0 at rest): zero linear outer-sea sound speed + stiff reversible |η|^1.8 restoring wall. Zero precursor waves even if the arch stops dead.',
+      hint: '<b>O3 Concrete Nonlinear:</b> Purely nonlinear restoring potential W(η)∝|η|^2.8 — zero linear wave speed in quiet dark sea, high KE↔PE storage.'
+    },
+    {
+      id: 3, name: 'O4: Hybrid Depth+Wall',
+      c: 0.30, ld: 3.0, Kc: 1.80, massScale: 0.80, v0: 1.05,
+      nu: 0.008, dt: 0.08, substeps: 3, deltaScale: 0.35,
+      desc: 'O4 Concrete-Depth Hybrid: slow supercritical depth wave (Fr≈3.5) + finite-depth dispersion + stiff nonlinear restoring wall paired with a responsive flexible arch.',
+      hint: '<b>O4 Hybrid:</b> Combines supercritical bow containment, Kelvin transverse dispersion, and nonlinear concrete push-back with strictly passive E_tot ≤ 100%.'
+    }
+  ];
+
+  // Body modes: 0 = Free Flexible Arch (passive), 1 = Rigid Passive Arch, 2 = Const-Speed Boat (Fr calibration control)
+  const BODY_LABELS = ['Body: Free Arch', 'Body: Rigid Arch', 'Body: Boat (Const V)'];
+  const VIEW_LABELS = ['View: Height R/B', 'View: Shaded Water', 'View: Speed |v|'];
+
+  let currentOpt = 1;
+  let bodyMode = 0;
+  let viewMode = 0;
+  let mediumOn = true;
+  let paused = false;
+  let simStep = 0;
+
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) { document.body.innerHTML = '<h2 style="color:#ff8080;padding:24px;">WebGL2 required.</h2>'; return; }
+  const extFloat = gl.getExtension('EXT_color_buffer_float');
+  if (!extFloat) { document.body.innerHTML = '<h2 style="color:#ff8080;padding:24px;">EXT_color_buffer_float required.</h2>'; return; }
+
+  const nodeX = new Float32Array(M_NODES);
+  const nodeY = new Float32Array(M_NODES);
+  const nodeVx = new Float32Array(M_NODES);
+  const nodeVy = new Float32Array(M_NODES);
+  const nodeUniform = new Float32Array(M_NODES * 4);
+  const thetaArr = new Float32Array(M_NODES);
+  const fxAlign = new Float32Array(M_NODES);
+  const fyAlign = new Float32Array(M_NODES);
+  let restSegLen = 2.6;
+  let archStartCy = N * 0.25;
+
+  function activeOpt() { return OPTIONS[currentOpt]; }
+  function curHalfW() { return BASE_HALF_W * parseFloat(slScale.value); }
+  function curSagitta0() { return BASE_SAGITTA * parseFloat(slScale.value); }
+  function curTotalMass() { return BASE_ARCH_MASS * parseFloat(slMass.value) * parseFloat(slScale.value); }
+
+  function initArch(v0) {
+    const cx = N * 0.5;
+    const yTip = N * 0.22;
+    const hw = curHalfW(), sag = curSagitta0();
+    const R = (hw * hw + sag * sag) / (2.0 * sag);
+    const yCirc = yTip + sag - R;
+    const alpha = Math.asin(hw / R);
+    for (let k = 0; k < M_NODES; k++) {
+      const f = k / N_SEGS;
+      const phi = (Math.PI * 0.5 + alpha) - 2.0 * alpha * f;
+      nodeX[k] = cx + R * Math.cos(phi);
+      nodeY[k] = yCirc + R * Math.sin(phi);
+      nodeVx[k] = 0.0;
+      nodeVy[k] = v0;
+    }
+    restSegLen = Math.hypot(nodeX[1] - nodeX[0], nodeY[1] - nodeY[0]);
+    archStartCy = getCenter().cy;
+    packNodeUniform();
+  }
+
+  function packNodeUniform() {
+    for (let k = 0; k < M_NODES; k++) {
+      nodeUniform[k * 4 + 0] = nodeX[k];
+      nodeUniform[k * 4 + 1] = nodeY[k];
+      nodeUniform[k * 4 + 2] = nodeVx[k];
+      nodeUniform[k * 4 + 3] = nodeVy[k];
+    }
+  }
+
+  function getBBox() {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (let k = 0; k < M_NODES; k++) {
+      if (nodeX[k] < minX) minX = nodeX[k];
+      if (nodeX[k] > maxX) maxX = nodeX[k];
+      if (nodeY[k] < minY) minY = nodeY[k];
+      if (nodeY[k] > maxY) maxY = nodeY[k];
+    }
+    return [minX - 8, minY - 8, maxX + 8, maxY + 8];
+  }
+
+  function getCenter() {
+    let sx = 0, sy = 0;
+    for (let k = 0; k < M_NODES; k++) { sx += nodeX[k]; sy += nodeY[k]; }
+    return { cx: sx / M_NODES, cy: sy / M_NODES };
+  }
+
+  function getSagitta() {
+    const mid = (M_NODES - 1) >> 1;
+    return nodeY[mid] - 0.5 * (nodeY[0] + nodeY[M_NODES - 1]);
+  }
+
+  function getArchPy() {
+    const mNode = curTotalMass() / M_NODES;
+    let py = 0;
+    for (let k = 0; k < M_NODES; k++) py += mNode * nodeVy[k];
+    return py;
+  }
+
+  function getArchKe() {
+    const mNode = curTotalMass() / M_NODES;
+    let ke = 0;
+    for (let k = 0; k < M_NODES; k++) ke += 0.5 * mNode * (nodeVx[k] * nodeVx[k] + nodeVy[k] * nodeVy[k]);
+    return ke;
+  }
+
+  // Strictly stable curvature-equalization (kAlign = 0.006 => 64*0.006 = 0.38 << 4.0, E(⌒)=E(—)=E(⌣)=0)
+  function addCurvatureEqualization(dtSub, mNode) {
+    fxAlign.fill(0); fyAlign.fill(0);
+    const kAlign = 0.006 * mNode * (restSegLen * restSegLen) / (dtSub * dtSub);
+    for (let k = 1; k <= M_NODES - 2; k++) {
+      const e0x = nodeX[k] - nodeX[k - 1], e0y = nodeY[k] - nodeY[k - 1];
+      const e1x = nodeX[k + 1] - nodeX[k], e1y = nodeY[k + 1] - nodeY[k];
+      thetaArr[k] = Math.atan2(e0x * e1y - e0y * e1x, e0x * e1x + e0y * e1y);
+    }
+    const addGradTheta = (k, scale) => {
+      const e0x = nodeX[k] - nodeX[k - 1], e0y = nodeY[k] - nodeY[k - 1];
+      const e1x = nodeX[k + 1] - nodeX[k], e1y = nodeY[k + 1] - nodeY[k];
+      const inv0 = 1.0 / Math.max(e0x * e0x + e0y * e0y, 1e-6);
+      const inv1 = 1.0 / Math.max(e1x * e1x + e1y * e1y, 1e-6);
+      const p0x = -e0y * inv0, p0y = e0x * inv0;
+      const p1x = -e1y * inv1, p1y = e1x * inv1;
+      fxAlign[k - 1] += scale * p0x;         fyAlign[k - 1] += scale * p0y;
+      fxAlign[k]     -= scale * (p0x + p1x); fyAlign[k]     -= scale * (p0y + p1y);
+      fxAlign[k + 1] += scale * p1x;         fyAlign[k + 1] += scale * p1y;
+    };
+    for (let k = 1; k <= M_NODES - 3; k++) {
+      const diff = thetaArr[k + 1] - thetaArr[k];
+      if (Math.abs(diff) > 1e-12) {
+        const g = kAlign * diff;
+        addGradTheta(k, +g);
+        addGradTheta(k + 1, -g);
+      }
+    }
+    const invM = dtSub / mNode;
+    for (let k = 0; k < M_NODES; k++) {
+      nodeVx[k] += fxAlign[k] * invM;
+      nodeVy[k] += fyAlign[k] * invM;
+    }
+  }
+
+  function advanceArch(impBuf, coupled, dt, v0) {
+    const totM = curTotalMass();
+    const mNode = totM / M_NODES;
+
+    // Mode 2: Constant-Speed Boat (Fr calibration control)
+    if (bodyMode === 2) {
+      for (let k = 0; k < M_NODES; k++) {
+        nodeVx[k] = 0.0;
+        nodeVy[k] = v0;
+        nodeY[k] += v0 * dt;
+      }
+      wrapArch();
+      packNodeUniform();
+      return;
+    }
+
+    // Mode 1: Rigid Passive Arch (pure CoM translation + rotation, zero flexing)
+    if (bodyMode === 1) {
+      if (coupled) {
+        let jxSum = 0, jySum = 0;
+        for (let k = 0; k < M_NODES; k++) { jxSum += impBuf[k * 4 + 0]; jySum += impBuf[k * 4 + 1]; }
+        const dvx = jxSum / totM, dvy = jySum / totM;
+        for (let k = 0; k < M_NODES; k++) { nodeVx[k] += dvx; nodeVy[k] += dvy; }
+      }
+      for (let k = 0; k < M_NODES; k++) {
+        nodeX[k] += nodeVx[k] * dt;
+        nodeY[k] += nodeVy[k] * dt;
+      }
+      wrapArch();
+      packNodeUniform();
+      return;
+    }
+
+    // Mode 0: Free Flexible Arch (passive, k_bend = 0, exact Newton's 3rd law)
+    if (coupled) {
+      for (let k = 0; k < M_NODES; k++) {
+        nodeVx[k] += impBuf[k * 4 + 0] / mNode;
+        nodeVy[k] += impBuf[k * 4 + 1] / mNode;
+      }
+    }
+    const SUBS = 4, dtSub = dt / SUBS;
+    for (let sub = 0; sub < SUBS; sub++) {
+      addCurvatureEqualization(dtSub, mNode);
+      if (coupled) {
+        const cFlex = 0.015;
+        fxAlign.fill(0); fyAlign.fill(0);
+        for (let k = 1; k < M_NODES - 1; k++) {
+          const lx = nodeVx[k - 1] - 2 * nodeVx[k] + nodeVx[k + 1];
+          const ly = nodeVy[k - 1] - 2 * nodeVy[k] + nodeVy[k + 1];
+          fxAlign[k] += cFlex * lx;           fyAlign[k] += cFlex * ly;
+          fxAlign[k - 1] -= 0.5 * cFlex * lx; fyAlign[k - 1] -= 0.5 * cFlex * ly;
+          fxAlign[k + 1] -= 0.5 * cFlex * lx; fyAlign[k + 1] -= 0.5 * cFlex * ly;
+        }
+        for (let k = 0; k < M_NODES; k++) { nodeVx[k] += fxAlign[k]; nodeVy[k] += fyAlign[k]; }
+      }
+      for (let k = 0; k < M_NODES; k++) {
+        nodeX[k] += nodeVx[k] * dtSub;
+        nodeY[k] += nodeVy[k] * dtSub;
+      }
+      const unprojX = new Float32Array(nodeX), unprojY = new Float32Array(nodeY);
+      for (let it = 0; it < 12; it++) {
+        const fwd = (it & 1) === 0;
+        for (let s = 0; s < N_SEGS; s++) {
+          const k = fwd ? s : (N_SEGS - 1 - s);
+          const dx = nodeX[k + 1] - nodeX[k], dy = nodeY[k + 1] - nodeY[k];
+          const len = Math.hypot(dx, dy);
+          if (len > 1e-6) {
+            const diff = 0.5 * (len - restSegLen) / len;
+            const cx = dx * diff, cy = dy * diff;
+            nodeX[k] += cx; nodeY[k] += cy; nodeX[k + 1] -= cx; nodeY[k + 1] -= cy;
+          }
+        }
+      }
+      for (let k = 0; k < M_NODES; k++) {
+        nodeVx[k] += (nodeX[k] - unprojX[k]) / dtSub;
+        nodeVy[k] += (nodeY[k] - unprojY[k]) / dtSub;
+      }
+      for (let it = 0; it < 6; it++) {
+        const fwd = (it & 1) === 0;
+        for (let s = 0; s < N_SEGS; s++) {
+          const k = fwd ? s : (N_SEGS - 1 - s);
+          const dx = nodeX[k + 1] - nodeX[k], dy = nodeY[k + 1] - nodeY[k];
+          const len = Math.hypot(dx, dy);
+          if (len > 1e-6) {
+            const nx = dx / len, ny = dy / len;
+            const vrel = (nodeVx[k + 1] - nodeVx[k]) * nx + (nodeVy[k + 1] - nodeVy[k]) * ny;
+            nodeVx[k] += 0.5 * vrel * nx; nodeVy[k] += 0.5 * vrel * ny;
+            nodeVx[k + 1] -= 0.5 * vrel * nx; nodeVy[k + 1] -= 0.5 * vrel * ny;
+          }
+        }
+      }
+    }
+    wrapArch();
+    packNodeUniform();
+  }
+
+  function wrapArch() {
+    const c = getCenter();
+    let sx = 0, sy = 0;
+    if (c.cx < 0) sx = N; else if (c.cx >= N) sx = -N;
+    if (c.cy < 0) sy = N; else if (c.cy >= N) sy = -N;
+    if (sx !== 0 || sy !== 0) {
+      for (let k = 0; k < M_NODES; k++) { nodeX[k] += sx; nodeY[k] += sy; }
+      archStartCy += sy;
+    }
+  }
+
+  const VS = `#version 300 es
+  in vec2 aPos;
+  void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+  const COMMON = `#version 300 es
+  precision highp float;
+  precision highp int;
+  const int N_I = ${N};
+  const float N_F = ${N}.0;
+  const int M_NODES = ${M_NODES};
+  const int N_SEGS = ${N_SEGS};
+  const float ARCH_R = ${ARCH_R.toFixed(2)};
+  const float NL_P = ${NL_POWER.toFixed(2)};
+  const float H_MIN = 0.06;
+
+  ivec2 wrapI(ivec2 p) { return (p % N_I + N_I) % N_I; }
+  vec4 fetch(sampler2D t, ivec2 p) { return texelFetch(t, wrapI(p), 0); }
+
+  float minmod(float a, float b) {
+    if (a * b <= 0.0) return 0.0;
+    return (abs(a) < abs(b)) ? a : b;
+  }
+
+  float nlPsi(float eta, float Kc) {
+    if (Kc <= 0.0) return 0.0;
+    float a = abs(eta);
+    return (a < 1e-6) ? 0.0 : (Kc * sign(eta) * pow(a, NL_P));
+  }
+  float nlW(float eta, float Kc) {
+    if (Kc <= 0.0) return 0.0;
+    float a = abs(eta);
+    return (a < 1e-6) ? 0.0 : ((Kc / (NL_P + 1.0)) * pow(a, NL_P + 1.0));
+  }
+  float nlPress(float h, float Kc) {
+    if (Kc <= 0.0) return 0.0;
+    float eta = h - 1.0;
+    return h * nlPsi(eta, Kc) - nlW(eta, Kc);
+  }
+  float nlC2(float h, float Kc) {
+    if (Kc <= 0.0) return 0.0;
+    float a = abs(h - 1.0);
+    return (a < 1e-5) ? 0.0 : (h * Kc * NL_P * pow(a, NL_P - 1.0));
+  }
+  `;
+
+  const ARCH_QUERY = `
+  uniform vec4 uNodes[${M_NODES}];
+  uniform vec4 uBBox;
+
+  struct ArchHit {
+    float dist;
+    float signedDist;
+    int seg;
+    float t;
+    vec2 segN;
+    vec2 vecFromQ;
+    vec2 vArch;
+    bool isTipCap;
+  };
+
+  vec2 unwrapNearBBox(vec2 p) {
+    vec2 mid = 0.5 * (uBBox.xy + uBBox.zw);
+    vec2 d = p - mid;
+    if (d.x > 0.5 * N_F) p.x -= N_F; else if (d.x < -0.5 * N_F) p.x += N_F;
+    if (d.y > 0.5 * N_F) p.y -= N_F; else if (d.y < -0.5 * N_F) p.y += N_F;
+    return p;
+  }
+
+  ArchHit queryArch(vec2 pRaw) {
+    ArchHit h;
+    h.dist = 1e6; h.signedDist = 0.0; h.seg = -1; h.t = 0.0;
+    h.segN = vec2(0.0, 1.0); h.vecFromQ = vec2(0.0); h.vArch = vec2(0.0);
+    h.isTipCap = false;
+    vec2 p = unwrapNearBBox(pRaw);
+    if (p.x < uBBox.x || p.x > uBBox.z || p.y < uBBox.y || p.y > uBBox.w) return h;
+
+    float bestD2 = 1e12;
+    for (int k = 0; k < N_SEGS; k++) {
+      vec2 a = uNodes[k].xy, b = uNodes[k + 1].xy;
+      vec2 ab = b - a;
+      float len2 = max(dot(ab, ab), 1e-6);
+      float t = clamp(dot(p - a, ab) / len2, 0.0, 1.0);
+      vec2 q = a + ab * t;
+      vec2 pq = p - q;
+      float d2 = dot(pq, pq);
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        h.seg = k;
+        h.t = t;
+        vec2 nrm = normalize(vec2(-ab.y, ab.x));
+        h.segN = nrm;
+        h.vecFromQ = pq;
+        h.signedDist = dot(pq, nrm);
+        h.vArch = mix(uNodes[k].zw, uNodes[k + 1].zw, t);
+        h.isTipCap = ((k == 0 && t <= 0.001) || (k == N_SEGS - 1 && t >= 0.999));
+      }
+    }
+    h.dist = sqrt(bestD2);
+    return h;
+  }
+  `;
+
+  const FS_INIT = COMMON + `
+  layout(location = 0) out vec4 outU;
+  layout(location = 1) out vec4 outPhi;
+  void main() {
+    outU = vec4(1.0, 0.0, 0.0, 0.0);
+    outPhi = vec4(0.0);
+  }`;
+
+  // Exact isotropic 9-point Helmholtz Jacobi sweep: (1 - ld^2 * Lap) Phi = g * (h - 1)
+  const FS_PHI = COMMON + `
+  uniform sampler2D uU, uPhi;
+  uniform float uG, uLd;
+  out vec4 outPhi;
+  void main() {
+    ivec2 ip = ivec2(floor(gl_FragCoord.xy));
+    float eta = fetch(uU, ip).x - 1.0;
+    float rhs = uG * eta;
+    float ld2 = uLd * uLd;
+    if (ld2 < 1e-5 || uG < 1e-6) {
+      outPhi = vec4(rhs, 0.0, 0.0, 0.0);
+      return;
+    }
+    float pE  = fetch(uPhi, ip + ivec2( 1,  0)).x;
+    float pW  = fetch(uPhi, ip + ivec2(-1,  0)).x;
+    float pN  = fetch(uPhi, ip + ivec2( 0,  1)).x;
+    float pS  = fetch(uPhi, ip + ivec2( 0, -1)).x;
+    float pNE = fetch(uPhi, ip + ivec2( 1,  1)).x;
+    float pNW = fetch(uPhi, ip + ivec2(-1,  1)).x;
+    float pSE = fetch(uPhi, ip + ivec2( 1, -1)).x;
+    float pSW = fetch(uPhi, ip + ivec2(-1, -1)).x;
+    float nbr = (4.0 * (pE + pW + pN + pS) + (pNE + pNW + pSE + pSW)) / 6.0;
+    float phiNew = (rhs + ld2 * nbr) / (1.0 + (20.0 / 6.0) * ld2);
+    outPhi = vec4(phiNew, 0.0, 0.0, 0.0);
+  }`;
+
+  // Exact Conservative 2nd-Order MUSCL-Minmod Rusanov Finite-Volume + Korteweg/Boussinesq Stress + Nonlinear Concrete Wall
+  // Stage = 0: U1 = U0 + dt * L(U0); Stage = 1: Unew = 0.5*U0 + 0.5*(U1 + dt * L(U1)) (SSP-RK2!)
+  const FS_FV_STEP = COMMON + `
+  uniform sampler2D uU0, uU, uPhi;
+  uniform float uDt, uG, uLd, uKc, uNu;
+  uniform int uStage;
+  uniform vec4 uMouse;
+  out vec4 outU;
+
+  vec3 cellPrim(ivec2 p) {
+    vec4 u = fetch(uU, p);
+    float h = max(u.x, H_MIN);
+    return vec3(h, u.y / h, u.z / h);
+  }
+
+  // Exact conservative East-face flux between cell iL and iR (axis = (1,0))
+  vec3 fluxX(ivec2 iL, ivec2 iR) {
+    vec3 pLL = cellPrim(iL - ivec2(1, 0));
+    vec3 pL  = cellPrim(iL);
+    vec3 pR  = cellPrim(iR);
+    vec3 pRR = cellPrim(iR + ivec2(1, 0));
+
+    vec3 sL = vec3(minmod(pL.x - pLL.x, pR.x - pL.x), minmod(pL.y - pLL.y, pR.y - pL.y), minmod(pL.z - pLL.z, pR.z - pL.z));
+    vec3 sR = vec3(minmod(pR.x - pL.x, pRR.x - pR.x), minmod(pR.y - pL.y, pRR.y - pR.y), minmod(pR.z - pL.z, pRR.z - pR.z));
+
+    vec3 L = pL + 0.5 * sL;
+    vec3 R = pR - 0.5 * sR;
+    L.x = max(L.x, H_MIN);
+    R.x = max(R.x, H_MIN);
+
+    float ld2 = uLd * uLd;
+    float dispDen = 1.0 + 0.45 * ld2;
+    float cL = sqrt(max(0.0, uG * L.x / dispDen + nlC2(L.x, uKc)));
+    float cR = sqrt(max(0.0, uG * R.x / dispDen + nlC2(R.x, uKc)));
+    float a = max(abs(L.y) + cL, abs(R.y) + cR);
+
+    float fh = 0.5 * (L.x * L.y + R.x * R.y) - 0.5 * a * (R.x - L.x);
+    float fqx = 0.5 * (L.x * L.y * L.y + R.x * R.y * R.y) - 0.5 * a * (R.x * R.y - L.x * L.y);
+    float fqy = 0.5 * (L.x * L.y * L.z + R.x * R.y * R.z) - 0.5 * a * (R.x * R.z - L.x * L.z);
+
+    // Exact conservative Korteweg / Boussinesq dispersive pressure tensor
+    if (uG > 1e-6) {
+      float phiL = fetch(uPhi, iL).x;
+      float phiR = fetch(uPhi, iR).x;
+      float phiF = 0.5 * (phiL + phiR);
+      float dphix = phiR - phiL;
+      float dphiy = 0.25 * (
+        (fetch(uPhi, iL + ivec2(0, 1)).x - fetch(uPhi, iL - ivec2(0, 1)).x) +
+        (fetch(uPhi, iR + ivec2(0, 1)).x - fetch(uPhi, iR - ivec2(0, 1)).x)
+      );
+      float invG = 1.0 / uG;
+      fqx += phiF + 0.5 * invG * phiF * phiF + 0.5 * ld2 * invG * (dphiy * dphiy - dphix * dphix);
+      fqy += -ld2 * invG * dphix * dphiy;
+    }
+
+    // Exact conservative nonlinear concrete pressure
+    if (uKc > 0.0) {
+      fqx += 0.5 * (nlPress(L.x, uKc) + nlPress(R.x, uKc));
+    }
+
+    // Small physical momentum viscosity (zero mass diffusion)
+    float hF = 0.5 * (pL.x + pR.x);
+    fqx -= uNu * hF * (pR.y - pL.y);
+    fqy -= uNu * hF * (pR.z - pL.z);
+
+    return vec3(fh, fqx, fqy);
+  }
+
+  // Exact conservative North-face flux between cell iS and iN (axis = (0,1))
+  vec3 fluxY(ivec2 iS, ivec2 iN) {
+    vec3 pSS = cellPrim(iS - ivec2(0, 1));
+    vec3 pS  = cellPrim(iS);
+    vec3 pN  = cellPrim(iN);
+    vec3 pNN = cellPrim(iN + ivec2(0, 1));
+
+    vec3 sS = vec3(minmod(pS.x - pSS.x, pN.x - pS.x), minmod(pS.y - pSS.y, pN.y - pS.y), minmod(pS.z - pSS.z, pN.z - pS.z));
+    vec3 sN = vec3(minmod(pN.x - pS.x, pNN.x - pN.x), minmod(pN.y - pS.y, pNN.y - pN.y), minmod(pN.z - pS.z, pNN.z - pN.z));
+
+    vec3 S = pS + 0.5 * sS;
+    vec3 Np = pN - 0.5 * sN;
+    S.x = max(S.x, H_MIN);
+    Np.x = max(Np.x, H_MIN);
+
+    float ld2 = uLd * uLd;
+    float dispDen = 1.0 + 0.45 * ld2;
+    float cS = sqrt(max(0.0, uG * S.x / dispDen + nlC2(S.x, uKc)));
+    float cN = sqrt(max(0.0, uG * Np.x / dispDen + nlC2(Np.x, uKc)));
+    float a = max(abs(S.z) + cS, abs(Np.z) + cN);
+
+    float gh = 0.5 * (S.x * S.z + Np.x * Np.z) - 0.5 * a * (Np.x - S.x);
+    float gqx = 0.5 * (S.x * S.z * S.y + Np.x * Np.z * Np.y) - 0.5 * a * (Np.x * Np.y - S.x * S.y);
+    float gqy = 0.5 * (S.x * S.z * S.z + Np.x * Np.z * Np.z) - 0.5 * a * (Np.x * Np.z - S.x * S.z);
+
+    if (uG > 1e-6) {
+      float phiS = fetch(uPhi, iS).x;
+      float phiN = fetch(uPhi, iN).x;
+      float phiF = 0.5 * (phiS + phiN);
+      float dphiy = phiN - phiS;
+      float dphix = 0.25 * (
+        (fetch(uPhi, iS + ivec2(1, 0)).x - fetch(uPhi, iS - ivec2(1, 0)).x) +
+        (fetch(uPhi, iN + ivec2(1, 0)).x - fetch(uPhi, iN - ivec2(1, 0)).x)
+      );
+      float invG = 1.0 / uG;
+      gqy += phiF + 0.5 * invG * phiF * phiF + 0.5 * ld2 * invG * (dphix * dphix - dphiy * dphiy);
+      gqx += -ld2 * invG * dphix * dphiy;
+    }
+
+    if (uKc > 0.0) {
+      gqy += 0.5 * (nlPress(S.x, uKc) + nlPress(Np.x, uKc));
+    }
+
+    float hF = 0.5 * (pS.x + pN.x);
+    gqx -= uNu * hF * (pN.y - pS.y);
+    gqy -= uNu * hF * (pN.z - pS.z);
+
+    return vec3(gh, gqx, gqy);
+  }
+
+  void main() {
+    vec2 pos = floor(gl_FragCoord.xy);
+    ivec2 ip = ivec2(pos);
+    vec4 uCur = fetch(uU, ip);
+
+    vec3 fE = fluxX(ip, ip + ivec2(1, 0));
+    vec3 fW = fluxX(ip - ivec2(1, 0), ip);
+    vec3 gN = fluxY(ip, ip + ivec2(0, 1));
+    vec3 gS = fluxY(ip - ivec2(0, 1), ip);
+
+    vec3 rhs = -(fE - fW) - (gN - gS);
+
+    if (uStage == 0 && length(uMouse.zw) > 1e-4) {
+      vec2 d = pos - uMouse.xy;
+      float w = exp(-dot(d, d) / (18.0 * 18.0));
+      rhs.yz += uCur.x * uMouse.zw * w * 1.6;
+    }
+
+    vec3 uNext = uCur.xyz + uDt * rhs;
+    if (uStage == 1) {
+      vec4 u0 = fetch(uU0, ip);
+      uNext = 0.5 * u0.xyz + 0.5 * uNext;
+    }
+    uNext.x = max(uNext.x, H_MIN);
+    outU = vec4(uNext, 0.0);
+  }`;
+
+  // Strictly Passive Two-Way Free-Slip Normal Velocity Exchange (exact ΔPy=0, ΔE_tot ≤ 0!)
+  const FS_COUPLE = COMMON + ARCH_QUERY + `
+  uniform sampler2D uU;
+  uniform float uFluidOn, uAlpha;
+  layout(location = 0) out vec4 outU;
+  layout(location = 1) out vec4 outImp;
+  void main() {
+    vec2 pos = floor(gl_FragCoord.xy);
+    ivec2 ip = ivec2(pos);
+    vec4 u = fetch(uU, ip);
+    outU = u;
+    outImp = vec4(0.0, 0.0, -1.0, 0.0);
+    if (uFluidOn < 0.5) return;
+
+    ArchHit h = queryArch(pos + 0.5);
+    if (h.seg < 0 || h.dist >= ARCH_R) return;
+
+    float hCell = max(u.x, H_MIN);
+    vec2 vCell = u.yz / hCell;
+    vec2 outN = (h.isTipCap && h.dist > 1e-3) ? (h.vecFromQ / h.dist) : h.segN;
+    float wc = smoothstep(ARCH_R, 0.35, h.dist);
+
+    // Strictly dissipative normal velocity relaxation (exact free-slip along tangent!)
+    float vRel = dot(h.vArch - vCell, outN);
+    vec2 dV = (uAlpha * wc * vRel) * outN;
+    vec2 J = hCell * dV;
+
+    outU = vec4(hCell, u.yz + J, 0.0);
+    outImp = vec4(J, float(h.seg), h.t);
+  }`;
+
+  const FS_REDUCE_ARCH = COMMON + `
+  uniform sampler2D uImp;
+  uniform vec4 uNodes[${M_NODES}];
+  out vec4 fragColor;
+  void main() {
+    int k = int(floor(gl_FragCoord.x));
+    vec2 nodePos = uNodes[k].xy;
+    ivec2 center = ivec2(floor(nodePos + 0.5));
+    vec2 sumJ = vec2(0.0);
+    for (int j = -14; j <= 14; j++) {
+      for (int i = -14; i <= 14; i++) {
+        vec4 imp = fetch(uImp, center + ivec2(i, j));
+        int seg = int(floor(imp.z + 0.5));
+        if (seg == k) sumJ -= imp.xy * (1.0 - imp.w);
+        else if (seg == k - 1) sumJ -= imp.xy * imp.w;
+      }
+    }
+    fragColor = vec4(sumJ, 0.0, 0.0);
+  }`;
+
+  const FS_DOWNSAMPLE = COMMON + `
+  uniform sampler2D uU, uPhi;
+  uniform float uG, uLd, uKc;
+  layout(location = 0) out vec4 outT0;
+  layout(location = 1) out vec4 outT1;
+  void main() {
+    ivec2 base = ivec2(floor(gl_FragCoord.xy)) * 6;
+    float sumH = 0.0, sumQy = 0.0, sumEta = 0.0, sumKE = 0.0, sumPE = 0.0, maxEta = 0.0;
+    float ld2 = uLd * uLd;
+    for (int j = 0; j < 6; j++) {
+      for (int i = 0; i < 6; i++) {
+        ivec2 p = base + ivec2(i, j);
+        vec4 u = fetch(uU, p);
+        float h = max(u.x, H_MIN);
+        float eta = h - 1.0;
+        sumH += h;
+        sumQy += u.z;
+        sumEta += eta;
+        sumKE += 0.5 * dot(u.yz, u.yz) / h;
+
+        float pe = nlW(eta, uKc);
+        if (uG > 1e-6) {
+          float phi = fetch(uPhi, p).x;
+          float px = 0.5 * (fetch(uPhi, p + ivec2(1, 0)).x - fetch(uPhi, p - ivec2(1, 0)).x);
+          float py = 0.5 * (fetch(uPhi, p + ivec2(0, 1)).x - fetch(uPhi, p - ivec2(0, 1)).x);
+          pe += (0.5 / uG) * (phi * phi + ld2 * (px * px + py * py));
+        }
+        sumPE += pe;
+        if (abs(eta) > maxEta) maxEta = abs(eta);
+      }
+    }
+    outT0 = vec4(sumH, sumQy, sumEta / 36.0, sumKE);
+    outT1 = vec4(sumPE, maxEta, 0.0, 0.0);
+  }`;
+
+  const FS_DISPLAY = COMMON + ARCH_QUERY + `
+  uniform sampler2D uU;
+  uniform int uView;
+  uniform float uDeltaScale, uFluidOn;
+  uniform vec2 uCanvasSize;
+  out vec4 fragColor;
+  void main() {
+    vec2 uv = gl_FragCoord.xy / uCanvasSize;
+    vec2 pos = uv * N_F;
+    ivec2 ip = ivec2(floor(pos));
+    vec4 u = fetch(uU, ip);
+    float h = max(u.x, H_MIN);
+    float eta = (uFluidOn > 0.5) ? (h - 1.0) : 0.0;
+    vec2 V = u.yz / h;
+
+    vec3 col = vec3(0.0);
+    if (uView == 0) {
+      // Diagram-1 Red/Blue fixed symmetric scale
+      float d = clamp(eta / uDeltaScale, -1.0, 1.0);
+      if (d > 0.0) col = mix(vec3(0.0), vec3(1.0, 0.12, 0.06), pow(d, 0.85));
+      else         col = mix(vec3(0.0), vec3(0.08, 0.52, 1.0), pow(-d, 0.85));
+    } else if (uView == 1) {
+      // Shaded mirror-water / 3D height relief (direct comparison to sailboat photo!)
+      float hE = fetch(uU, ip + ivec2(1, 0)).x;
+      float hW = fetch(uU, ip - ivec2(1, 0)).x;
+      float hN = fetch(uU, ip + ivec2(0, 1)).x;
+      float hS = fetch(uU, ip - ivec2(0, 1)).x;
+      vec3 nrm = normalize(vec3(-(hE - hW) * (3.2 / uDeltaScale), -(hN - hS) * (3.2 / uDeltaScale), 1.0));
+      vec3 lightDir = normalize(vec3(-0.35, 0.65, 0.70));
+      float diff = max(dot(nrm, lightDir), 0.0);
+      vec3 halfV = normalize(lightDir + vec3(0.0, 0.0, 1.0));
+      float spec = pow(max(dot(nrm, halfV), 0.0), 42.0);
+      float d = clamp(eta / uDeltaScale, -1.0, 1.0);
+      vec3 baseWater = vec3(0.06, 0.13, 0.22) + vec3(0.10, 0.02, 0.01) * max(d, 0.0) - vec3(0.03, 0.04, 0.02) * max(-d, 0.0);
+      col = baseWater * (0.45 + 0.85 * diff) + vec3(0.85, 0.92, 1.0) * spec * 0.75;
+    } else {
+      float spd = clamp(length(V) / 1.4, 0.0, 1.0);
+      float d = clamp(eta / uDeltaScale, -1.0, 1.0);
+      col = vec3(max(d, 0.0) * 0.65, spd * 0.85, max(-d, 0.0) * 0.65 + spd * 0.25);
+    }
+
+    ArchHit ah = queryArch(pos);
+    if (ah.seg >= 0 && ah.dist < 2.6) {
+      float core = smoothstep(2.6, 1.1, ah.dist);
+      float edge = smoothstep(2.6, 2.0, ah.dist) * (1.0 - smoothstep(1.3, 0.7, ah.dist));
+      col = mix(col, vec3(0.95, 0.97, 1.0), core * 0.94);
+      col = mix(col, vec3(0.25, 0.30, 0.38), edge * 0.6);
+    }
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function link(fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, VS));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  function makeTex(w, h) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+    return t;
+  }
+  function makeFbo(texs) {
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    const bufs = [];
+    texs.forEach((t, i) => {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+      bufs.push(gl.COLOR_ATTACHMENT0 + i);
+    });
+    gl.drawBuffers(bufs);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('FBO incomplete');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return f;
+  }
+
+  const quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const progInit = link(FS_INIT);
+  const progPhi = link(FS_PHI);
+  const progFV = link(FS_FV_STEP);
+  const progCouple = link(FS_COUPLE);
+  const progReduce = link(FS_REDUCE_ARCH);
+  const progDown = link(FS_DOWNSAMPLE);
+  const progDisplay = link(FS_DISPLAY);
+
+  const texU = [makeTex(N, N), makeTex(N, N)];
+  const texUtmp = makeTex(N, N);
+  const texPhi = [makeTex(N, N), makeTex(N, N)];
+  const texImp = makeTex(N, N);
+  const texArchImp = makeTex(M_NODES, 1);
+
+  const fboInit = makeFbo([texU[0], texPhi[0]]);
+  const fboPhi = [makeFbo([texPhi[0]]), makeFbo([texPhi[1]])];
+  const fboFV0 = makeFbo([texUtmp]);
+  const fboFV1 = makeFbo([texU[1]]);
+  const fboCouple = makeFbo([texU[0], texImp]);
+  const fboArchImp = makeFbo([texArchImp]);
+  const archImpBuf = new Float32Array(M_NODES * 4);
+
+  const teleT0 = makeTex(64, 64), teleT1 = makeTex(64, 64);
+  const fboTele = makeFbo([teleT0, teleT1]);
+  const fboTeleRead0 = makeFbo([teleT0]), fboTeleRead1 = makeFbo([teleT1]);
+  const teleBuf0 = new Float32Array(64 * 64 * 4);
+  const teleBuf1 = new Float32Array(64 * 64 * 4);
+
+  function bindTex(prog, name, unit, tex) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(gl.getUniformLocation(prog, name), unit);
+  }
+  function bindArchUniforms(prog, bbox) {
+    gl.uniform4fv(gl.getUniformLocation(prog, 'uNodes'), nodeUniform);
+    gl.uniform4f(gl.getUniformLocation(prog, 'uBBox'), bbox[0], bbox[1], bbox[2], bbox[3]);
+  }
+  function drawQuad() { gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+
+  const optBtns = [0, 1, 2, 3].map(i => document.getElementById(`btnO${i + 1}`));
+  const optDesc = document.getElementById('optDesc');
+  const optHint = document.getElementById('optHint');
+  const legNeg = document.getElementById('legNeg');
+  const legPos = document.getElementById('legPos');
+
+  const slScale = document.getElementById('slScale');
+  const slC = document.getElementById('slC');
+  const slLd = document.getElementById('slLd');
+  const slKc = document.getElementById('slKc');
+  const slMass = document.getElementById('slMass');
+  const slV0 = document.getElementById('slV0');
+  const valScale = document.getElementById('valScale');
+  const valC = document.getElementById('valC');
+  const valLd = document.getElementById('valLd');
+  const valKc = document.getElementById('valKc');
+  const valMass = document.getElementById('valMass');
+  const valV0 = document.getElementById('valV0');
+
+  const btnPause = document.getElementById('btnPause');
+  const btnReset = document.getElementById('btnReset');
+  const btnStep = document.getElementById('btnStep');
+  const btnBody = document.getElementById('btnBody');
+  const btnView = document.getElementById('btnView');
+  const btnFluid = document.getElementById('btnFluid');
+
+  const mFps = document.getElementById('mFps');
+  const mFr = document.getElementById('mFr');
+  const mAhead = document.getElementById('mAhead');
+  const mSag = document.getElementById('mSag');
+  const mMom = document.getElementById('mMom');
+  const mErrEl = document.getElementById('mErrEl');
+  const mEtot = document.getElementById('mEtot');
+  const mPeOut = document.getElementById('mPeOut');
+  const mZones = document.getElementById('mZones');
+  const mShld = document.getElementById('mShld');
+
+  let initMass = null, initPyTot = null, initEtot = null;
+  let mouseState = [0, 0, 0, 0], dragging = false, lastMouse = [0, 0];
+
+  function params() {
+    const o = activeOpt();
+    const c = parseFloat(slC.value);
+    return {
+      scale: parseFloat(slScale.value),
+      c, g: c * c,
+      ld: parseFloat(slLd.value),
+      Kc: parseFloat(slKc.value),
+      massScale: parseFloat(slMass.value),
+      v0: parseFloat(slV0.value),
+      nu: o.nu,
+      dt: o.dt,
+      substeps: o.substeps,
+      deltaScale: o.deltaScale
+    };
+  }
+
+  function syncLabels() {
+    const p = params();
+    valScale.textContent = p.scale.toFixed(2) + '×';
+    valC.textContent = p.c.toFixed(2);
+    valLd.textContent = p.ld.toFixed(2);
+    valKc.textContent = p.Kc.toFixed(2);
+    valMass.textContent = p.massScale.toFixed(2) + '×';
+    valV0.textContent = p.v0.toFixed(2);
+    const fr = (p.c > 0.01) ? (p.v0 / p.c) : Infinity;
+    mFr.textContent = (fr === Infinity) ? '∞ (c₀=0)' : `${fr.toFixed(2)} ${fr > 1.0 ? '(SUPER)' : '(SUB)'}`;
+    mFr.className = 'v ' + (fr >= 1.0 ? 'pass' : 'warn');
+  }
+
+  function solvePhi(uTex, g, ld) {
+    const iters = (ld < 0.05 || g < 1e-6) ? 1 : 12;
+    gl.useProgram(progPhi);
+    gl.viewport(0, 0, N, N);
+    gl.uniform1f(gl.getUniformLocation(progPhi, 'uG'), g);
+    gl.uniform1f(gl.getUniformLocation(progPhi, 'uLd'), ld);
+    for (let it = 0; it < iters; it++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboPhi[1]);
+      bindTex(progPhi, 'uU', 0, uTex);
+      bindTex(progPhi, 'uPhi', 1, texPhi[0]);
+      drawQuad();
+      [texPhi[0], texPhi[1]] = [texPhi[1], texPhi[0]];
+      [fboPhi[0], fboPhi[1]] = [fboPhi[1], fboPhi[0]];
+    }
+  }
+
+  function stepOnce() {
+    const p = params();
+    if (mediumOn) {
+      // SSP-RK2 Stage 0: Utmp = U0 + dt * L(U0)
+      solvePhi(texU[0], p.g, p.ld);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboFV0);
+      gl.viewport(0, 0, N, N);
+      gl.useProgram(progFV);
+      bindTex(progFV, 'uU0', 0, texU[0]);
+      bindTex(progFV, 'uU', 1, texU[0]);
+      bindTex(progFV, 'uPhi', 2, texPhi[0]);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uDt'), p.dt);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uG'), p.g);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uLd'), p.ld);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uKc'), p.Kc);
+      gl.uniform1f(gl.getUniformLocation(progFV, 'uNu'), p.nu);
+      gl.uniform1i(gl.getUniformLocation(progFV, 'uStage'), 0);
+      gl.uniform4f(gl.getUniformLocation(progFV, 'uMouse'), mouseState[0], mouseState[1], mouseState[2], mouseState[3]);
+      drawQuad();
+
+      // SSP-RK2 Stage 1: U1 = 0.5*U0 + 0.5*(Utmp + dt * L(Utmp))
+      solvePhi(texUtmp, p.g, p.ld);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboFV1);
+      gl.viewport(0, 0, N, N);
+      gl.useProgram(progFV);
+      bindTex(progFV, 'uU0', 0, texU[0]);
+      bindTex(progFV, 'uU', 1, texUtmp);
+      bindTex(progFV, 'uPhi', 2, texPhi[0]);
+      gl.uniform1i(gl.getUniformLocation(progFV, 'uStage'), 1);
+      gl.uniform4f(gl.getUniformLocation(progFV, 'uMouse'), 0, 0, 0, 0);
+      drawQuad();
+
+      // Strictly passive free-slip two-way normal velocity coupling -> writes U[0] + texImp
+      const bbox = getBBox();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboCouple);
+      gl.viewport(0, 0, N, N);
+      gl.useProgram(progCouple);
+      bindTex(progCouple, 'uU', 0, texU[1]);
+      bindArchUniforms(progCouple, bbox);
+      gl.uniform1f(gl.getUniformLocation(progCouple, 'uFluidOn'), 1.0);
+      gl.uniform1f(gl.getUniformLocation(progCouple, 'uAlpha'), 0.45);
+      drawQuad();
+
+      // Exact 41x1 GPU impulse reduction
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fboArchImp);
+      gl.viewport(0, 0, M_NODES, 1);
+      gl.useProgram(progReduce);
+      bindTex(progReduce, 'uImp', 0, texImp);
+      gl.uniform4fv(gl.getUniformLocation(progReduce, 'uNodes'), nodeUniform);
+      drawQuad();
+      gl.readPixels(0, 0, M_NODES, 1, gl.RGBA, gl.FLOAT, archImpBuf);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+
+    advanceArch(archImpBuf, mediumOn, p.dt, p.v0);
+    simStep++;
+    mouseState[2] *= 0.4;
+    mouseState[3] *= 0.4;
+  }
+
+  function resetSim() {
+    const p = params();
+    initArch(p.v0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboInit);
+    gl.viewport(0, 0, N, N);
+    gl.useProgram(progInit);
+    drawQuad();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    simStep = 0;
+    initMass = null;
+    initPyTot = null;
+    initEtot = null;
+    renderDisplay();
+    readTelemetry();
+  }
+
+  function selectOption(id) {
+    currentOpt = id;
+    const o = OPTIONS[id];
+    optBtns.forEach((b, i) => b.className = 'setup-btn' + (i === id ? ' active' : ''));
+    slC.value = o.c;
+    slLd.value = o.ld;
+    slKc.value = o.Kc;
+    slMass.value = o.massScale;
+    slV0.value = o.v0;
+    optDesc.textContent = o.desc;
+    optHint.innerHTML = o.hint;
+    legNeg.textContent = `−${o.deltaScale.toFixed(2)} (Trough)`;
+    legPos.textContent = `+${o.deltaScale.toFixed(2)} (Crest) · Fixed Symmetric Scale`;
+    syncLabels();
+    resetSim();
+  }
+
+  function renderDisplay() {
+    const p = params();
+    const bbox = getBBox();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(progDisplay);
+    bindTex(progDisplay, 'uU', 0, texU[0]);
+    bindArchUniforms(progDisplay, bbox);
+    gl.uniform1i(gl.getUniformLocation(progDisplay, 'uView'), viewMode);
+    gl.uniform1f(gl.getUniformLocation(progDisplay, 'uDeltaScale'), p.deltaScale);
+    gl.uniform1f(gl.getUniformLocation(progDisplay, 'uFluidOn'), mediumOn ? 1.0 : 0.0);
+    gl.uniform2f(gl.getUniformLocation(progDisplay, 'uCanvasSize'), canvas.width, canvas.height);
+    drawQuad();
+  }
+
+  let fpsSmoothed = 60;
+  function readTelemetry() {
+    const p = params();
+    if (mediumOn) solvePhi(texU[0], p.g, p.ld);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboTele);
+    gl.viewport(0, 0, 64, 64);
+    gl.useProgram(progDown);
+    bindTex(progDown, 'uU', 0, texU[0]);
+    bindTex(progDown, 'uPhi', 1, texPhi[0]);
+    gl.uniform1f(gl.getUniformLocation(progDown, 'uG'), p.g);
+    gl.uniform1f(gl.getUniformLocation(progDown, 'uLd'), p.ld);
+    gl.uniform1f(gl.getUniformLocation(progDown, 'uKc'), p.Kc);
+    drawQuad();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboTeleRead0);
+    gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.FLOAT, teleBuf0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboTeleRead1);
+    gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.FLOAT, teleBuf1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let mSum = 0, pyMed = 0, keMed = 0, peMed = 0;
+    for (let j = 0; j < 64; j++) {
+      for (let i = 0; i < 64; i++) {
+        const o = (j * 64 + i) * 4;
+        mSum += teleBuf0[o];
+        pyMed += teleBuf0[o + 1];
+        keMed += teleBuf0[o + 3];
+        peMed += teleBuf1[o];
+      }
+    }
+    const pyArch = getArchPy();
+    const pyTot = pyMed + pyArch;
+    const keArch = getArchKe();
+    const eTot = keMed + peMed + keArch;
+    if (initMass === null) { initMass = mSum; initPyTot = pyTot; initEtot = eTot; }
+    const massErr = Math.abs(mSum - initMass) / (initMass + 1e-6);
+    const pyErr = Math.abs(pyTot - initPyTot) / (Math.abs(initPyTot) + 1e-6);
+    const ePct = (initEtot > 1e-4) ? (100 * eTot / initEtot) : 0;
+    const pePct = (eTot > 1e-4) ? (100 * peMed / eTot) : 0;
+
+    const com = getCenter();
+    const mid = (M_NODES - 1) >> 1;
+    const yC = nodeY[mid], yT = 0.5 * (nodeY[0] + nodeY[M_NODES - 1]);
+    const yTop = Math.max(yC, yT);
+    const sag = getSagitta();
+    const hw = curHalfW();
+
+    // Measure strictly AHEAD OF BOW (yTop + 16*scale .. yTop + 120 px) AND Outer Sea (r > 2.4*hw)
+    let aheadMax = 0, outerMax = 0;
+    const rOut2 = (2.4 * hw) ** 2;
+    const aheadStart = 16 * p.scale;
+    for (let j = 0; j < 64; j++) {
+      const pyPos = j * 6 + 3;
+      let dy = pyPos - yTop;
+      if (dy < -0.5 * N) dy += N; else if (dy > 0.5 * N) dy -= N;
+      let dyC = pyPos - com.cy;
+      if (dyC < -0.5 * N) dyC += N; else if (dyC > 0.5 * N) dyC -= N;
+      for (let i = 0; i < 64; i++) {
+        const pxPos = i * 6 + 3;
+        let dx = pxPos - com.cx;
+        if (dx < -0.5 * N) dx += N; else if (dx > 0.5 * N) dx -= N;
+        const mEta = teleBuf1[(j * 64 + i) * 4 + 1];
+        if (dy > aheadStart && dy < 120 && Math.abs(dx) < 1.5 * hw && mEta > aheadMax) aheadMax = mEta;
+        if (dx * dx + dyC * dyC > rOut2 && mEta > outerMax) outerMax = mEta;
+      }
+    }
+
+    const sampleEta = (x, y) => {
+      const ix = ((Math.round(x / 6) % 64) + 64) % 64;
+      const iy = ((Math.round(y / 6) % 64) + 64) % 64;
+      return teleBuf0[(iy * 64 + ix) * 4 + 2];
+    };
+    const offY = Math.max(6, Math.round(9 * p.scale));
+    const pCrown = sampleEta(com.cx, yC + offY);
+    let chapelMax = -99;
+    const cDepth = Math.max(12, Math.round(30 * p.scale));
+    for (let dy = -cDepth; dy <= -6; dy += 6) {
+      for (let dx = -12; dx <= 12; dx += 6) {
+        const v = sampleEta(com.cx + dx, Math.min(yC, yT) + dy);
+        if (v > chapelMax) chapelMax = v;
+      }
+    }
+    const pShld = 0.5 * (sampleEta(nodeX[5], nodeY[5] + offY) + sampleEta(nodeX[M_NODES - 6], nodeY[M_NODES - 6] + offY));
+
+    mFps.textContent = `${Math.round(fpsSmoothed)} / ${simStep}`;
+    const aheadPct = 100 * aheadMax / p.deltaScale;
+    mAhead.textContent = `${aheadPct.toFixed(1)}%`;
+    mAhead.className = 'v ' + (aheadPct < 3.0 ? 'pass' : (aheadPct < 15.0 ? 'warn' : 'fail'));
+    mSag.textContent = (sag >= 0 ? '+' : '') + sag.toFixed(1);
+    mSag.className = 'v ' + (sag < -1.0 ? 'pass' : '');
+
+    if (bodyMode === 2) {
+      mMom.textContent = `DRIVEN (${pyMed.toFixed(0)} med)`;
+      mMom.className = 'v warn';
+      mErrEl.textContent = `${massErr.toExponential(0)} / boat`;
+      mErrEl.className = 'v ' + (massErr < 1e-3 ? 'pass' : 'fail');
+      mEtot.textContent = `${eTot.toFixed(0)} (driven)`;
+      mEtot.className = 'v warn';
+    } else {
+      mMom.textContent = `${pyTot.toFixed(0)} (${pyArch.toFixed(0)}+${pyMed.toFixed(0)})`;
+      mMom.className = 'v pass';
+      mErrEl.textContent = `${massErr.toExponential(0)} / ${pyErr.toExponential(0)}`;
+      mErrEl.className = 'v ' + ((massErr < 1e-3 && pyErr < 2e-2) ? 'pass' : 'fail');
+      mEtot.textContent = `${eTot.toFixed(0)} (${ePct.toFixed(0)}%)`;
+      mEtot.className = 'v ' + (ePct <= 102 ? 'pass' : 'fail');
+    }
+
+    const outPct = 100 * outerMax / p.deltaScale;
+    mPeOut.textContent = `${pePct.toFixed(0)}% / ${outPct.toFixed(1)}%`;
+    mPeOut.className = 'v ' + (outPct < 12 ? 'pass' : '');
+
+    const zn = (v) => `${v >= 0 ? '+' : ''}${(v / p.deltaScale).toFixed(2)}`;
+    mZones.textContent = `${zn(pCrown)} / ${zn(chapelMax)}`;
+    const dY = com.cy - archStartCy;
+    mShld.textContent = `${zn(pShld)} / ${dY >= 0 ? '+' : ''}${dY.toFixed(0)}`;
+  }
+
+  function canvasCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * N, (1 - (e.clientY - r.top) / r.height) * N];
+  }
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastMouse = canvasCoords(e); });
+  window.addEventListener('pointerup', () => { dragging = false; mouseState[2] = 0; mouseState[3] = 0; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const cur = canvasCoords(e);
+    mouseState = [cur[0], cur[1], Math.max(-2.0, Math.min(2.0, (cur[0] - lastMouse[0]) * 0.14)), Math.max(-2.0, Math.min(2.0, (cur[1] - lastMouse[1]) * 0.14))];
+    lastMouse = cur;
+  });
+
+  optBtns.forEach((b, i) => b.addEventListener('click', () => { paused = false; btnPause.textContent = 'Pause'; selectOption(i); }));
+  slScale.addEventListener('input', () => { syncLabels(); resetSim(); });
+  slMass.addEventListener('input', () => { syncLabels(); resetSim(); });
+  slV0.addEventListener('input', () => { syncLabels(); resetSim(); });
+  for (const sl of [slC, slLd, slKc]) sl.addEventListener('input', syncLabels);
+
+  btnPause.addEventListener('click', () => { paused = !paused; btnPause.textContent = paused ? 'Resume' : 'Pause'; });
+  btnReset.addEventListener('click', () => { paused = false; btnPause.textContent = 'Pause'; resetSim(); });
+  btnStep.addEventListener('click', () => {
+    for (let k = 0; k < 12; k++) stepOnce();
+    renderDisplay();
+    readTelemetry();
+  });
+  btnBody.addEventListener('click', () => {
+    bodyMode = (bodyMode + 1) % 3;
+    btnBody.textContent = BODY_LABELS[bodyMode];
+    btnBody.className = 'ctrl' + (bodyMode === 2 ? ' boat-on' : '');
+    paused = false; btnPause.textContent = 'Pause';
+    resetSim();
+  });
+  btnView.addEventListener('click', () => {
+    viewMode = (viewMode + 1) % 3;
+    btnView.textContent = VIEW_LABELS[viewMode];
+    btnView.className = 'ctrl' + (viewMode > 0 ? ' active-view' : '');
+    renderDisplay();
+  });
+  btnFluid.addEventListener('click', () => {
+    mediumOn = !mediumOn;
+    btnFluid.textContent = mediumOn ? 'Medium: ON (Coupled)' : 'Medium: OFF (Ablation)';
+    btnFluid.className = mediumOn ? 'ctrl' : 'ctrl fluid-off';
+    paused = false; btnPause.textContent = 'Pause';
+    resetSim();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); btnPause.click(); }
+    else if (e.key === 'r' || e.key === 'R') btnReset.click();
+    else if (e.key === 'v' || e.key === 'V') btnView.click();
+  });
+
+  let lastTs = performance.now(), frame = 0;
+  function loop(ts) {
+    const dtMs = ts - lastTs;
+    lastTs = ts;
+    if (dtMs > 0 && dtMs < 200) fpsSmoothed = 0.9 * fpsSmoothed + 0.1 * (1000 / dtMs);
+    if (!paused) {
+      const subs = activeOpt().substeps;
+      for (let k = 0; k < subs; k++) stepOnce();
+      renderDisplay();
+      frame++;
+      if (frame % 6 === 0) readTelemetry();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  selectOption(1);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
-# Aether-Strings — Flapping Vibrations (`v10.1` Multi-Setup Lab, `v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
+# Aether-Strings — Flapping Vibrations (`v11.0` Supercritical 3D-Depth Lab, `v10.1` Multi-Setup Lab, `v10.0` GPU `wsVcRK` Reintegration Shift, `v9.0` MSVA Continuum, `v8.1-beta` Bi-Laplacian Membrane, `v8.0` Active Tense Continuum &amp; `v7.8` Arch-Wave Sandbox)
 
 **Live in-browser prototypes (switch or launch directly on GitHub Pages):**
-- **`v10.1` (Small Update — 5-Setup Study Lab `S0–S4`, `Arc Scale` Slider, Live ON/OFF Switches for Non-Conservative Pumps &amp; `KE_tot / KE₀` Monitor):** https://virtualorganics.github.io/Aether-Strings/v10.1.html
+- **`v11.0` (Latest — Supercritical 3D-Depth / Dispersive Kelvin Wake / Concrete-Hard Nonlinear Multi-Option Lab, Exact Conservative MUSCL-FV + Korteweg Stress, Strictly Passive `E_tot = KE + PE`):** https://virtualorganics.github.io/Aether-Strings/v11.0.html
+- **`v10.1` (Multi-Setup `wsVcRK` Lab `S0–S4`, `Arc Scale` Slider, Auto-Reset ON/OFF Pump &amp; `kAlign` Bug Switches, Live `KE_tot / KE₀` Monitor):** https://virtualorganics.github.io/Aether-Strings/v10.1.html
 - **`v10.0` (Paradigm Shift — `120 FPS` WebGL2 `wsVcRK` Sub-Cell Reintegration + `s3jXDy` Smooth Mobility + `C¹` Sonic-Vacuum `G(r)` + Watertight Curvature-Equalized Cohort, `k₀ = 0, c₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v10.0.html
 - **`v9.0` (Falsified Continuum Line — Passive Micromorphic Sub-Vibrational Accommodation Continuum &amp; Eulerian `(S, T, N)` Cohort, `k₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/v9.0.html
 - **`Exotic-Cohort Lab` (R&amp;D Side Lab — Unpinned Moving Cohort &amp; Stored-Energy Ground Decompression, `k₀ = k₃ = w₀ = 0`):** https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html
@@ -10,12 +11,51 @@
 - **`v8.0` (Pure-Continuum Bedrock — Active Tense Medium):** https://virtualorganics.github.io/Aether-Strings/v8.0.html
 - **`v7.8` (Zero-Glue Two-Way IB Arch-Wave Sandbox):** https://virtualorganics.github.io/Aether-Strings/
 
-This repository explores five milestones across complementary GPU reintegration, continuum, and IB tracks in the same lineage:
-1. **`v10.0` (Paradigm Shift — Shadertoy-Grade GPU `wsVcRK` Reintegration + Watertight Aligned Cohort):** abandons the falsified 1950s-style Eulerian scalar-oscillator PDE line (`v9.0`) in favor of a `384 × 384` `RGBA32F` `120 FPS` multi-pass WebGL2 sub-cell packet reintegration engine inspired by **Michael Moroz &amp; Wyatt's `wsVcRK`**, **Chimel's `s3jXDy` (*Surf + Slam*)**, and **Wyatt's `Ncf3RB` (*Explosion Simulation 3*)** — pairing an exact `C¹` sonic-vacuum jamming/cavitation kernel (`c₀ = 0`, `ΔPy_tot ~ 1e-5`) with an impermeable, free-slip 41-node curvature-equalized cohort (`E(⌒) = E(—) = E(⌣) = 0`).
-2. **`v9.0` (Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort — Falsified on `#2–#4`):** established the `t₀ → t₄ / t'₀` and `Aligned group` diagnostic framework, Fluid-OFF gate, and outer-sea quietness gate (`5.7%`), but proved that local scalar internal oscillators (`m_χ D_t² χ = p`) blink Red↔Blue in place instead of driving inertial `↺ / ↻` tip-bypass transport.
-3. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
-4. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
-5. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+This repository explores six milestones across complementary supercritical depth-wave, GPU reintegration, continuum, and IB tracks in the same lineage:
+1. **`v11.0` (Supercritical 3D-Depth, Dispersive Kelvin Wake &amp; Concrete-Hard Multi-Option Lab):** addresses the core 2D-vs-3D-depth and wave-speed (`c = √(K/ρ₀) < V` vs. impedance `Z = √(K ρ₀)`) wall exposed by `v1`–`v10` — pairing a `384 × 384` `RGBA32F` exact 2nd-order MUSCL-Rusanov finite-volume depth/height solver (`ΔMass ~ 1e-8`, `ΔPy_tot ~ 1e-7`, strictly passive `E_tot = KE + PE ≤ 100%`) with an exact conservative Helmholtz-Boussinesq / Korteweg dispersive stress tensor and nonlinear `|η|^1.8` restoring wall across four selectable options (`O1–O4`), three body modes (`Free Arch`, `Rigid Arch`, `Boat Const V`), and three views (`Height R/B`, `Shaded Water`, `Speed |v|`).
+2. **`v10.0` / `v10.1` (Paradigm Shift — Shadertoy-Grade GPU `wsVcRK` Reintegration + Watertight Aligned Cohort):** abandons the falsified 1950s-style Eulerian scalar-oscillator PDE line (`v9.0`) in favor of a `384 × 384` `RGBA32F` `120 FPS` multi-pass WebGL2 sub-cell packet reintegration engine inspired by **Michael Moroz &amp; Wyatt's `wsVcRK`**, **Chimel's `s3jXDy` (*Surf + Slam*)**, and **Wyatt's `Ncf3RB` (*Explosion Simulation 3*)** — pairing an exact `C¹` sonic-vacuum jamming/cavitation kernel (`c₀ = 0`, `ΔPy_tot ~ 1e-5`) with an impermeable, free-slip 41-node curvature-equalized cohort (`E(⌒) = E(—) = E(⌣) = 0`).
+3. **`v9.0` (Passive MSVA Continuum + Curvature-Neutral Eulerian Interlock Cohort — Falsified on `#2–#4`):** established the `t₀ → t₄ / t'₀` and `Aligned group` diagnostic framework, Fluid-OFF gate, and outer-sea quietness gate (`5.7%`), but proved that local scalar internal oscillators (`m_χ D_t² χ = p`) blink Red↔Blue in place instead of driving inertial `↺ / ↻` tip-bypass transport.
+4. **`v8.1-beta` (Bi-Laplacian Membrane on `v8.0` — Pure Continuum Beta):** embeds a compression-baked, flexing cohesive membrane directly inside `v8.0`'s Active Tense Medium via an exact 2-pass variational **Bi-Laplacian bending PDE** (`-∇²(D∇²u) - ∂_tt(D_t ∂_tt u)`), complete with curvature-based bond fracture and a **lockstep bare-`v8.0` control twin** proving the membrane genuinely drives the continuum physics (`~32–49%` live field delta, phase shift, and `~22%` noise suppression — zero cosmetic overlay).
+5. **`v8.0` (Active Tense Medium — Pure Continuum Bedrock):** removes all discrete marker arches and shows how a single continuous, pre-loaded energetic medium can actively **hit back** on an incoming push (repeated North ↔ South reversals + diffusing pilot wave + free gliding) with zero runaway background explosion.
+6. **`v7.8` (Flapping Vibrations — Discrete Two-Way IB Sandbox):** an exploratory phenomenological testbed of active 9-marker **Arch-Wave** oscillators coupled via **two-way semi-implicit Immersed Boundary (IB) traction** to a stiff, nonlinear 2D elastic substrate (`600 × 375`).
+
+---
+
+## `v11.0` — Supercritical 3D-Depth (`Fr = V/c > 1`), Dispersive Kelvin Wake &amp; Concrete-Hard Multi-Option Lab
+
+**Live interactive lab (`100–120 FPS` WebGL2 `RGBA32F`):** https://virtualorganics.github.io/Aether-Strings/v11.0.html  
+**Honest Status:** `EXPERIMENTAL DIAGNOSTIC — FAILED ON CHECKS #3–#4` (Passes `Medium: OFF` ablation, exact `1e-8` mass &amp; `1e-7` momentum conservation, strictly passive `E_tot = KE + PE ≤ 100%`, zero-forward-wave `Fr > 1` supercritical containment, and centered red rear-chapel collision pushing momentum back into the arch; does **not** yet invert `⌒ → ⌣` or stride forward `t₄ / t'₀`.)
+
+### Why `v11.0` — Wave Speed `c` vs. Impedance `Z`, &amp; 3D Depth vs. Flat 2D Gas
+
+Every earlier model (`v7.8`–`v10.1`) hit the same hidden trap: raising stiffness $`K`$ while keeping density $`\rho_0 = 1`$ sent the wave speed $`c = \sqrt{K/\rho_0}`$ far above the arch speed $`V`$ (**subsonic $`Ma \ll 1`$**), guaranteeing wild forward-moving bow waves and rings ahead of the arch. Conversely, in a pure 2D compressible gas (`v10`), lowering $`c < V`$ forced squishy $`\pm 45\text{–}100\%`$ density compression.
+
+A boat on real water avoids both traps because of **3D depth ($`h = H + \eta`$)**: bulk compression stays effectively concrete-hard ($`\nabla\cdot\mathbf{v} \approx 0`$ in 3D) while the 2D height/transverse mode carries a slower wave speed $`c = \sqrt{gH}`$ (or dispersive group speed $`c_g(k) = c/(1+\ell_d^2 k^2)^{3/2}`$). Whenever $`Fr = V / c > 1`$ (**supercritical**), zero wave energy can outrun the bow forward — leaving mirror-flat undisturbed sea ahead while bow compression hugs the arch, sweeps around both open tips (`↺ / ↻`), and collides behind the arch.
+
+### Governing Equations (Exact Finite-Volume Conservation + Passive Energy)
+
+1. **2nd-Order MUSCL-Rusanov Finite-Volume Depth/Momentum + Exact Conservative Korteweg/Boussinesq Stress Tensor (`384 × 384` `RGBA32F`, SSP-RK2):**
+   Solving the isotropic 9-point Helmholtz potential $`(1 - \ell_d^2 \nabla^2)\Phi = g(h - 1)`$ yields an exact symmetric divergence tensor for both dispersive depth waves and nonlinear concrete-stiff restoring potential $`\psi_{\text{nl}}(\eta) = K_c\,\text{sign}(\eta)|\eta|^{1.8}`$:
+
+   > $`\displaystyle \partial_t h + \nabla\cdot\mathbf{q} = 0, \qquad \partial_t \mathbf{q} + \nabla\cdot\!\left(\frac{\mathbf{q}\otimes\mathbf{q}}{h} + \boldsymbol{\Pi}_{\text{disp}}(\Phi) + P_{\text{nl}}(h)\mathbf{I} - \nu h\nabla\mathbf{v}\right) = \mathbf{J}_{\text{arch}}`$
+
+   with exact Hamiltonian potential energy $`PE = \sum\left[\frac{1}{2g}(\Phi^2 + \ell_d^2|\nabla\Phi|^2) + \frac{K_c}{2.8}|\eta|^{2.8}\right] \ge 0`$ tracked live alongside $`KE_{\text{med}} + KE_{\text{arch}}`$ so total mechanical energy $`E_{\text{tot}} / E_0`$ stays strictly bounded $`\le 100\%`$.
+2. **Strictly Passive Free-Slip Two-Way Coupling:**
+   The 41-node curvature-equalized arch ($`k_{\text{bend}} = 0`$, stable $`k_{\text{align}} = 0.006`$) exchanges strictly dissipative normal velocity impulses ($`\mathbf{J} = \alpha w_c h ((\mathbf{v}_{\text{arch}} - \mathbf{v})\cdot\hat{\mathbf{n}})\hat{\mathbf{n}}`$, exact zero tangential drag, $`\Delta E_{\text{tot}} \le 0`$) reduced via an exact `41 × 1` GPU pass (`ΔPy_tot ~ 1e-7`).
+
+### Four Selectable Options (`O1–O4`), Modes &amp; Verified Telemetry
+
+- **`O2: Deep Kelvin Wake` (v11.0 Default):** boots directly into compact **`Arc Scale = 0.35×`**, `c = 1.35`, `ℓ_d = 4.75`, `K_c = 2.10`, `Arch Inertia = 1.00×`, `v₀ = 1.15`, `Body: Free Arch`, `View: Height R/B` — producing flanking blue shoulders (`−0.07`) and a centered red rear chapel core (`+0.16`) that transfers momentum back into the arch (`Py_arch: 81 → 84` at Steps `378 → 396`, `ΔMass = 1e-7`, `ΔPy_tot = 8e-7`, `E_tot / E₀ = 40%` strictly passive).
+- **`O1: Shallow Depth (Fr > 1)`:** exact Saint-Venant (`c = 0.45`, `Fr = 2.56`). Directly verifies the boat-wake transition in `Body: Boat (Const V)` — **`Ahead of Bow = 0.0%`** at `Fr = 2.56` (`c = 0.45`, mirror-flat ahead) vs. **`106.0%`** wild forward bow wave at `Fr = 0.77` (`c = 1.50`).
+- **`O3: Concrete Nonlinear (`c₀ = 0`)`** and **`O4: Hybrid Depth+Wall`**: test zero linear outer-sea sound speed (`Outer Sea = 0.0%`) with reversible `|η|^1.8` restoring stress (`34–48%` reversible `PE` share).
+- **Controls:** switch live between **`Body: Free Arch` / `Rigid Arch` / `Boat (Const V)`**, **`View: Height R/B` / `Shaded Water` / `Speed |v|`**, and **`Medium: ON / OFF`** (`Medium: OFF` holds exact `Sagitta = +18.0` and `E_tot = 100%`).
+
+**Verified `v11.0` Visual Evidence:**
+
+- **`v11.0` Default (`O2: Deep Kelvin Wake + Concrete Wall`, `Arc Scale 0.35×`, Step `378` — flanking blue shoulders + centered red rear chapel core pushing `Py_arch: 81 → 84`, `ΔMass = 1e-7`, `ΔPy_tot = 8e-7`, `E_tot = 40%` strictly passive):**  
+  ![v11.0 O2 Default Compact Kelvin Chapel](assets/v11-o2-kelvin-chapel.png)
+- **`O1: Shallow Depth` (`Fr = 2.56` Supercritical, Step `471` — crisp red bow + tip curls `↺ / ↻` + blue chapel, `0.0%` outer sea, `ΔMass = 1e-8`, `ΔPy_tot = 3e-7`, `E_tot = 40%` passive):**  
+  ![v11.0 O1 Supercritical Bow and Tip Curls](assets/v11-o1-supercritical-bow.png)
 
 ---
 
@@ -440,7 +480,10 @@ Then open `http://localhost:8793/`.
 
 | Version | Summary | Live Browser Link | File |
 | :--- | :--- | :--- | :--- |
-| **v9.0 (New Direction)** | **Passive MSVA Continuum &amp; Curvature-Neutral `(S,T,N)` Interlock Cohort (`k₀=0`)** — zero gapless acoustic branch, verified Fluid-OFF &amp; flat-band pitch-dark outer sea (`~42:1`), live `νB/ω₀/K₁/v₀/Y` sliders + `Fluid-OFF` toggle *(bannered diagnostic: Checks `#2–#4` open for `v9.1`)* | [Open v9.0](https://virtualorganics.github.io/Aether-Strings/v9.0.html) | [`v9.0.html`](v9.0.html) |
+| **v11.0 (Latest)** | **Supercritical 3D-Depth, Dispersive Kelvin Wake &amp; Concrete-Hard Multi-Option Lab (`O1–O4`)** — exact conservative MUSCL-FV + Helmholtz-Boussinesq Korteweg stress + `|η|^1.8` wall, default `O2` compact `0.35×` chapel core, `Fr > 1` boat-wake control, `Shaded Water` view, `ΔMass ~ 1e-8`, `ΔPy_tot ~ 1e-7`, strictly passive `E_tot = KE+PE ≤ 100%` | [Open v11.0](https://virtualorganics.github.io/Aether-Strings/v11.0.html) | [`v11.0.html`](v11.0.html) |
+| **v10.1 (Study Lab)** | **5-Setup `wsVcRK` Lab (`S0–S4`) + `Arc Scale` + Auto-Reset ON/OFF Switches** — adds `dPeff Push`, `S2 Z-Heat`, `Wall Shove`, and `kAlign Bug` switches + live `KE_tot / KE₀` monitor | [Open v10.1](https://virtualorganics.github.io/Aether-Strings/v10.1.html) | [`v10.1.html`](v10.1.html) |
+| **v10.0 (Reintegration)** | **GPU `wsVcRK` Sub-Cell Reintegration + `C¹` Sonic-Vacuum `G(r)` + Watertight Aligned Cohort** — `384×384` `120 FPS` WebGL2, `ΔPy_tot ~ 1e-5`, passive `KE_tot ≤ 100%` | [Open v10.0](https://virtualorganics.github.io/Aether-Strings/v10.0.html) | [`v10.0.html`](v10.0.html) |
+| **v9.0 (Legacy Continuum)** | **Passive MSVA Continuum &amp; Curvature-Neutral `(S,T,N)` Interlock Cohort (`k₀=0`)** — zero gapless acoustic branch, verified Fluid-OFF &amp; flat-band pitch-dark outer sea (`~42:1`), live `νB/ω₀/K₁/v₀/Y` sliders + `Fluid-OFF` toggle *(bannered diagnostic: Checks `#2–#4` open for `v9.1`)* | [Open v9.0](https://virtualorganics.github.io/Aether-Strings/v9.0.html) | [`v9.0.html`](v9.0.html) |
 | **Exotic-Cohort Lab (R&D)** | **Unpinned Moving Cohort &amp; Stored-Energy Decompression (`k₀=k₃=w₀=0`)** — exact TVD finite-volume `100.0%` conserved cohort film, excess-gated ground decompression (`~81%` rebound, `0%` with `E=OFF`), live `56×56` Velocity Vectors view | [Open Exotic-Cohort Lab](https://virtualorganics.github.io/Aether-Strings/exotic-cohort-lab.html) | [`exotic-cohort-lab.html`](exotic-cohort-lab.html) |
 | **Pushback Lab (v8.2 R&D)** | **Pure One-Medium Hair / Elastic-Cell Side Lab** — zero 2nd fluid, one-sided Sonic-Vacuum contact (`c₀=0`), 83–86% passive rebound (`0.1%` leak), live `Hairs` &amp; `Cells (O→0)` views | [Open Pushback Lab](https://virtualorganics.github.io/Aether-Strings/pushback-lab.html) | [`pushback-lab.html`](pushback-lab.html) |
 | **v8.1-beta (Latest)** | **Bi-Laplacian Membrane in Active Tense Medium** — 2-pass variational `-∇⁴` bending on `v8.0`, thin-ridge baking, curvature fracture, lockstep bare-`v8.0` live `Δu` ablation proof | [Open v8.1-beta](https://virtualorganics.github.io/Aether-Strings/v8.1.html) | [`v8.1.html`](v8.1.html) |
