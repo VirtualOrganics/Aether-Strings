@@ -111,6 +111,7 @@
         <div class="metric"><div class="k">Sagitta (⌒&gt;0 / ⌣&lt;0)</div><div class="v" id="mSag">+20.0</div></div>
         <div class="metric"><div class="k">Total Py (Arch+Med)</div><div class="v pass" id="mMom">0</div></div>
         <div class="metric"><div class="k">ΔMass / ΔPy_tot</div><div class="v pass" id="mErrEl">0 / 0</div></div>
+        <div class="metric"><div class="k">KE_tot / KE₀</div><div class="v pass" id="mKe">0 (100%)</div></div>
         <div class="metric"><div class="k">Outer Sea max|δ|</div><div class="v pass" id="mOuter">0.0%</div></div>
         <div class="metric"><div class="k">Speckle (HF RMS)</div><div class="v pass" id="mSpec">0.000</div></div>
         <div class="metric"><div class="k">Crown / ChapelMax</div><div class="v" id="mZones">0 / 0</div></div>
@@ -212,6 +213,13 @@
     let py = 0;
     for (let k = 0; k < M_NODES; k++) py += mNode * nodeVy[k];
     return py;
+  }
+
+  function getArchKe(massScale) {
+    const mNode = (BASE_TOTAL_MASS * massScale) / M_NODES;
+    let ke = 0;
+    for (let k = 0; k < M_NODES; k++) ke += 0.5 * mNode * (nodeVx[k] * nodeVx[k] + nodeVy[k] * nodeVy[k]);
+    return ke;
   }
 
   function addCurvatureEqualizationForces(dtSub, mNode, massScale) {
@@ -525,12 +533,10 @@
           if (h0.seg >= 0 && h0.dist < 5.0) {
             ArchHit h1 = queryArch(X1);
             if (h1.seg >= 0 && !h1.isTipCap) {
-              float s0 = (h0.signedDist >= 0.0) ? 1.0 : -1.0;
-              float signed0 = h0.signedDist * s0;
-              float signed1 = h1.signedDist * s0;
-              float targetClear = min(1.05, max(0.35, signed0));
-              if (signed1 < targetClear) {
-                X1 += (targetClear - signed1) * (s0 * h1.segN);
+              if (h0.signedDist * h1.signedDist < 0.0) {
+                float s0 = (h0.signedDist >= 0.0) ? 1.0 : -1.0;
+                float signed1 = h1.signedDist * s0;
+                X1 += (0.25 - signed1) * (s0 * h1.segN);
                 vec2 netD = X1 - tpos;
                 float ndL = length(netD);
                 if (ndL > 1.55) X1 = tpos + netD * (1.55 / ndL);
@@ -670,14 +676,8 @@
 
       float wc = smoothstep(ARCH_R, 0.4, h.dist);
       float vIn = dot(h.vArch - Vnew, outN);
-      float jScalar = 0.0;
-      if (vIn > 0.0) {
-        jScalar += 1.05 * wc * vIn;
-      }
-      float dPeff = sonicVacuumPeff(rAi, uKjam, uP0_cav) - uP0_cav;
-      if (dPeff > 0.0 && !h.isTipCap) {
-        jScalar += 0.90 * wc * dPeff * DT;
-      }
+      // Strictly passive collision-only normal impulse (zero unconditional dPeff energy pump!)
+      float jScalar = (vIn > 0.0) ? (0.85 * wc * vIn) : 0.0;
 
       if (jScalar > 0.0) {
         float dvMag = min(jScalar, 1.8);
@@ -792,7 +792,7 @@
   layout(location = 1) out vec4 outT1;
   void main() {
     ivec2 base = ivec2(floor(gl_FragCoord.xy)) * 6;
-    float sumM = 0.0, sumPy = 0.0, sumD = 0.0, hfSq = 0.0, maxD = 0.0;
+    float sumM = 0.0, sumPy = 0.0, sumD = 0.0, sumKE = 0.0, hfSq = 0.0, maxD = 0.0;
     for (int j = 0; j < 6; j++) {
       for (int i = 0; i < 6; i++) {
         ivec2 p = base + ivec2(i, j);
@@ -803,12 +803,13 @@
         sumM += d1.x;
         sumPy += d1.x * d0.w;
         sumD += rawD;
+        sumKE += 0.5 * d1.x * dot(d0.zw, d0.zw);
         float hf = rawD - smD;
         hfSq += hf * hf;
         if (abs(rawD) > maxD) maxD = abs(rawD);
       }
     }
-    outT0 = vec4(sumM, sumPy, sumD / 36.0, 0.0);
+    outT0 = vec4(sumM, sumPy, sumD / 36.0, sumKE);
     outT1 = vec4(hfSq / 36.0, maxD, 0.0, 0.0);
   }`;
 
@@ -909,13 +910,14 @@
   const mSag = document.getElementById('mSag');
   const mMom = document.getElementById('mMom');
   const mErrEl = document.getElementById('mErrEl');
+  const mKe = document.getElementById('mKe');
   const mOuter = document.getElementById('mOuter');
   const mSpec = document.getElementById('mSpec');
   const mZones = document.getElementById('mZones');
   const mShld = document.getElementById('mShld');
 
   let fluidOn = true, paused = false, viewMode = 0, simStep = 0;
-  let initMass = null, initPyTot = null;
+  let initMass = null, initPyTot = null, initKeTot = null;
   let mouseState = [0, 0, 0, 0], dragging = false, lastMouse = [0, 0];
 
   function params() {
@@ -1016,6 +1018,7 @@
     simStep = 0;
     initMass = null;
     initPyTot = null;
+    initKeTot = null;
     renderDisplay();
     readTelemetry();
   }
@@ -1049,20 +1052,23 @@
     gl.readPixels(0, 0, 64, 64, gl.RGBA, gl.FLOAT, teleBuf1);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-    let mSum = 0, pyMed = 0, hfSum = 0;
+    let mSum = 0, pyMed = 0, keMed = 0, hfSum = 0;
     for (let j = 0; j < 64; j++) {
       for (let i = 0; i < 64; i++) {
         const o = (j * 64 + i) * 4;
         mSum += teleBuf0[o];
         pyMed += teleBuf0[o + 1];
+        keMed += teleBuf0[o + 3];
         hfSum += teleBuf1[o];
       }
     }
     const pyArch = getArchPy(p.mass);
     const pyTot = pyMed + pyArch;
-    if (initMass === null) { initMass = mSum; initPyTot = pyTot; }
+    const keTot = keMed + getArchKe(p.mass);
+    if (initMass === null) { initMass = mSum; initPyTot = pyTot; initKeTot = keTot; }
     const massErr = Math.abs(mSum - initMass) / (initMass + 1e-6);
     const pyErr = Math.abs(pyTot - initPyTot) / (Math.abs(initPyTot) + 1e-6);
+    const kePct = (initKeTot > 1e-4) ? (100 * keTot / initKeTot) : 0;
     const speckleRms = Math.sqrt(hfSum / (64 * 64));
 
     const com = getCohortCenter();
@@ -1104,6 +1110,8 @@
     mMom.textContent = `${pyTot.toFixed(0)} (${pyArch.toFixed(0)}+${pyMed.toFixed(0)})`;
     mErrEl.textContent = `${massErr.toExponential(0)} / ${pyErr.toExponential(0)}`;
     mErrEl.className = 'v ' + ((massErr < 1e-3 && pyErr < 2e-2) ? 'pass' : 'fail');
+    mKe.textContent = `${keTot.toFixed(0)} (${kePct.toFixed(0)}%)`;
+    mKe.className = 'v ' + (kePct <= 102 ? 'pass' : 'fail');
     const outPct = 100 * outerMaxD / DELTA_SCALE;
     mOuter.textContent = `${outPct.toFixed(1)}%`;
     mOuter.className = 'v ' + (outPct < 10 ? 'pass' : 'fail');
